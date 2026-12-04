@@ -1,0 +1,240 @@
+# MICROVERSE: Task list
+
+Last updated: 2026-11-20 (slices E1 to E3 confirmed by the owner). This file tracks everything done and everything still to do.
+Companion documents: `VISION_v2_PET_LIFE_CYCLE.md` (design) and the project `README.md` (status of each slice).
+
+## How to use this file
+
+Change the box in front of a task when its state changes:
+
+| Mark | Meaning |
+|---|---|
+| `[x]` | Done and checked (by a real test run, or by the owner playing it) |
+| `[~]` | Written, but not yet confirmed by a real test run or in the browser |
+| `[ ]` | Not started |
+| `[-]` | Dropped or replaced (keep the line, add the reason) |
+
+Task ids (A-01, B-03, ...) stay the same forever, so they can be referenced in commits and chats.
+When you finish a task, also update the matching row of the README status table if there is one.
+
+## Next up (suggested order)
+
+1. ~~**V-01** Confirm slice 7 (save and load)~~ Done: owner confirmed it works.
+2. Slice E5 (**E-30 to E-32**) is written and tested (2026-12-03); a reduced-motion check and a playtest of the sad hint remain. E-11 (save defaults) is written and awaiting a check.
+3. ~~**D-02** Juggle~~ Done 2026-12-03 (playtest V-07 open). Next: **D-04** Bubble Four, which unlocks skills.
+4. **B-04 to B-06** Skills, Research, Foraging levels.
+5. **G-01** Higher-resolution art.
+6. **H-01 to H-05** Windows desktop shell.
+
+---
+
+## V. Verification (things written but not yet confirmed)
+
+- [x] **V-01** Run `npm run typecheck`, `npm test`, `npm run dev` after slice 7 and paste the output.
+  Expected: 17 test files, 176 tests. Browser: refresh keeps progress; closing the tab for a minute or more shows the welcome-back card.
+- [x] **V-02** Record the real results in the README status table (slice 6 and slice 7 rows).
+- [ ] **V-03** Playtest Catch and report whether it is too easy. Tune the numbers in `src/config/gameConfig.ts` (fall speed, spawn gap, reward) if so. A perfect round currently pays about 42 Biomass.
+- [ ] **V-04** Check the layout on a phone-sized window: no horizontal scroll, the pet not covered, the Catch lanes usable by touch.
+- [ ] **V-05** Check reduced-motion behaviour (system setting "reduce motion"): no pulse, ripple, sparkle or bubble drift; evolution swaps instantly.
+- [ ] **V-07** Playtest Juggle: is the 1.6 s thief warning long enough, and are three bubbles at once fair on a phone? Tune `minigames.juggle` in `src/config/gameConfig.ts` (hop times, `minGapBase`, `minGapPerSpot`, thief timing, reward).
+- [ ] **V-06** Run `npm run assets:aqua` against a better source sheet if one is made (see G-01), and check the edges on a bright background.
+
+## A. Foundation and process
+
+- [x] **A-01** Project skeleton: Vite, React, TypeScript, Bootstrap, Phaser, Vitest
+- [x] **A-02** Architecture rule test: domain folders must not import React, Phaser, Bootstrap, DOM or storage
+- [x] **A-03** Project README with status table and expected test counts
+- [x] **A-04** Vision document (`VISION_v2_PET_LIFE_CYCLE.md`) recording the pet, life-cycle and minigame direction
+- [x] **A-05** Sprite pipeline script (`npm run assets:aqua`): slices the 15-stage sheet into transparent PNGs, can remove a flat background
+- [x] **A-06** Files and folders organised for tests per module (`tests/<module>/...`)
+- [ ] **A-07** Replace `docs/MICROVERSE_Claude_Project_Handoff_2026-11-19.md` (it is the cut-off version and partly obsolete) with the complete file, or mark it as superseded at the top
+- [ ] **A-08** Tidy `docs/`: delete the leftover test images, the zip and the duplicate sheets; keep one source sheet (suggested name `aqua-sheet.png`)
+- [ ] **A-09** Put the project under Git with a first commit; commit each slice
+- [ ] **A-10** Decide the project/folder name (`microverse-pet` vs `microverse`); the old handoff says pet-care is out of scope, the new vision says it is in
+- [ ] **A-11** Add a continuous-integration job that runs typecheck, tests and build on every push
+- [ ] **A-12** Add lint and formatting (ESLint, Prettier) with a short style note
+
+## B. Pet and evolution
+
+- [x] **B-01** Pet state: 15 stages in five phases, total XP, `addXp` evolves through every threshold reached (tested)
+- [x] **B-02** Feeding: `FEED` spends Biomass and gives XP; evolution events emitted
+- [x] **B-03** Pet drawn from the per-stage aqua sprites, breathing motion, crossfade and sparkles on evolution, "Evolved into X!" message
+- [ ] **B-04** Skills system: a list of skills with levels, learned with Research. First skill: **Foraging** (raises basket rate and capacity; the state field `forage.level` and the formulas already exist)
+- [ ] **B-05** Research resource gets a purpose: earned from Bubble Four (D-04) and Synapse (D-07), spent on skills
+- [ ] **B-06** Skills screen (a nav destination) showing each skill, its level, cost and effect
+- [ ] **B-07** Mutations from the handoff: Branching Membrane, Protective Membrane, High-Energy Metabolism as visible body traits, each with a clear effect
+- [ ] **B-08** One permanent specialization per playthrough, choosing the creature's branch
+- [ ] **B-09** Metamorphosis scenes at the phase boundaries (cell to colony, colony to tadpole, tadpole to larva, larva to juvenile): a short, special transition, not just the crossfade
+- [ ] **B-10** Evolution screen (nav destination): shows all 15 stages, which are unlocked, the next requirement
+- [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
+- [ ] **B-12** Decide what the leafy species in `para.webp` is: a second species, a specialization branch, or only a style example (open decision Q-01)
+- [ ] **B-13** Optional gates: a stage can require a learned skill or a mutation as well as XP
+- [ ] **B-14** Pet reactions: blink, smile, pout, shake on tap, so the face on the sprites is used
+
+## C. Economy and balance
+
+- [x] **C-01** Biomass from touching the pet (`CELL_CLICKED`)
+- [x] **C-02** Foraging basket: capped passive gathering, `COLLECT_BASKET`, basket UI (replaced the Microcolony idea)
+- [x] **C-03** Energy regenerates over time up to a capacity (0.2 per second, cap 100)
+- [x] **C-04** All balance values live in `src/config/gameConfig.ts`, marked provisional
+- [ ] **C-05** Balance pass: time to first evolution, time to full evolution, income per minute of each source (touch, basket, minigames)
+- [ ] **C-06** Decide whether touching the pet keeps giving Biomass or shrinks as the basket and minigames take over
+- [ ] **C-07** Decide the final roles of Energy (minigame stamina) and Research (skills)
+- [ ] **C-08** Items and a small shop (treats, medicine) if wanted. The reference layout has them (open decision Q-05)
+
+## D. Minigames
+
+- [x] **D-00** Minigame framework: sessions, Energy cost, validated results, rewards paid exactly once, quitting forfeits (tested)
+- [x] **D-01** Catch: three lanes, three lives, 45 seconds, speeds up, spacing guaranteed catchable (tested); playable screen with touch and keyboard
+- [x] **D-02** Juggle (based on Merry Cook): bat food bubbles back up before they fall; a thief jellyfish steals one now and then. Earns Biomass
+  - Done 2026-12-03. Rules in `src/minigames/juggle.ts` (pure, seeded, event-ordered like Catch). The pet stands on one of 4 spots; bubbles hop in arcs between spots, and one landing on the pet's spot is bopped into a new hop (a neighbour, or straight up 20% of the time). A bubble landing elsewhere is dropped: 3 drops end the round, otherwise 45 s. Bubbles in the air: 1, then 2 from 15 s, then 3 from 30 s. Every landing is scheduled so that two landings on different spots are at least 0.3 s + 0.22 s per spot apart, so perfect play never drops (tested over 40 seeds). Thief jellyfish: from 10 s, then every 9 to 13 s after each strike, it hovers over a spot for 1.6 s; standing there shoos it, otherwise it steals the bubble nearest to it (no life lost). Reward: 0.6 Biomass per bop (rounded down) + 3 per thief shooed, cap 60; a perfect round is about 48 bops, roughly 30 to 35 Biomass. Results are validated (bops at most 300, thieves at most the round's maximum, the end matches the drops). Costs 10 Energy. Screen `JuggleGame.tsx` (tap a spot or arrow keys; Bop, Dropped, Shoo and Stolen flashes; the thief's spot is tinted); the Minigames menu lists both games; selector `getMinigameMenuView`. New tests: `tests/minigames/juggle.test.ts` (23). Browser-checked: menu, start, drops, thief, result card, collecting.
+- [ ] **D-03** Treasure Dive (based on Ocean Secrets): dive past tentacles, grab crystals, bank at the surface for a bonus; greed versus safety. Earns Biomass and rare treats
+- [ ] **D-04** Bubble Four (based on Connect Four, 7 columns by 6 rows): you against the pet. The pet's AI is deliberately imperfect, and its strength is a skill you teach. A win pays most, a loss or draw pays a little. Earns Research and bond
+- [ ] **D-05** Hide and Seek (Battleship-style grid search for a hidden treat). Earns rare treats
+- [ ] **D-06** Pulse (rhythm). Earns Energy or mood
+- [ ] **D-07** Synapse (the connection puzzle from the original handoff). Earns Research
+- [ ] **D-08** Minigames menu improvements: best scores, "new" tags, a locked state per stage if wanted
+- [ ] **D-09** Difficulty tied to the pet's stage or to a skill
+- [ ] **D-10** Daily goals ("play 3 rounds", "feed 5 times", "evolve once") with small rewards
+- [ ] **D-11** Sound effects and short music for minigames (check licenses, add a mute option)
+
+## E. Care needs
+
+Principles: gentle, no death, no permanent loss; decay slows while away and stops at a floor; every number in config.
+Work in this order. Each slice can be played and tested on its own, and each slice that adds save fields relies on E-11.
+The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
+
+- [-] **E-01 to E-10** Replaced by E-11 to E-35 (too big as one block)
+
+**Prerequisite**
+- [~] **E-11** Save compatibility: a save that lacks newer fields loads with sensible defaults instead of being rejected, so adding needs does not wipe existing pets. Test with a save written before needs existed. (Covers part of F-06)
+  - Written 2026-11-20, not yet run. New `src/persistence/defaults.ts` holds a table, `FIELD_DEFAULTS` (satiety and mood for now); `sanitizeState` fills missing fields from it, then validates strictly. Present-but-invalid values are still rejected. The one-off special cases in `save.ts` are gone. Rule for later: adding a field means one table entry; changing a field's meaning means bumping `SAVE_VERSION` plus a migration (F-06, still open). New file `tests/persistence/defaults.test.ts`, including a guard that fails if a state field has no default, and a hand-written pre-needs save.
+
+**Slice E1: Satiety (fullness)**
+- [x] **E-12** State `needs.satiety` (0 to 100) and config (maximum, decay per second); a new pet starts full
+- [x] **E-13** Satiety decays with elapsed time through the existing time-advance code, never below 0, same no-op rules as the other advances; tests
+- [x] **E-14** Feeding restores satiety by a configured amount (feeding a full pet still works)
+- [x] **E-15** Show satiety in the UI as a labelled bar ("Fullness 80%"), using only the value in state
+- [x] **E-16** Save and restore include satiety (validated and clamped); tests
+  - Written and owner-confirmed in the browser 2026-11-20 (test counts not reported; run `npm test` to record them). Config: max 100, decay 0.05/s, +25 per feeding (all provisional). Satiety has no consequences yet. Until E2, time away decays at the full rate (floor 0). Existing tests `energy.test.ts` and `forage.test.ts` were adjusted (a full pet now changes under `advance`). New files: `tests/simulation/satiety.test.ts`, `tests/persistence/satiety.test.ts`.
+
+**Slice E2: Away-time rule**
+- [x] **E-17** While away, satiety decays at a reduced rate (config multiplier) and stops at a floor, so a pet is never in trouble just because you were gone
+- [x] **E-18** The welcome-back card mentions hunger when it changed ("Your pet got a little hungry")
+- [x] **E-19** Tests: reduced rate, floor, clock moved backwards, very long absence
+  - Written 2026-11-20; owner reported the build runs OK (the welcome-back hunger line and test counts were not individually reported). Config: away multiplier 0.25, floor 30 (provisional). A pet already below the floor is left as it was. Hunger alone can now trigger the welcome-back card. `restore.test.ts` and `tests/persistence/satiety.test.ts` were adjusted; new file `tests/simulation/satietyAway.test.ts`.
+
+**Slice E3: Mood**
+- [x] **E-20** State `needs.mood` (0 to 100) and config; decays slowly
+- [x] **E-21** Mood rises from touching the pet, feeding and minigame rewards; falls faster while satiety is low
+- [x] **E-22** Show mood in the UI as a labelled value
+- [x] **E-23** Tests for the rises, the falls and the save round-trip
+  - Written 2026-11-20; owner reported the build runs OK (test counts not reported; run `npm test` to record them). Config (all provisional): start 70, decay 0.01/s, 4x faster while satiety is under 30, +1 per touch, +10 per feeding, +8 per minigame round. Added beyond the task text: mood also follows the gentle away rule (a quarter of the rate, floor 40), and a save without `mood` loads at 70. The decay split at the moment satiety crosses 30 is exact, so results do not depend on how time is sliced. Existing tests `energy.test.ts`, `forage.test.ts`, `restore.test.ts` and the satiety test files were adjusted for the new `mood` field. New files: `tests/simulation/mood.test.ts`, `tests/persistence/mood.test.ts`.
+
+**Slice E4: Sickness and medicine**
+- [x] **E-24** State: `sick` flag and the time satiety has been low (config threshold)
+- [x] **E-25** Rule: after a configured time of neglect the pet becomes sick (time away counts at the reduced rate)
+- [x] **E-26** Effect: a sick pet gains less XP from feeding (config multiplier); minigames are not blocked
+- [x] **E-27** `GIVE_MEDICINE` command costs Biomass and cures; it fails with no change when the pet is healthy or Biomass is short
+- [x] **E-28** UI: a Medicine button and a text label ("Feeling unwell") shown only when sick
+- [x] **E-29** Tests: onset, effect, cure, and that sickness never kills or removes progress
+  - Confirmed 2026-12-03: `npm test` 25 files, 356 tests passed; typecheck and build clean. Fixed on the way: `neglectSecondsToSick` had been left at a 10 s test value; restored to 600. Sick look checked in the browser, and medicine clears it. Written 2026-11-20. State: `needs.sick` and `needs.neglectSeconds` (added to `FIELD_DEFAULTS`, so older saves load healthy). Config (all provisional, `needs.sickness`): neglect means Fullness under 20; 600 s of it makes the pet sick; away time counts at 0.25; a sick pet gets 0.5x XP from feeding; medicine costs 15 Biomass. Feeding the pet back to 20 or above resets the timer; the crossing of the threshold is split exactly, so results do not depend on how time is sliced. A fed pet takes about 37 minutes to fall sick. A fed pet never gets sick just by being away (Fullness stops at 30 away). Medicine fails with `NOT_SICK` for a healthy pet (checked before the Biomass check). The Feed button shows the real, reduced XP while sick. New: `src/simulation/sickness.ts`, `getHealthView`, event `MEDICINE_GIVEN`, toast "Your pet feels better!". New tests: `tests/simulation/sickness.test.ts`, `tests/persistence/sickness.test.ts`. Existing tests adjusted for the two new `needs` fields (`energy`, `forage`, `restore`, `mood` x2, `defaults`).
+
+**Slice E5: Visual states (no new art needed)**
+- [x] **E-30** Effects on the existing sprites: hungry (slower, smaller breathing), sad (dimmer), sick (greenish tint, slow wobble), happy (small bounce)
+- [~] **E-31** Reduced-motion variants (static tint only)
+- [~] **E-32** Short hints when a state changes ("Your pet is hungry")
+  - Earlier part, written 2026-11-20, not yet run (owner request): E-30 sick tint only (`WorldScene.setSick`, greenish multiply tint, kept on resize and evolution; static, so fine for reduced motion). E-32 hints for hungry and sick (toasts when Fullness first drops under 20 and when the pet falls sick; loading an already-hungry or already-sick game does not announce it again), the Fullness bar turns amber while hungry, and the welcome-back card says if the pet fell sick while away (`becameSick`). Selector `getHealthView` gained `hungry`. Sick look completed 2026-12-03 (`WorldScene`): greenish tint plus slight WebGL desaturation (static, also used under reduced motion); with motion allowed, a slow wobble pivoting on the base (3.5 deg), slower and shallower breathing, a tint pulse towards a deeper green and small green bubbles rising from the head. All of it clears on cure. Still open: hungry, sad and happy sprite effects, and the rest of E-31.
+  - Completed 2026-12-03. One visual state at a time, chosen by the selector `getPetLook` (most important first: sick, hungry, sad, happy, otherwise content). Hungry uses the neglect rule (Fullness under 20). New mood thresholds in config (provisional): sad under 30, happy from 80. `WorldScene.setLook` replaces `setSick`. Looks: hungry is pale and faded (near-white tint, strong desaturation; a warm tint was tried and turned the blue pet green, too close to sick) with slower, smaller breathing; sad is dimmer and grey-blue with slow breathing; happy keeps normal colour and hops 0.08 pet radii every 1.7 s. Reduced motion keeps only the static colours (no breathing, wobble, bubbles or hop). Hints: "Your pet is feeling down" and "Your pet is happy!" only when coming from an ordinary state, at most once per 5 minutes each, never on load. The Mood label adds "Feeling down" or "Happy". New test file `tests/simulation/look.test.ts` (5 tests); 26 files, 361 tests pass. Checked in the browser: happy hop, hungry and sad colours, no hint on load. Not yet checked: reduced motion (E-31), and the sad hint firing during play.
+
+**Slice E6: Balance and polish**
+- [ ] **E-33** Balance pass: decay rates against basket and minigame income, so a player is never overwhelmed or starved of food
+- [ ] **E-34** Decide whether cleanliness and the clean and play actions from the reference layout are added (open decision Q-04)
+- [ ] **E-35** Needs appear on the Statistics screen when that screen exists (G-05)
+
+## F. Saving and persistence
+
+- [x] **F-01** Versioned save format, validation of every field, clamping of out-of-range values, a round in progress dropped on load (tested)
+- [x] **F-02** Restore with capped away time (8 hours, plus the basket and Energy caps); clock moved backwards counts as no time
+- [x] **F-03** Autosave every 5 seconds when changed, immediately when the page is hidden or closed; failed writes retried
+- [x] **F-04** Unreadable or other-version saves are kept as a backup instead of being destroyed
+- [x] **F-05** Welcome-back card after an absence
+- [ ] **F-06** Migration mechanism for the next save-format change (version 1 to 2), with a test
+- [ ] **F-07** Export and import a save as a file (also a safety net for browser data being cleared)
+- [ ] **F-08** "Start over" button with a confirmation, in a settings screen
+- [ ] **F-09** Handle the game open in two tabs (last-write-wins warning or a lock)
+- [ ] **F-10** Show a gentle notice if saving fails (storage full or blocked)
+
+## G. Visuals, screens and accessibility
+
+- [x] **G-00** Bright aqua habitat, pet resting on the floor, bubbles and light shafts, resource pills, bottom navigation, after the style reference
+- [ ] **G-01** Higher-resolution aqua sprites (currently about 190 px at best, a little blurry). Upscale the source sheet or regenerate it, then re-run `npm run assets:aqua`
+- [ ] **G-02** Review the whole screen against `docs/layout.PNG` and adjust: spacing, buttons, habitat details
+- [ ] **G-03** Desktop layout: compact low-emphasis navigation and an optional side or drawer panel, as in the handoff
+- [ ] **G-04** Settings screen: reset, sound, reduced motion, text size
+- [ ] **G-05** Statistics screen (only values that exist in state)
+- [ ] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
+- [ ] **G-07** First-time tutorial or hints (touch, feed, collect, minigames)
+- [ ] **G-08** Accessibility pass: keyboard access to everything, focus order, contrast checks, labels, touch targets of at least 48 px
+- [ ] **G-09** Habitat variety that changes with the phase (microscopic at first, then a richer pond)
+- [ ] **G-10** Performance check on a low-end phone (frame rate, memory)
+- [ ] **G-11** Localization groundwork (text in one place), if other languages are wanted
+
+## H. Windows desktop presence
+
+- [ ] **H-01** Decide the shell: Electron, Tauri, or a .NET tray app hosting WebView2 (open decision Q-03)
+- [ ] **H-02** Wrap the existing web game in the shell; the game logic stays unchanged
+- [ ] **H-03** System tray icon, start with Windows (optional), small pet window that can be opened and closed
+- [ ] **H-04** Notifications ("your pet is hungry", "basket is full", "ready to evolve"), with a way to turn them off
+- [ ] **H-05** File-based save storage (a second storage adapter next to the browser one), with the same save format
+- [ ] **H-06** Keep time moving while the window is hidden (or use the away-time rule on reopening)
+- [ ] **H-07** Installer and auto-update
+- [ ] **H-08** Note: a true Windows Service has no user interface, so the tray-app approach is recommended
+
+## I. Quality and infrastructure
+
+- [x] **I-01** Unit tests for every domain module (state, commands, evolution, forage, energy, minigame sessions, rewards, Catch, save and restore)
+- [x] **I-02** Tests use fixed seeds and exact timing so they are repeatable
+- [ ] **I-03** End-to-end browser test (Playwright): start, touch, feed, evolve, minigame, reload
+- [ ] **I-04** Coverage report and a minimum threshold
+- [ ] **I-05** Production build check and a deployment target (static hosting) if wanted
+- [ ] **I-06** Dependency audit and update policy
+- [ ] **I-07** Error handling for asset loading failures (a missing sprite should not break the scene)
+
+## J. Legal and assets
+
+- [ ] **J-01** Check Google's terms for using the Gemini-generated images in a published or sold game
+- [ ] **J-02** Record the source and license of every image, sound and font in one file (the handoff requires this)
+- [ ] **J-03** Keep minigame names, art and theming original (only the old mechanics are borrowed from Space Bridge, Merry Cook, Ocean Secrets and Connect Four)
+
+## K. Open decisions
+
+| Id | Question | Recommendation | Status |
+|---|---|---|---|
+| Q-01 | Is aqua the only species, or is the leafy `para.webp` creature a second species or a branch? | Aqua only for the MVP; keep para as a later branch | Open |
+| Q-02 | Do touching the pet and the basket keep giving Biomass once minigames exist? | Yes, but smaller | Open |
+| Q-03 | What does "Windows service" mean: a tray app that starts with Windows and shows the pet on demand? | Yes, tray app | Open |
+| Q-04 | Which care needs exist (satiety, mood, health, cleanliness)? | Satiety, mood, health first | Open |
+| Q-05 | Is there a shop and items? | Later, after needs | Open |
+| Q-06 | Does an absence show a summary card or update quietly? | Summary card (built; easy to remove) | Confirmed by default |
+| Q-07 | Stackable producers (Microcolony) or the foraging basket? | Basket | Decided: basket |
+| Q-08 | Are minigames the main source of food? | Yes, with the basket as the trickle | Decided |
+| Q-09 | Art: illustrated sprites or procedural? | Illustrated sprites (aqua sheet) | Decided |
+
+## Progress summary
+
+| Area | Done | Written, awaiting check | Pending |
+|---|---|---|---|
+| Verification (V) | 2 | 0 | 4 |
+| Foundation (A) | 6 | 0 | 6 |
+| Pet and evolution (B) | 3 | 0 | 11 |
+| Economy (C) | 4 | 0 | 4 |
+| Minigames (D) | 2 | 0 | 10 |
+| Care needs (E) | 12 | 7 | 6 |
+| Saving (F) | 5 | 0 | 5 |
+| Visuals (G) | 1 | 0 | 11 |
+| Desktop (H) | 0 | 0 | 8 |
+| Quality (I) | 2 | 0 | 5 |
+| Legal (J) | 0 | 0 | 3 |
+
+Open decisions use ids Q-01 and up. Total: 37 done, 7 written and awaiting a check, 73 pending (117 tasks). Tasks marked `[-]` (replaced) are not counted.

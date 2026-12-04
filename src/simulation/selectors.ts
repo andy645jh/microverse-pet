@@ -1,0 +1,118 @@
+import type { GameConfig, MinigameId } from "../config/gameConfig";
+import type { GameState } from "../game-core/state";
+import { getForageCapacity, getForageRate } from "./forage";
+
+/** Everything a UI needs to show the basket, derived from state. No economy math in React. */
+export interface BasketView {
+  /** Raw stored amount (fractional). */
+  readonly stored: number;
+  /** Whole units that can be collected now. */
+  readonly whole: number;
+  readonly capacity: number;
+  readonly ratePerSecond: number;
+  /** 0..1 fill. */
+  readonly fraction: number;
+  readonly isFull: boolean;
+  readonly canCollect: boolean;
+}
+
+export function getBasketView(state: GameState, config: GameConfig): BasketView {
+  const capacity = getForageCapacity(state, config);
+  const stored = Math.min(state.forage.stored, capacity);
+  const whole = Math.floor(stored);
+  return {
+    stored,
+    whole,
+    capacity,
+    ratePerSecond: getForageRate(state, config),
+    fraction: capacity > 0 ? stored / capacity : 0,
+    isFull: stored >= capacity,
+    canCollect: whole >= 1,
+  };
+}
+
+/** What the Fullness bar needs, derived from state. */
+export interface SatietyView {
+  readonly value: number;
+  readonly max: number;
+  /** Whole percent, 0 to 100, for the label. */
+  readonly percent: number;
+  /** 0..1 fill. */
+  readonly fraction: number;
+}
+
+export function getSatietyView(state: GameState, config: GameConfig): SatietyView {
+  const { max } = config.needs.satiety;
+  const value = Math.min(max, Math.max(0, state.needs.satiety));
+  const fraction = max > 0 ? value / max : 0;
+  return { value, max, percent: Math.round(fraction * 100), fraction };
+}
+
+/** What the Mood value needs, derived from state. */
+export interface MoodView {
+  readonly value: number;
+  readonly max: number;
+  /** Whole percent, 0 to 100, for the label. */
+  readonly percent: number;
+  readonly fraction: number;
+}
+
+export function getMoodView(state: GameState, config: GameConfig): MoodView {
+  const { max } = config.needs.mood;
+  const value = Math.min(max, Math.max(0, state.needs.mood));
+  const fraction = max > 0 ? value / max : 0;
+  return { value, max, percent: Math.round(fraction * 100), fraction };
+}
+
+/** What the Medicine button and the unwell label need, derived from state. */
+export interface HealthView {
+  readonly sick: boolean;
+  /** True while Fullness is below the neglect level (the sickness timer is running). Same rule as neglect. */
+  readonly hungry: boolean;
+  readonly medicineCost: number;
+  /** True when the pet is sick and there is enough Biomass for medicine. */
+  readonly canGiveMedicine: boolean;
+}
+
+export function getHealthView(state: GameState, config: GameConfig): HealthView {
+  const medicineCost = config.needs.sickness.medicineCost;
+  const sick = state.needs.sick;
+  const hungry = state.needs.satiety < config.needs.sickness.lowSatietyThreshold;
+  return { sick, hungry, medicineCost, canGiveMedicine: sick && state.resources.biomass >= medicineCost };
+}
+
+/**
+ * The one visual state the pet shows, most important first: sick, then hungry, then sad, then happy,
+ * otherwise content. Hungry uses the same rule as neglect, so it lines up with the Fullness bar turning amber.
+ */
+export type PetLook = "sick" | "hungry" | "sad" | "happy" | "content";
+
+export function getPetLook(state: GameState, config: GameConfig): PetLook {
+  if (state.needs.sick) return "sick";
+  if (state.needs.satiety < config.needs.sickness.lowSatietyThreshold) return "hungry";
+  if (state.needs.mood < config.needs.mood.sadBelow) return "sad";
+  if (state.needs.mood >= config.needs.mood.happyFrom) return "happy";
+  return "content";
+}
+
+/** What the minigame menu needs for one game. */
+export interface MinigameMenuView {
+  readonly energyCost: number;
+  readonly energy: number;
+  readonly hasActiveSession: boolean;
+  readonly canStart: boolean;
+}
+
+/** Kept for existing callers: the menu view for Catch. */
+export type CatchMenuView = MinigameMenuView;
+
+export function getMinigameMenuView(state: GameState, config: GameConfig, game: MinigameId): MinigameMenuView {
+  const energyCost = config.minigames[game].energyCost;
+  const energy = state.resources.energy;
+  const hasActiveSession = state.minigame.active !== null;
+  return { energyCost, energy, hasActiveSession, canStart: !hasActiveSession && energy >= energyCost };
+}
+
+export function getCatchMenuView(state: GameState, config: GameConfig): CatchMenuView {
+  return getMinigameMenuView(state, config, "catch");
+}

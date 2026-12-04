@@ -1,0 +1,1 @@
+Read docs/VISION_v2_PET_LIFE_CYCLE.md first (it supersedes parts of the handoff), then docs/MICROVERSE_Claude_Project_Handoff_2026-11-19.md. Task list and progress: docs/TASKS.md. Style reference: docs/layout.PNG. Creature stage reference: docs/para.webp. Alien species example: docs/aqua.webp.

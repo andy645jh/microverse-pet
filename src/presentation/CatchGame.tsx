@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react";
+import type { GameConfig } from "../config/gameConfig";
+import { createCatch, getCatchResult, itemProgress, moveCatchLane, setCatchLane, stepCatch, type CatchResult } from "../minigames";
+import { rewardForResult } from "../rewards";
+
+interface Props {
+  config: GameConfig;
+  /** Current pet stage: the pet itself is the one catching the food. */
+  stage: number;
+  onCollect: (result: CatchResult) => void;
+  onQuit: () => void;
+}
+
+const PET_HEIGHT_PX = 90;
+const petUrl = (stage: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(stage).padStart(2, "0")}.png`;
+
+/** Catch: slide the pet under falling food. All rules live in src/minigames; this only draws and sends input. */
+export function CatchGame({ config, stage, onCollect, onQuit }: Props) {
+  const cfg = config.minigames.catch;
+  const [game, setGame] = useState(() => createCatch(Math.floor(Math.random() * 4294967296), cfg));
+
+  // Game loop: feed real elapsed time (capped) into the simulation until the round ends.
+  useEffect(() => {
+    if (game.finished) return;
+    let frame = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      setGame((g) => stepCatch(g, dt, cfg));
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [game.finished, cfg]);
+
+  // Keyboard: arrows or A/D.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") setGame((g) => moveCatchLane(g, -1, cfg));
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") setGame((g) => moveCatchLane(g, 1, cfg));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cfg]);
+
+  const result = getCatchResult(game);
+  const outcome = result ? rewardForResult(result, config) : null;
+  const laneCenter = (lane: number) => `${((lane + 0.5) / cfg.lanes) * 100}%`;
+
+  return (
+    <section className="mv-card" aria-label="Catch">
+      <div className="d-flex justify-content-between small fw-semibold mb-2">
+        <span>Time {Math.max(0, Math.ceil(cfg.durationSeconds - game.time))}s</span>
+        <span>Lives {game.lives}</span>
+        <span>Caught {game.caught}</span>
+        <span>Streak {game.streak}</span>
+      </div>
+
+      <div className="mv-catch">
+        {Array.from({ length: cfg.lanes }, (_, lane) => (
+          <button
+            key={lane}
+            type="button"
+            className="mv-lane"
+            aria-label={`Move to lane ${lane + 1}`}
+            onPointerDown={() => setGame((g) => setCatchLane(g, lane, cfg))}
+          />
+        ))}
+        {game.items.map((item) => (
+          <span
+            key={item.id}
+            className="mv-food"
+            style={{ left: laneCenter(item.lane), top: `calc(${itemProgress(item, game.time)} * (100% - ${PET_HEIGHT_PX}px))` }}
+          />
+        ))}
+        <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: laneCenter(game.lane), height: PET_HEIGHT_PX }} />
+      </div>
+
+      {!result && (
+        <div className="d-flex justify-content-between align-items-center mt-2">
+          <span className="small">Tap a lane or use the arrow keys.</span>
+          <button type="button" className="mv-close" onClick={onQuit}>
+            Quit
+          </button>
+        </div>
+      )}
+
+      {result && outcome?.ok && (
+        <div className="mt-3 text-center" role="status">
+          <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
+          <p className="small mb-2">
+            Caught {result.caught}, best streak {result.bestStreak}. Reward: {outcome.biomass} Biomass.
+          </p>
+          <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
+            Collect {outcome.biomass} Biomass
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

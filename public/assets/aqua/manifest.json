@@ -1,0 +1,129 @@
+{
+  "canvas": {
+    "width": 206,
+    "height": 184
+  },
+  "anchor": "bottom",
+  "frames": [
+    {
+      "stage": 1,
+      "file": "stage-01.png",
+      "creature": {
+        "width": 66,
+        "height": 66
+      }
+    },
+    {
+      "stage": 2,
+      "file": "stage-02.png",
+      "creature": {
+        "width": 107,
+        "height": 106
+      }
+    },
+    {
+      "stage": 3,
+      "file": "stage-03.png",
+      "creature": {
+        "width": 146,
+        "height": 116
+      }
+    },
+    {
+      "stage": 4,
+      "file": "stage-04.png",
+      "creature": {
+        "width": 110,
+        "height": 105
+      }
+    },
+    {
+      "stage": 5,
+      "file": "stage-05.png",
+      "creature": {
+        "width": 152,
+        "height": 131
+      }
+    },
+    {
+      "stage": 6,
+      "file": "stage-06.png",
+      "creature": {
+        "width": 162,
+        "height": 102
+      }
+    },
+    {
+      "stage": 7,
+      "file": "stage-07.png",
+      "creature": {
+        "width": 160,
+        "height": 77
+      }
+    },
+    {
+      "stage": 8,
+      "file": "stage-08.png",
+      "creature": {
+        "width": 161,
+        "height": 82
+      }
+    },
+    {
+      "stage": 9,
+      "file": "stage-09.png",
+      "creature": {
+        "width": 171,
+        "height": 93
+      }
+    },
+    {
+      "stage": 10,
+      "file": "stage-10.png",
+      "creature": {
+        "width": 174,
+        "height": 107
+      }
+    },
+    {
+      "stage": 11,
+      "file": "stage-11.png",
+      "creature": {
+        "width": 182,
+        "height": 109
+      }
+    },
+    {
+      "stage": 12,
+      "file": "stage-12.png",
+      "creature": {
+        "width": 190,
+        "height": 125
+      }
+    },
+    {
+      "stage": 13,
+      "file": "stage-13.png",
+      "creature": {
+        "width": 173,
+        "height": 145
+      }
+    },
+    {
+      "stage": 14,
+      "file": "stage-14.png",
+      "creature": {
+        "width": 188,
+        "height": 163
+      }
+    },
+    {
+      "stage": 15,
+      "file": "stage-15.png",
+      "creature": {
+        "width": 189,
+        "height": 168
+      }
+    }
+  ]
+}

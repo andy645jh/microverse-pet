@@ -1,0 +1,325 @@
+import Phaser from "phaser";
+import type { PetLook } from "../simulation/selectors";
+
+export interface WorldCallbacks {
+  /** Semantic intent only (the player touched the pet). The scene never changes resource totals. */
+  onCellClick: () => void;
+}
+
+const BUBBLE_COUNT = 14;
+const STAGE_COUNT = 15;
+const MAX_UPSCALE = 2; // the sprites are small; avoid blowing them up more than this
+const SPRITE_WIDTH_IN_RADII = 2.9;
+const CELL_RADIUS_FRACTION = 0.25; // of the shorter viewport side; sizes the whole scene
+
+// Bright, airy habitat after the approved style reference.
+const WATER_TOP = 0xd6f1f8;
+const WATER_BOTTOM = 0x6fc3e0;
+const INK = 0x123747;
+// Multiplied over the sprite's colours: lowers red and blue most, so the aqua pet takes on a green, unwell cast.
+const SICK_TINT = 0xa6e3a0;
+// While sick (and motion is allowed) the tint slowly pulses towards this deeper, queasier green.
+const SICK_TINT_DEEP = 0x8fcf86;
+const SICK_BUBBLE = 0x9bd77a;
+const SICK_WOBBLE_DEG = 3.5; // slow side-to-side sway, pivoting on the pet's base
+const SICK_DESATURATE = -0.35; // WebGL only: a slightly washed-out look
+// Hungry: pale and faded (a warm tint would turn the blue pet green, like sickness). Sad: dimmer and grey-blue.
+// Both static, so they also suit reduced motion.
+const HUNGRY_TINT = 0xeef2f4;
+const SAD_TINT = 0xa9b6c9;
+const HAPPY_HOP_RADII = 0.08; // height of the happy bounce, in pet radii
+
+/** Static colour per look: a multiply tint and (WebGL only) a saturation change. */
+const LOOK_COLOUR: Record<PetLook, { tint?: number; saturate?: number }> = {
+  sick: { tint: SICK_TINT, saturate: SICK_DESATURATE },
+  hungry: { tint: HUNGRY_TINT, saturate: -0.55 },
+  sad: { tint: SAD_TINT, saturate: -0.3 },
+  happy: {},
+  content: {},
+};
+
+/** Breathing per look: healthy is lively; hungry is slower and smaller; sad is slow; sick is slow and droopy. */
+const BREATH: Record<PetLook, { y: number; x: number; duration: number }> = {
+  content: { y: 1.035, x: 0.985, duration: 1700 },
+  happy: { y: 1.035, x: 0.985, duration: 1500 },
+  hungry: { y: 1.012, x: 0.996, duration: 2600 },
+  sad: { y: 1.018, x: 0.992, duration: 2400 },
+  sick: { y: 1.015, x: 1.01, duration: 2600 },
+};
+
+const stageKey = (n: number) => `stage-${n}`;
+const stageUrl = (n: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(n).padStart(2, "0")}.png`;
+
+/**
+ * Procedural habitat with the pet drawn from per-stage sprites.
+ * Rendering only. Totals, stage and rules live in the game core.
+ */
+export class WorldScene extends Phaser.Scene {
+  private cell!: Phaser.GameObjects.Container; // position + touch squash
+  private body!: Phaser.GameObjects.Container; // holds the creature sprite; pivots on the floor point
+  private habitat!: Phaser.GameObjects.Graphics;
+  private creature?: Phaser.GameObjects.Image;
+  private bubbles: Phaser.GameObjects.Arc[] = [];
+  private lookMotion: Phaser.Tweens.Tween[] = []; // sick wobble and tint pulse, or the happy bounce
+  private sickBubbles?: Phaser.Time.TimerEvent;
+  private stage = 1; // drawn only; owned by the game core
+  private look: PetLook = "content"; // drawn only; derived from the game core
+  private ready = false;
+  private radius = 100;
+  private readonly reducedMotion =
+    typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  constructor(private readonly callbacks: WorldCallbacks) {
+    super("world");
+  }
+
+  preload(): void {
+    for (let i = 1; i <= STAGE_COUNT; i++) this.load.image(stageKey(i), stageUrl(i));
+  }
+
+  create(): void {
+    this.habitat = this.add.graphics();
+    for (let i = 0; i < BUBBLE_COUNT; i++) {
+      const b = this.add.circle(0, 0, 4).setFillStyle(0xffffff, 0.14).setStrokeStyle(1.5, 0xffffff, 0.7);
+      this.bubbles.push(b);
+    }
+    this.cell = this.add.container(0, 0);
+    this.body = this.add.container(0, 0);
+    this.cell.add(this.body);
+
+    this.layout();
+    this.ready = true;
+    this.syncLookMotion();
+    this.scale.on("resize", () => this.layout());
+
+    this.input.on("pointerdown", (p: Phaser.Input.Pointer) => {
+      // Only touches on the pet count.
+      if (this.creature?.getBounds().contains(p.x, p.y)) {
+        this.callbacks.onCellClick();
+        this.feedback(p.x, p.y);
+      }
+    });
+  }
+
+  /** Receive the authoritative stage and show that stage's sprite (crossfade with sparkles). */
+  setStage(stage: number): void {
+    const next = Phaser.Math.Clamp(Math.floor(stage), 1, STAGE_COUNT);
+    if (next === this.stage) return;
+    this.stage = next;
+    if (this.ready) this.transition();
+  }
+
+  /**
+   * Receive the pet's visual state (derived from game state) and show it.
+   * Static colour for every look (also under reduced motion): sick green, hungry pale, sad dim.
+   * With motion allowed: breathing that matches the look; sick adds a wobble, a pulsing tint and
+   * queasy bubbles; happy adds a small bounce.
+   */
+  setLook(look: PetLook): void {
+    if (look === this.look) return;
+    this.look = look;
+    if (!this.ready) return; // create() applies it once the scene exists
+    if (this.creature) this.applyLook(this.creature);
+    this.syncLookMotion();
+  }
+
+  update(_time: number, delta: number): void {
+    if (this.reducedMotion) return;
+    const { height } = this.scale;
+    for (const b of this.bubbles) {
+      const speed = b.getData("speed") as number;
+      b.y -= (speed * delta) / 1000;
+      b.x += Math.sin((b.y + (b.getData("phase") as number)) / 40) * 0.15;
+      if (b.y < -12) this.respawn(b, height + 12);
+    }
+  }
+
+  private respawn(b: Phaser.GameObjects.Arc, y: number): void {
+    const { width } = this.scale;
+    b.setPosition(Phaser.Math.Between(0, width), y);
+    b.setRadius(Phaser.Math.Between(3, 9));
+    b.setData("speed", Phaser.Math.Between(14, 34));
+    b.setData("phase", Phaser.Math.Between(0, 200));
+  }
+
+  private layout(): void {
+    const { width: w, height: h } = this.scale;
+    this.radius = Math.min(w, h) * CELL_RADIUS_FRACTION;
+    const cx = w / 2;
+    const cy = h * 0.47;
+
+    // Habitat: water gradient, light shafts, distant soft forms, floor mounds.
+    const g = this.habitat;
+    g.clear();
+    g.fillGradientStyle(WATER_TOP, WATER_TOP, WATER_BOTTOM, WATER_BOTTOM, 1);
+    g.fillRect(0, 0, w, h);
+    g.fillStyle(0xffffff, 0.1);
+    for (const [x, spread, reach] of [[0.1, 0.14, 0.85], [0.38, 0.1, 0.7], [0.62, 0.16, 0.9], [0.88, 0.1, 0.65]] as const) {
+      g.fillTriangle(w * x, 0, w * (x + 0.07), 0, w * (x + spread), h * reach);
+    }
+    g.fillStyle(0xa78bfa, 0.16).fillEllipse(w * 0.14, h * 0.62, w * 0.2, h * 0.1);
+    g.fillStyle(0x75d6d0, 0.2).fillEllipse(w * 0.88, h * 0.55, w * 0.22, h * 0.12);
+    g.fillStyle(0xff7f73, 0.12).fillEllipse(w * 0.8, h * 0.78, w * 0.14, h * 0.07);
+    g.fillStyle(0x8fd9c4, 0.85).fillEllipse(cx, h * 1.02, w * 1.25, h * 0.3);
+    g.fillStyle(0xd9f3e8, 0.9).fillEllipse(cx, h * 1.05, w * 1.1, h * 0.24);
+    g.fillStyle(INK, 0.16).fillEllipse(cx, cy + this.radius * 1.06, this.radius * 1.6, this.radius * 0.3);
+
+    this.bubbles.forEach((b) => this.respawn(b, Phaser.Math.Between(0, h)));
+
+    // The pet sprite for the current stage. The body sits on the floor point, so a sick wobble sways from the base.
+    this.cell.setPosition(cx, cy);
+    this.body.setPosition(0, this.radius);
+    this.body.list.forEach((o) => this.tweens.killTweensOf(o));
+    this.body.removeAll(true);
+    this.creature = this.buildCreature();
+    this.body.add(this.creature);
+    if (this.ready) this.syncLookMotion(); // the bounce depends on the new size and floor point
+  }
+
+  /** Sprite for the current stage, resting on the floor, with a gentle breathing motion. */
+  private buildCreature(): Phaser.GameObjects.Image {
+    const img = this.add.image(0, 0, stageKey(this.stage)).setOrigin(0.5, 1);
+    const target = Math.min(this.radius * SPRITE_WIDTH_IN_RADII, img.width * MAX_UPSCALE);
+    const s = target / img.width;
+    img.setScale(s).setData("baseScale", s);
+    this.applyLook(img); // a sprite rebuilt on resize or evolution keeps the look
+    return img;
+  }
+
+  /** Static colour for the current look (tint, saturation) and the breathing that matches it. */
+  private applyLook(img: Phaser.GameObjects.Image): void {
+    const colour = LOOK_COLOUR[this.look];
+    if (colour.tint !== undefined) img.setTint(colour.tint);
+    else img.clearTint();
+
+    // preFX exists only under WebGL; on Canvas the tint alone carries the look.
+    const fx = img.preFX;
+    if (fx) {
+      fx.clear();
+      if (colour.saturate !== undefined) fx.addColorMatrix().saturate(colour.saturate);
+    }
+
+    if (this.reducedMotion) return;
+    const s = img.getData("baseScale") as number;
+    this.tweens.killTweensOf(img);
+    img.setScale(s);
+    const b = BREATH[this.look];
+    this.tweens.add({ targets: img, scaleY: s * b.y, scaleX: s * b.x, duration: b.duration, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  }
+
+  /** Start or stop the moving parts of the current look (never under reduced motion). */
+  private syncLookMotion(): void {
+    this.lookMotion.forEach((t) => t.remove());
+    this.lookMotion = [];
+    this.sickBubbles?.remove();
+    this.sickBubbles = undefined;
+    this.body.setAngle(0).setY(this.radius);
+    if (this.reducedMotion) return;
+    if (this.look === "happy") {
+      // A small hop now and then, landing softly back on the floor.
+      this.lookMotion = [
+        this.tweens.add({
+          targets: this.body,
+          y: this.radius - this.radius * HAPPY_HOP_RADII,
+          duration: 260,
+          yoyo: true,
+          repeat: -1,
+          repeatDelay: 1400,
+          ease: "Quad.easeOut",
+        }),
+      ];
+      return;
+    }
+    if (this.look !== "sick") return;
+
+    const wobble = this.tweens.add({
+      targets: this.body,
+      angle: { from: -SICK_WOBBLE_DEG, to: SICK_WOBBLE_DEG },
+      duration: 1500,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+    const light = Phaser.Display.Color.ValueToColor(SICK_TINT);
+    const deep = Phaser.Display.Color.ValueToColor(SICK_TINT_DEEP);
+    const pulse = this.tweens.addCounter({
+      from: 0,
+      to: 100,
+      duration: 2200,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+      onUpdate: (tween) => {
+        if (this.look !== "sick") return;
+        const c = Phaser.Display.Color.Interpolate.ColorWithColor(light, deep, 100, tween.getValue() ?? 0);
+        this.creature?.setTint(Phaser.Display.Color.GetColor(c.r, c.g, c.b));
+      },
+    });
+    this.lookMotion = [wobble, pulse];
+    this.sickBubbles = this.time.addEvent({ delay: 900, loop: true, callback: () => this.queasyBubble() });
+  }
+
+  /** A small green bubble that drifts up from the pet's head and fades. */
+  private queasyBubble(): void {
+    const img = this.creature;
+    if (!img) return;
+    const bounds = img.getBounds();
+    const x = bounds.centerX + Phaser.Math.FloatBetween(-0.25, 0.25) * bounds.width;
+    const y = bounds.top + bounds.height * 0.2;
+    const b = this.add.circle(x, y, Phaser.Math.Between(3, 6), SICK_BUBBLE, 0.55).setStrokeStyle(1.5, 0xe8f8d8, 0.8);
+    this.tweens.add({
+      targets: b,
+      x: x + Phaser.Math.Between(-18, 18),
+      y: y - this.radius * 0.9,
+      alpha: 0,
+      scale: 1.4,
+      duration: Phaser.Math.Between(1600, 2200),
+      ease: "Sine.easeOut",
+      onComplete: () => b.destroy(),
+    });
+  }
+
+  private transition(): void {
+    const old = this.creature;
+    const next = this.buildCreature();
+    this.body.add(next);
+    this.creature = next;
+    if (!old) return;
+    if (this.reducedMotion) {
+      old.destroy();
+      return;
+    }
+    this.tweens.killTweensOf(old);
+    next.setAlpha(0);
+    this.tweens.add({ targets: next, alpha: 1, duration: 700 });
+    this.tweens.add({ targets: old, alpha: 0, duration: 700, onComplete: () => old.destroy() });
+    this.sparkle();
+  }
+
+  private sparkle(): void {
+    const cx = this.cell.x;
+    const cy = this.cell.y + this.radius * 0.1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const dot = this.add.circle(cx, cy, 4, 0xffffff, 0.95);
+      this.tweens.add({
+        targets: dot,
+        x: cx + Math.cos(a) * this.radius * 1.5,
+        y: cy + Math.sin(a) * this.radius * 1.2,
+        alpha: 0,
+        duration: 800,
+        ease: "Cubic.easeOut",
+        onComplete: () => dot.destroy(),
+      });
+    }
+  }
+
+  private feedback(x: number, y: number): void {
+    if (this.reducedMotion) return;
+    this.tweens.killTweensOf(this.cell);
+    this.cell.setScale(1);
+    this.tweens.add({ targets: this.cell, scaleX: 1.04, scaleY: 0.96, duration: 80, yoyo: true, ease: "Sine.easeOut" });
+    const ring = this.add.circle(x, y, 8).setStrokeStyle(3, 0xffffff, 0.95);
+    this.tweens.add({ targets: ring, radius: 50, alpha: 0, duration: 450, onComplete: () => ring.destroy() });
+  }
+}

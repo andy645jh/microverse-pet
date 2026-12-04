@@ -1,0 +1,157 @@
+import type { GameConfig } from "../config/gameConfig";
+import { addXp } from "../progression";
+import { rewardForResult } from "../rewards";
+import { raiseMood } from "../simulation/mood";
+import { restoreSatiety } from "../simulation/satiety";
+import { feedXpFor } from "../simulation/sickness";
+import type { Command } from "./commands";
+import type { GameEvent } from "./events";
+import type { GameState } from "./state";
+
+export type CommandError =
+  | { readonly code: "UNKNOWN_COMMAND" }
+  | { readonly code: "BASKET_EMPTY" }
+  | { readonly code: "NOT_SICK" }
+  | { readonly code: "UNKNOWN_MINIGAME" }
+  | { readonly code: "MINIGAME_ALREADY_ACTIVE" }
+  | { readonly code: "NO_ACTIVE_MINIGAME" }
+  | { readonly code: "INVALID_RESULT" }
+  | { readonly code: "INSUFFICIENT_ENERGY"; readonly required: number; readonly available: number }
+  | { readonly code: "INSUFFICIENT_BIOMASS"; readonly required: number; readonly available: number };
+
+export type CommandResult =
+  | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }
+  | { readonly ok: false; readonly state: GameState; readonly error: CommandError };
+
+/**
+ * Pure, immutable command handler. Never mutates `state`.
+ * On failure the ORIGINAL state object is returned unchanged (no partial changes).
+ */
+export function applyCommand(state: GameState, command: Command, config: GameConfig): CommandResult {
+  switch (command.type) {
+    case "CELL_CLICKED": {
+      const amount = config.clickReward;
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, biomass: state.resources.biomass + amount },
+          needs: { ...state.needs, mood: raiseMood(state.needs.mood, config.needs.mood.touchGain, config) },
+        },
+        events: [{ type: "RESOURCE_GAINED", resource: "biomass", amount, source: "cell_click" }],
+      };
+    }
+    case "FEED": {
+      const { biomassCost } = config.feed;
+      const xp = feedXpFor(state, config); // reduced while the pet is sick
+      if (state.resources.biomass < biomassCost) {
+        return {
+          ok: false,
+          state,
+          error: { code: "INSUFFICIENT_BIOMASS", required: biomassCost, available: state.resources.biomass },
+        };
+      }
+      const grown = addXp(state.pet, xp, config);
+      const satiety = restoreSatiety(state.needs.satiety, config);
+      // Feeding the pet back above the neglect level starts the neglect timer over.
+      const recovered = satiety >= config.needs.sickness.lowSatietyThreshold;
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, biomass: state.resources.biomass - biomassCost },
+          pet: grown.pet,
+          needs: {
+            ...state.needs,
+            satiety,
+            mood: raiseMood(state.needs.mood, config.needs.mood.feedGain, config),
+            neglectSeconds: recovered ? 0 : state.needs.neglectSeconds,
+          },
+        },
+        events: [{ type: "PET_FED", biomassSpent: biomassCost, xpGained: xp }, ...grown.events],
+      };
+    }
+    case "COLLECT_BASKET": {
+      // Only whole units move to Biomass; the fractional remainder stays in the basket.
+      const amount = Math.floor(state.forage.stored);
+      if (amount < 1) return { ok: false, state, error: { code: "BASKET_EMPTY" } };
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, biomass: state.resources.biomass + amount },
+          forage: { ...state.forage, stored: state.forage.stored - amount },
+        },
+        events: [{ type: "BASKET_COLLECTED", amount }],
+      };
+    }
+    case "GIVE_MEDICINE": {
+      // Checked in this order so a healthy pet is told so even when Biomass is short.
+      if (!state.needs.sick) return { ok: false, state, error: { code: "NOT_SICK" } };
+      const cost = config.needs.sickness.medicineCost;
+      if (state.resources.biomass < cost) {
+        return { ok: false, state, error: { code: "INSUFFICIENT_BIOMASS", required: cost, available: state.resources.biomass } };
+      }
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, biomass: state.resources.biomass - cost },
+          needs: { ...state.needs, sick: false, neglectSeconds: 0 },
+        },
+        events: [{ type: "MEDICINE_GIVEN", biomassSpent: cost }],
+      };
+    }
+    case "START_MINIGAME": {
+      if (!Object.hasOwn(config.minigames, command.game)) return { ok: false, state, error: { code: "UNKNOWN_MINIGAME" } };
+      if (state.minigame.active) return { ok: false, state, error: { code: "MINIGAME_ALREADY_ACTIVE" } };
+      const cost = config.minigames[command.game].energyCost;
+      if (state.resources.energy < cost) {
+        return {
+          ok: false,
+          state,
+          error: { code: "INSUFFICIENT_ENERGY", required: cost, available: state.resources.energy },
+        };
+      }
+      const sessionId = state.minigame.nextSessionId;
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, energy: state.resources.energy - cost },
+          minigame: { active: { game: command.game, sessionId }, nextSessionId: sessionId + 1 },
+        },
+        events: [{ type: "MINIGAME_STARTED", game: command.game, sessionId, energySpent: cost }],
+      };
+    }
+    case "SUBMIT_MINIGAME_RESULT": {
+      const active = state.minigame.active;
+      if (!active || active.sessionId !== command.sessionId || active.game !== command.result.game) {
+        return { ok: false, state, error: { code: "NO_ACTIVE_MINIGAME" } };
+      }
+      const outcome = rewardForResult(command.result, config);
+      if (!outcome.ok) return { ok: false, state, error: { code: "INVALID_RESULT" } };
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, biomass: state.resources.biomass + outcome.biomass },
+          needs: { ...state.needs, mood: raiseMood(state.needs.mood, config.needs.mood.minigameGain, config) },
+          minigame: { ...state.minigame, active: null },
+        },
+        events: [{ type: "MINIGAME_COMPLETED", game: active.game, sessionId: active.sessionId, biomass: outcome.biomass }],
+      };
+    }
+    case "ABANDON_MINIGAME": {
+      const active = state.minigame.active;
+      if (!active) return { ok: false, state, error: { code: "NO_ACTIVE_MINIGAME" } };
+      return {
+        ok: true,
+        state: { ...state, minigame: { ...state.minigame, active: null } },
+        events: [{ type: "MINIGAME_ABANDONED", game: active.game, sessionId: active.sessionId }],
+      };
+    }
+    default:
+      return { ok: false, state, error: { code: "UNKNOWN_COMMAND" } };
+  }
+}

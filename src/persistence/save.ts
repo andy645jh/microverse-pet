@@ -1,0 +1,91 @@
+import type { GameConfig } from "../config/gameConfig";
+import type { GameState } from "../game-core";
+import { applyFieldDefaults } from "./defaults";
+
+/**
+ * Bump when the save format changes in a way defaults cannot cover, and add a migration for the old version.
+ * Merely ADDING a field does not need a bump: add it to FIELD_DEFAULTS (see defaults.ts).
+ */
+export const SAVE_VERSION = 1;
+
+export type ParseResult =
+  | { readonly ok: true; readonly savedAt: number; readonly state: GameState }
+  | { readonly ok: false; readonly reason: "invalid_json" | "invalid_shape" | "unsupported_version" | "invalid_state" };
+
+export function serializeSave(state: GameState, savedAtMs: number): string {
+  return JSON.stringify({ version: SAVE_VERSION, savedAt: savedAtMs, state });
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const nonNegative = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+const wholeAtLeast = (v: unknown, min: number): number | null =>
+  typeof v === "number" && Number.isInteger(v) && v >= min ? v : null;
+
+/**
+ * Checks untrusted data and rebuilds a GameState from it. Returns null when the data is structurally
+ * wrong or holds impossible values (negative or non-numeric). Values that merely exceed today's limits
+ * (Energy above the cap, basket above capacity, XP below the stage's threshold) are clamped, since the
+ * balance configuration may have changed since the save was written. A round in progress is dropped.
+ * Fields that older saves lack are first filled from FIELD_DEFAULTS; after that every field is required.
+ */
+export function sanitizeState(input: unknown, config: GameConfig): GameState | null {
+  const raw = applyFieldDefaults(input, config);
+  if (!isRecord(raw) || raw.schemaVersion !== 1) return null;
+  const { resources, pet, forage, needs, minigame } = raw;
+  if (!isRecord(resources) || !isRecord(pet) || !isRecord(forage) || !isRecord(needs) || !isRecord(minigame)) return null;
+
+  const biomass = nonNegative(resources.biomass);
+  const energy = nonNegative(resources.energy);
+  const research = nonNegative(resources.research);
+  const stage = wholeAtLeast(pet.stage, 1);
+  const xp = nonNegative(pet.xp);
+  const stored = nonNegative(forage.stored);
+  const level = wholeAtLeast(forage.level, 0);
+  const satiety = nonNegative(needs.satiety);
+  const mood = nonNegative(needs.mood);
+  const sick = typeof needs.sick === "boolean" ? needs.sick : null;
+  const neglectSeconds = nonNegative(needs.neglectSeconds);
+  const nextSessionId = wholeAtLeast(minigame.nextSessionId, 1);
+  if (
+    biomass === null || energy === null || research === null || stage === null || xp === null ||
+    stored === null || level === null || satiety === null || mood === null || sick === null ||
+    neglectSeconds === null || nextSessionId === null
+  ) {
+    return null;
+  }
+
+  const stageDef = config.stages[stage - 1];
+  if (!stageDef) return null;
+  const basketCapacity = config.forage.baseCapacity + level * config.forage.capacityPerLevel;
+
+  return {
+    schemaVersion: 1,
+    resources: { biomass, energy: Math.min(energy, config.energy.capacity), research },
+    pet: { stage, xp: Math.max(xp, stageDef.xpRequired) },
+    forage: { stored: Math.min(stored, basketCapacity), level },
+    needs: {
+      satiety: Math.min(satiety, config.needs.satiety.max),
+      mood: Math.min(mood, config.needs.mood.max),
+      sick,
+      // The timer only runs while healthy, and a value past the limit is held at the limit.
+      neglectSeconds: sick ? 0 : Math.min(neglectSeconds, config.needs.sickness.neglectSecondsToSick),
+    },
+    minigame: { active: null, nextSessionId },
+  };
+}
+
+export function parseSave(raw: string, config: GameConfig): ParseResult {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return { ok: false, reason: "invalid_json" };
+  }
+  if (!isRecord(data) || typeof data.version !== "number") return { ok: false, reason: "invalid_shape" };
+  if (data.version !== SAVE_VERSION) return { ok: false, reason: "unsupported_version" };
+  const savedAt = nonNegative(data.savedAt);
+  if (savedAt === null) return { ok: false, reason: "invalid_shape" };
+  const state = sanitizeState(data.state, config);
+  if (!state) return { ok: false, reason: "invalid_state" };
+  return { ok: true, savedAt, state };
+}
