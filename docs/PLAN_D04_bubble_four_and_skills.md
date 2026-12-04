@@ -28,9 +28,20 @@ Wits level:
 | 0 | Takes a win it can see; otherwise mostly random, slightly preferring the middle |
 | 1 | Also blocks your immediate four, but misses it now and then |
 | 2 | Always blocks; avoids moves that hand you a win next turn |
-| 3 | Looks 3 moves ahead with a simple score (centre and open lines) |
-| 4 | Looks 5 moves ahead; a small chance of a weaker move |
+| 3 | Looks 2 moves ahead with a simple score (centre and open lines); 20% of moves are plain safe ones |
+| 4 | Looks 4 moves ahead; 10% plain safe moves |
 | 5 | Looks 5 moves ahead, no deliberate mistakes |
+
+Levels 3 and 4 were softened during step 1: first drafted as 3 and 5 moves ahead, they made the jump from
+Wits 2 to 3 far too steep. Measured with fixed seeds, 40 games per cell, wins for a bot playing as the player:
+
+| Player bot plays like | Pet Wits 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Wits 1 (wins and blocks, sometimes) | 29 | 15 | 10 | 2 | 1 | 0 |
+| Wits 2 (always blocks, avoids traps) | 36 | 27 | 15 | 5 | 0 | 0 |
+| Wits 3 (also looks 2 ahead) | 40 | 40 | 34 | 22 | 8 | 4 |
+
+The slowest pet move (Wits 5) takes about 10 ms.
 
 The randomness is seeded, so the same moves always give the same answers. The seed comes from the
 session id, which means the game core needs no new state to replay a game.
@@ -77,7 +88,7 @@ lists each skill: name, level as pips (for example ●●○○○), what the ne
 
 ## 4. Order of work (three steps, each playable)
 
-1. **Bubble Four rules and the pet's play**: board, win and draw detection, the AI by Wits level,
+1. **Done 2026-12-03.** **Bubble Four rules and the pet's play**: board, win and draw detection, the AI by Wits level,
    replay validation, rewards. Tests: wins in all four directions, draws, full columns, the AI always
    taking a win and (Wits 2 and up) always blocking, replay rejecting illegal or made-up move lists,
    pays once. The pet at Wits 0 should lose to a simple bot most of the time, and at Wits 5 rarely.
