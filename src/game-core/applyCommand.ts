@@ -129,17 +129,22 @@ export function applyCommand(state: GameState, command: Command, config: GameCon
       if (!active || active.sessionId !== command.sessionId || active.game !== command.result.game) {
         return { ok: false, state, error: { code: "NO_ACTIVE_MINIGAME" } };
       }
-      const outcome = rewardForResult(command.result, config);
+      // The pet's Wits skill arrives with the skills step (B-04); until then it plays at Wits 0.
+      const outcome = rewardForResult(command.result, config, { sessionId: active.sessionId, wits: 0 });
       if (!outcome.ok) return { ok: false, state, error: { code: "INVALID_RESULT" } };
       return {
         ok: true,
         state: {
           ...state,
-          resources: { ...state.resources, biomass: state.resources.biomass + outcome.biomass },
+          resources: {
+            ...state.resources,
+            biomass: state.resources.biomass + outcome.biomass,
+            research: state.resources.research + outcome.research,
+          },
           needs: { ...state.needs, mood: raiseMood(state.needs.mood, config.needs.mood.minigameGain, config) },
           minigame: { ...state.minigame, active: null },
         },
-        events: [{ type: "MINIGAME_COMPLETED", game: active.game, sessionId: active.sessionId, biomass: outcome.biomass }],
+        events: [{ type: "MINIGAME_COMPLETED", game: active.game, sessionId: active.sessionId, biomass: outcome.biomass, research: outcome.research }],
       };
     }
     case "ABANDON_MINIGAME": {

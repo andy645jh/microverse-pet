@@ -13,5 +13,5 @@ export type GameEvent =
   | { readonly type: "BASKET_COLLECTED"; readonly amount: number }
   | { readonly type: "MEDICINE_GIVEN"; readonly biomassSpent: number }
   | { readonly type: "MINIGAME_STARTED"; readonly game: MinigameId; readonly sessionId: number; readonly energySpent: number }
-  | { readonly type: "MINIGAME_COMPLETED"; readonly game: MinigameId; readonly sessionId: number; readonly biomass: number }
+  | { readonly type: "MINIGAME_COMPLETED"; readonly game: MinigameId; readonly sessionId: number; readonly biomass: number; readonly research: number }
   | { readonly type: "MINIGAME_ABANDONED"; readonly game: MinigameId; readonly sessionId: number };

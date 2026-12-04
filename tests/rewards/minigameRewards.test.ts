@@ -15,20 +15,20 @@ const reward = (r: CatchResult) => rewardForResult(r, DEFAULT_CONFIG);
 
 describe("catch rewards (provisional: 0.5 per catch, +3 per 10-streak, cap 60)", () => {
   it("pays per catch, rounded down", () => {
-    expect(reward(result({ caught: 30, bestStreak: 8 }))).toEqual({ ok: true, biomass: 15 });
-    expect(reward(result({ caught: 31, bestStreak: 8 }))).toEqual({ ok: true, biomass: 15 });
+    expect(reward(result({ caught: 30, bestStreak: 8 }))).toEqual({ ok: true, biomass: 15, research: 0 });
+    expect(reward(result({ caught: 31, bestStreak: 8 }))).toEqual({ ok: true, biomass: 15, research: 0 });
   });
   it("adds a bonus for every full streak step", () => {
-    expect(reward(result({ caught: 56, missed: 0, bestStreak: 56 }))).toEqual({ ok: true, biomass: 28 + 5 * 3 });
-    expect(reward(result({ caught: 20, bestStreak: 10 }))).toEqual({ ok: true, biomass: 10 + 3 });
+    expect(reward(result({ caught: 56, missed: 0, bestStreak: 56 }))).toEqual({ ok: true, biomass: 28 + 5 * 3, research: 0 });
+    expect(reward(result({ caught: 20, bestStreak: 10 }))).toEqual({ ok: true, biomass: 10 + 3, research: 0 });
   });
   it("pays nothing for an empty round but still counts as valid", () => {
-    expect(reward(result({ caught: 0, bestStreak: 0, missed: 3, endedBy: "lives" }))).toEqual({ ok: true, biomass: 0 });
+    expect(reward(result({ caught: 0, bestStreak: 0, missed: 3, endedBy: "lives" }))).toEqual({ ok: true, biomass: 0, research: 0 });
   });
   it("never pays more than the cap", () => {
     const cfg = { ...DEFAULT_CONFIG, minigames: { ...DEFAULT_CONFIG.minigames, catch: { ...DEFAULT_CONFIG.minigames.catch, maxCatches: 1000 } } };
     const r = rewardForResult(result({ caught: 500, missed: 0, bestStreak: 500 }), cfg);
-    expect(r).toEqual({ ok: true, biomass: 60 });
+    expect(r).toEqual({ ok: true, biomass: 60, research: 0 });
   });
 });
 

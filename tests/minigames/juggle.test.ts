@@ -213,10 +213,10 @@ describe("drawing helpers", () => {
 
 describe("Juggle rewards (provisional: 0.6 per bat, 3 per thief shooed, cap 60)", () => {
   it("pays per bat (rounded down) plus per thief shooed", () => {
-    expect(rewardForResult(result({ bats: 41, shooed: 2, stolen: 0 }), config)).toEqual({ ok: true, biomass: 24 + 6 });
+    expect(rewardForResult(result({ bats: 41, shooed: 2, stolen: 0 }), config)).toEqual({ ok: true, biomass: 24 + 6, research: 0 });
   });
   it("is capped", () => {
-    expect(rewardForResult(result({ bats: cfg.maxBats }), config)).toEqual({ ok: true, biomass: cfg.reward.maxBiomass });
+    expect(rewardForResult(result({ bats: cfg.maxBats }), config)).toEqual({ ok: true, biomass: cfg.reward.maxBiomass, research: 0 });
   });
   it("rejects impossible or inconsistent results", () => {
     const bad: Partial<JuggleResult>[] = [

@@ -100,7 +100,23 @@ export interface SicknessConfig {
   readonly medicineCost: number;
 }
 
-export type MinigameId = "catch" | "juggle";
+export type MinigameId = "catch" | "juggle" | "bubbleFour";
+
+/**
+ * Bubble Four: four in a row on a 7 x 6 board against the pet. The player always moves first. The pet's
+ * play gets stronger with its Wits level (a skill, 0 to maxWits). Pays Research, more for beating a wiser pet.
+ */
+export interface BubbleFourConfig {
+  readonly energyCost: number;
+  readonly maxWits: number;
+  readonly reward: {
+    /** Research for a win at Wits 0; each Wits level adds winPerWitsLevel x win (rounded down). */
+    readonly win: number;
+    readonly winPerWitsLevel: number;
+    readonly draw: number;
+    readonly loss: number;
+  };
+}
 
 /**
  * Juggle: food bubbles fly in arcs between spots on the floor; stand under one as it lands to bat it back up.
@@ -189,7 +205,7 @@ export interface GameConfig {
     readonly mood: MoodConfig;
     readonly sickness: SicknessConfig;
   };
-  readonly minigames: { readonly catch: CatchConfig; readonly juggle: JuggleConfig };
+  readonly minigames: { readonly catch: CatchConfig; readonly juggle: JuggleConfig; readonly bubbleFour: BubbleFourConfig };
   readonly stages: readonly StageDef[];
   /** Feeding spends Biomass and gives XP. Provisional. */
   readonly feed: { readonly biomassCost: number; readonly xp: number };
@@ -292,6 +308,12 @@ export const DEFAULT_CONFIG: GameConfig = {
       thief: { firstAt: 10, gapMin: 9, gapMax: 13, warnSeconds: 1.6 },
       maxBats: 300,
       reward: { biomassPerBat: 0.6, biomassPerShoo: 3, maxBiomass: 60 },
+    },
+    // Bubble Four: 10 Energy. Research: win 6 (+50% per Wits level, so 21 at Wits 5), draw 3, loss 1. PROVISIONAL.
+    bubbleFour: {
+      energyCost: 10,
+      maxWits: 5,
+      reward: { win: 6, winPerWitsLevel: 0.5, draw: 3, loss: 1 },
     },
   },
   stages: [

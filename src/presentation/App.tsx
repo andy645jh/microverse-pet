@@ -27,7 +27,7 @@ function formatAway(seconds: number): string {
 const DESTINATIONS = ["World", "Organisms", "Minigames", "Evolution", "Statistics"] as const;
 const AVAILABLE = new Set<string>(["World", "Minigames"]);
 type View = "world" | "minigames" | MinigameId;
-const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle" };
+const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
 const MOOD_WORD: Partial<Record<string, string>> = { sad: "Feeling down", happy: "Happy" };
 
@@ -43,7 +43,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const mood = getMoodView(state, config);
   const health = getHealthView(state, config);
   const look = getPetLook(state, config);
-  const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle") };
+  const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour") };
   const activeSession = state.minigame.active;
   const playing = view !== "world" && view !== "minigames" && activeSession?.game === view ? view : null;
   const screen = view === "world" ? null : (playing ?? "menu");
@@ -70,7 +70,10 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
     () =>
       store.onEvent((e) => {
         if (e.type === "PET_EVOLVED") setToast(`Evolved into ${config.stages[e.to - 1]?.name ?? "a new form"}!`);
-        if (e.type === "MINIGAME_COMPLETED") setToast(`+${e.biomass} Biomass from ${GAME_NAME[e.game]}!`);
+        if (e.type === "MINIGAME_COMPLETED") {
+          const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} Biomass` : "", e.research > 0 ? `+${e.research} Research` : ""];
+          setToast(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
+        }
         if (e.type === "MEDICINE_GIVEN") setToast("Your pet feels better!");
       }),
     [store, config],

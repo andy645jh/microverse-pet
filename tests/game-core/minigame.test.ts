@@ -53,7 +53,7 @@ describe("SUBMIT_MINIGAME_RESULT", () => {
     expect(r.ok).toBe(true);
     expect(r.state.resources.biomass).toBe(15);
     expect(r.state.minigame.active).toBe(null);
-    expect(r.ok && r.events).toEqual([{ type: "MINIGAME_COMPLETED", game: "catch", sessionId: 1, biomass: 15 }]);
+    expect(r.ok && r.events).toEqual([{ type: "MINIGAME_COMPLETED", game: "catch", sessionId: 1, biomass: 15, research: 0 }]);
   });
   it("pays exactly once: a second submit of the same session is rejected", () => {
     const done = submit(start(withEnergy(100)).state, 1).state;

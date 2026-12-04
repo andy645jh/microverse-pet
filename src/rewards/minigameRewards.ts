@@ -1,10 +1,27 @@
 import type { GameConfig } from "../config/gameConfig";
-import { maxThieves, type CatchResult, type JuggleResult } from "../minigames";
+import {
+  maxThieves,
+  replayBubbleFour,
+  seedForSession,
+  type BubbleFourOutcome,
+  type BubbleFourResult,
+  type CatchResult,
+  type JuggleResult,
+} from "../minigames";
 
 /** Every minigame's result type; extend this union as minigames are added. */
-export type MinigameResult = CatchResult | JuggleResult;
+export type MinigameResult = CatchResult | JuggleResult | BubbleFourResult;
 
-export type RewardOutcome = { readonly ok: true; readonly biomass: number } | { readonly ok: false };
+export type RewardOutcome = { readonly ok: true; readonly biomass: number; readonly research: number } | { readonly ok: false };
+
+/** What the game core knows about the round being paid: Bubble Four replays the game from it. */
+export interface RewardContext {
+  readonly sessionId: number;
+  /** The pet's Wits level for this game. */
+  readonly wits: number;
+}
+
+const pay = (biomass: number, research = 0): RewardOutcome => ({ ok: true, biomass, research });
 
 const allWhole = (...ns: number[]) => ns.every((n) => Number.isInteger(n) && n >= 0);
 
@@ -41,13 +58,29 @@ function juggleReward(r: JuggleResult, config: GameConfig): number {
   return Math.min(maxBiomass, Math.floor(r.bats * biomassPerBat) + r.shooed * biomassPerShoo);
 }
 
-/** Validates a minigame result and works out the Biomass it earns. The only place rewards are decided. */
-export function rewardForResult(result: MinigameResult, config: GameConfig): RewardOutcome {
+/** Research for a Bubble Four outcome; a win pays more against a wiser pet. */
+export function bubbleFourResearch(outcome: BubbleFourOutcome, wits: number, config: GameConfig): number {
+  const r = config.minigames.bubbleFour.reward;
+  if (outcome === "win") return Math.floor(r.win * (1 + r.winPerWitsLevel * wits));
+  return outcome === "draw" ? r.draw : r.loss;
+}
+
+/**
+ * Validates a minigame result and works out what it earns. The only place rewards are decided.
+ * Bubble Four needs the context: its outcome is not trusted from the result but found by replaying the
+ * player's moves against the pet.
+ */
+export function rewardForResult(result: MinigameResult, config: GameConfig, context?: RewardContext): RewardOutcome {
   switch (result.game) {
     case "catch":
-      return isValidCatchResult(result, config) ? { ok: true, biomass: catchReward(result, config) } : { ok: false };
+      return isValidCatchResult(result, config) ? pay(catchReward(result, config)) : { ok: false };
     case "juggle":
-      return isValidJuggleResult(result, config) ? { ok: true, biomass: juggleReward(result, config) } : { ok: false };
+      return isValidJuggleResult(result, config) ? pay(juggleReward(result, config)) : { ok: false };
+    case "bubbleFour": {
+      if (!context) return { ok: false };
+      const game = replayBubbleFour(result.moves, seedForSession(context.sessionId), context.wits);
+      return game?.outcome ? pay(0, bubbleFourResearch(game.outcome, game.wits, config)) : { ok: false };
+    }
     default:
       return { ok: false };
   }
