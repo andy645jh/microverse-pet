@@ -21,7 +21,7 @@ When you finish a task, also update the matching row of the README status table 
 
 1. ~~**V-01** Confirm slice 7 (save and load)~~ Done: owner confirmed it works.
 2. Slice E5 (**E-30 to E-32**) is written and tested (2026-12-03); a reduced-motion check and a playtest of the sad hint remain. E-11 (save defaults) is written and awaiting a check.
-3. ~~**D-02** Juggle~~ Done 2026-12-03 (playtest V-07 open). Next: **D-04** Bubble Four, which unlocks skills.
+3. ~~**D-02** Juggle~~ Done 2026-12-03 (playtest V-07 open). Next: **D-04** Bubble Four, which unlocks skills. Planned together with **B-04 to B-06** in `docs/PLAN_D04_bubble_four_and_skills.md` (approved 2026-12-03).
 4. **B-04 to B-06** Skills, Research, Foraging levels.
 5. **G-01** Higher-resolution art.
 6. **H-01 to H-05** Windows desktop shell.
@@ -49,7 +49,8 @@ When you finish a task, also update the matching row of the README status table 
 - [x] **A-06** Files and folders organised for tests per module (`tests/<module>/...`)
 - [ ] **A-07** Replace `docs/MICROVERSE_Claude_Project_Handoff_2026-11-19.md` (it is the cut-off version and partly obsolete) with the complete file, or mark it as superseded at the top
 - [ ] **A-08** Tidy `docs/`: delete the leftover test images, the zip and the duplicate sheets; keep one source sheet (suggested name `aqua-sheet.png`)
-- [ ] **A-09** Put the project under Git with a first commit; commit each slice
+- [x] **A-09** Put the project under Git with a first commit; commit each slice
+  - Done 2026-12-03 by the owner: branch `main`, first commit `f72cd74`, pushed to GitHub (`origin`). The leftover files from A-08 are in that commit.
 - [ ] **A-10** Decide the project/folder name (`microverse-pet` vs `microverse`); the old handoff says pet-care is out of scope, the new vision says it is in
 - [ ] **A-11** Add a continuous-integration job that runs typecheck, tests and build on every push
 - [ ] **A-12** Add lint and formatting (ESLint, Prettier) with a short style note
