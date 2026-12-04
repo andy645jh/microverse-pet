@@ -1,6 +1,6 @@
 # MICROVERSE: Task list
 
-Last updated: 2026-11-20 (slices E1 to E3 confirmed by the owner). This file tracks everything done and everything still to do.
+Last updated: 2026-12-03 (Path B documentation reconciliation). This file tracks everything done and everything still to do.
 Companion documents: `VISION_v2_PET_LIFE_CYCLE.md` (design) and the project `README.md` (status of each slice).
 
 ## How to use this file
@@ -19,12 +19,15 @@ When you finish a task, also update the matching row of the README status table 
 
 ## Next up (suggested order)
 
-1. ~~**V-01** Confirm slice 7 (save and load)~~ Done: owner confirmed it works.
-2. Slice E5 (**E-30 to E-32**) is written and tested (2026-12-03); a reduced-motion check and a playtest of the sad hint remain. E-11 (save defaults) is written and awaiting a check.
-3. ~~**D-02** Juggle~~ Done 2026-12-03 (playtest V-07 open).
-4. ~~**D-04** Bubble Four and **B-04 to B-06** skills~~ Done 2026-12-03 (`docs/PLAN_D04_bubble_four_and_skills.md`). Costs and the pet's strength are provisional; a playtest of the Research loop is open.
-5. **G-01** Higher-resolution art.
-6. **H-01 to H-05** Windows desktop shell.
+Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE.md` section 0.
+
+1. **B-14** Pet reactions (blink, smile, pout, shake on tap): the most fantasy for the effort, and no new art.
+2. **B-09** Metamorphosis scenes at the phase boundaries.
+3. **G-07** Tutorial / first-time hints.
+4. **E-33** Balance pass (include the sad-hint finding under E-32 and the uncapped touch Biomass under Q-02).
+5. **E-34** Cleanliness decision (currently out of MVP scope; decide whether to keep it deferred).
+6. Run the pending verifications **V-03, V-04, V-05, V-07** before adding features (V-05 is the same check as E-31; do the E-32 steps in the same session).
+7. Then the **D-series** minigames and the **C-08** shop, as post-MVP-adjacent work.
 
 ---
 
@@ -47,11 +50,13 @@ When you finish a task, also update the matching row of the README status table 
 - [x] **A-04** Vision document (`VISION_v2_PET_LIFE_CYCLE.md`) recording the pet, life-cycle and minigame direction
 - [x] **A-05** Sprite pipeline script (`npm run assets:aqua`): slices the 15-stage sheet into transparent PNGs, can remove a flat background
 - [x] **A-06** Files and folders organised for tests per module (`tests/<module>/...`)
-- [ ] **A-07** Replace `docs/MICROVERSE_Claude_Project_Handoff_2026-11-19.md` (it is the cut-off version and partly obsolete) with the complete file, or mark it as superseded at the top
+- [x] **A-07** Replace `docs/MICROVERSE_Claude_Project_Handoff_2026-11-19.md` (it is the cut-off version and partly obsolete) with the complete file, or mark it as superseded at the top
+  - Done 2026-12-03: marked SUPERSEDED at the top (Path B); `VISION_v2_PET_LIFE_CYCLE.md` is the authoritative design. The file itself is still the cut-off copy (it ends mid-word at "Determi"); it was not replaced.
 - [ ] **A-08** Tidy `docs/`: delete the leftover test images, the zip and the duplicate sheets; keep one source sheet (suggested name `aqua-sheet.png`)
 - [x] **A-09** Put the project under Git with a first commit; commit each slice
   - Done 2026-12-03 by the owner: branch `main`, first commit `f72cd74`, pushed to GitHub (`origin`). The leftover files from A-08 are in that commit.
-- [ ] **A-10** Decide the project/folder name (`microverse-pet` vs `microverse`); the old handoff says pet-care is out of scope, the new vision says it is in
+- [x] **A-10** Decide the project/folder name (`microverse-pet` vs `microverse`); the old handoff says pet-care is out of scope, the new vision says it is in
+  - Done 2026-12-03: the owner chose `microverse-pet`. Updated the `name` in `package.json` and `package-lock.json`, and the title "MICROVERSE Pet" in `README.md` and `index.html`. The save key `microverse.save` was deliberately kept, so existing saves still load. The git remote is for the owner to rename.
 - [ ] **A-11** Add a continuous-integration job that runs typecheck, tests and build on every push
 - [ ] **A-12** Add lint and formatting (ESLint, Prettier) with a short style note
 
@@ -65,8 +70,8 @@ When you finish a task, also update the matching row of the README status table 
 - [x] **B-05** Research resource gets a purpose (done 2026-12-03 for Bubble Four; Synapse later): earned from Bubble Four (D-04) and Synapse (D-07), spent on skills
 - [x] **B-06** Skills screen (a nav destination) showing each skill, its level, cost and effect
   - Done 2026-12-03 (`SkillsPanel.tsx`): level pips, effect now and at the next level, the cost, and why a level can't be taught yet. Browser-checked: taught Foraging 1 and Wits 1, then Bubble Four showed Wits 1.
-- [ ] **B-07** Mutations from the handoff: Branching Membrane, Protective Membrane, High-Energy Metabolism as visible body traits, each with a clear effect
-- [ ] **B-08** One permanent specialization per playthrough, choosing the creature's branch
+- [ ] **B-07** Body traits (cosmetic, with a small effect), lower priority. Reframed 2026-12-03 (Path B) from the handoff's mutations: Branching Membrane, Protective Membrane, High-Energy Metabolism as visible body traits, each with a clear effect
+- [ ] **B-08** Care style / evolution branch. Reframed 2026-12-03 (Path B) from the handoff's "one permanent specialization per playthrough, choosing the creature's branch"
 - [ ] **B-09** Metamorphosis scenes at the phase boundaries (cell to colony, colony to tadpole, tadpole to larva, larva to juvenile): a short, special transition, not just the crossfade
 - [ ] **B-10** Evolution screen (nav destination): shows all 15 stages, which are unlocked, the next requirement
 - [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
@@ -98,7 +103,7 @@ When you finish a task, also update the matching row of the README status table 
   - Step 3 of 3 done 2026-12-03: the pet now plays at its Wits skill level (see B-04 to B-06).
 - [ ] **D-05** Hide and Seek (Battleship-style grid search for a hidden treat). Earns rare treats
 - [ ] **D-06** Pulse (rhythm). Earns Energy or mood
-- [ ] **D-07** Synapse (the connection puzzle from the original handoff). Earns Research
+- [ ] **D-07** Synapse (the connection puzzle from the original handoff). Earns Research. Reframed 2026-12-03 (Path B): one minigame among several, not a pillar
 - [ ] **D-08** Minigames menu improvements: best scores, "new" tags, a locked state per stage if wanted
 - [ ] **D-09** Difficulty tied to the pet's stage or to a skill
 - [ ] **D-10** Daily goals ("play 3 rounds", "feed 5 times", "evolve once") with small rewards
@@ -113,7 +118,8 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [-] **E-01 to E-10** Replaced by E-11 to E-35 (too big as one block)
 
 **Prerequisite**
-- [~] **E-11** Save compatibility: a save that lacks newer fields loads with sensible defaults instead of being rejected, so adding needs does not wipe existing pets. Test with a save written before needs existed. (Covers part of F-06)
+- [x] **E-11** Save compatibility: a save that lacks newer fields loads with sensible defaults instead of being rejected, so adding needs does not wipe existing pets. Test with a save written before needs existed. (Covers part of F-06)
+  - Verified by tests 2026-12-03: `tests/persistence/defaults.test.ts` (16 tests) passes, including a hand-written save from the original v1 game (before needs existed) that loads with every older field intact and the default for every newer field, and the guard that fails when a state field has no default. Full suite: 29 files, 435 tests pass. No browser-only behaviour is involved, so no browser check is needed.
   - Written 2026-11-20, not yet run. New `src/persistence/defaults.ts` holds a table, `FIELD_DEFAULTS` (satiety and mood for now); `sanitizeState` fills missing fields from it, then validates strictly. Present-but-invalid values are still rejected. The one-off special cases in `save.ts` are gone. Rule for later: adding a field means one table entry; changing a field's meaning means bumping `SAVE_VERSION` plus a migration (F-06, still open). New file `tests/persistence/defaults.test.ts`, including a guard that fails if a state field has no default, and a hand-written pre-needs save.
 
 **Slice E1: Satiety (fullness)**
@@ -149,7 +155,23 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 **Slice E5: Visual states (no new art needed)**
 - [x] **E-30** Effects on the existing sprites: hungry (slower, smaller breathing), sad (dimmer), sick (greenish tint, slow wobble), happy (small bounce)
 - [~] **E-31** Reduced-motion variants (static tint only)
+  - Status 2026-12-03: **tests pass (verified)** only for the selector that picks the look (`tests/simulation/look.test.ts`). **Browser check pending (not verified):** the reduced-motion behaviour lives in `WorldScene.ts` and `app.css` and no automated test covers it. Owner steps (same check as V-05):
+    1. Run `npm run dev` and open the game in Chrome. Open DevTools, then the menu (three dots) > More tools > Rendering, and set "Emulate CSS media feature prefers-reduced-motion" to "reduce". Reload the page (the setting is read when the scene starts).
+    2. The pet does not breathe, and the background bubbles do not drift.
+    3. Touch the pet: Biomass rises, but the pet does not squash.
+    4. Touch it until the Mood label says "Happy" (mood 80 or more; each touch adds 1): no hop.
+    5. Feed it until it evolves: the new stage appears at once, with no crossfade.
+    6. Toasts appear without sliding in.
+    7. If you reach hungry or sick in the E-32 session below with the setting on: hungry is pale and sick is green, both without wobble, slow breathing or rising bubbles.
 - [~] **E-32** Short hints when a state changes ("Your pet is hungry")
+  - Status 2026-12-03: **tests pass (verified)** for the rules behind the hints: when the pet counts as hungry (`tests/simulation/sickness.test.ts`, `getHealthView`) and which look it shows (`tests/simulation/look.test.ts`). **Browser check pending (not verified):** the hints themselves are decided in `App.tsx` (when they fire, the 5-minute cooldown, silence on load), and no automated test covers that. Owner steps (about 50 minutes with the tab open; you can do something else meanwhile):
+    1. Start from a fed pet (Fullness near 100) and stop feeding. After about 27 minutes, Fullness falls under 20: the toast "Your pet is getting hungry. Feed it soon." appears and the bar turns amber.
+    2. Reload the page: no hunger toast appears.
+    3. Do not feed it. About 10 minutes later the pet falls sick: the toast "Your pet feels unwell. Give it medicine." appears. Reload again: no toast.
+    4. Wait until the Mood value is under 20 (it falls faster while the pet is hungry), then give medicine and feed once. The pet now looks sad, with no toast (it came out of hunger or sickness, which is by design).
+    5. Touch the pet until the Mood label no longer says "Feeling down" (mood 30 or more), then wait without touching. When mood drops under 30 again (about 100 s per point), the toast "Your pet is feeling down. Touch it or play a game." appears.
+    6. Touch the pet up to "Happy" (mood 80): the toast "Your pet is happy!" appears. Let mood fall under 80 and touch it back up within 5 minutes: no second "happy" toast.
+  - Found 2026-12-03 (not changed, for the E-33 balance pass): with the current config the sad hint almost never fires in normal play. A fed pet's mood does not fall (feeding adds 10 mood per 25 Fullness, more than the decay), an unfed pet turns hungry before it turns sad, and coming out of hunger or sickness into "sad" gives no hint by design. Away time cannot cause it either (mood stops at 40 while away). Step 5 above is the only practical way to see it.
   - Earlier part, written 2026-11-20, not yet run (owner request): E-30 sick tint only (`WorldScene.setSick`, greenish multiply tint, kept on resize and evolution; static, so fine for reduced motion). E-32 hints for hungry and sick (toasts when Fullness first drops under 20 and when the pet falls sick; loading an already-hungry or already-sick game does not announce it again), the Fullness bar turns amber while hungry, and the welcome-back card says if the pet fell sick while away (`becameSick`). Selector `getHealthView` gained `hungry`. Sick look completed 2026-12-03 (`WorldScene`): greenish tint plus slight WebGL desaturation (static, also used under reduced motion); with motion allowed, a slow wobble pivoting on the base (3.5 deg), slower and shallower breathing, a tint pulse towards a deeper green and small green bubbles rising from the head. All of it clears on cure. Still open: hungry, sad and happy sprite effects, and the rest of E-31.
   - Completed 2026-12-03. One visual state at a time, chosen by the selector `getPetLook` (most important first: sick, hungry, sad, happy, otherwise content). Hungry uses the neglect rule (Fullness under 20). New mood thresholds in config (provisional): sad under 30, happy from 80. `WorldScene.setLook` replaces `setSick`. Looks: hungry is pale and faded (near-white tint, strong desaturation; a warm tint was tried and turned the blue pet green, too close to sick) with slower, smaller breathing; sad is dimmer and grey-blue with slow breathing; happy keeps normal colour and hops 0.08 pet radii every 1.7 s. Reduced motion keeps only the static colours (no breathing, wobble, bubbles or hop). Hints: "Your pet is feeling down" and "Your pet is happy!" only when coming from an ordinary state, at most once per 5 minutes each, never on load. The Mood label adds "Feeling down" or "Happy". New test file `tests/simulation/look.test.ts` (5 tests); 26 files, 361 tests pass. Checked in the browser: happy hop, hungry and sad colours, no hint on load. Not yet checked: reduced motion (E-31), and the sad hint firing during play.
 
@@ -181,6 +203,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-05** Statistics screen (only values that exist in state)
 - [~] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
   - 2026-12-03: "Organisms" replaced by Skills. Care, Evolution and Statistics still to decide.
+  - Status 2026-12-03: kept `[~]` because it waits on an owner decision, not on a test or a browser check. Today the bottom navigation shows World, Skills and Minigames (working) and Evolution and Statistics (listed, not yet available; `App.tsx`). There is no Care destination: feeding and medicine are on the World screen. To close it, the owner decides the final list (for example: keep care on World, build Evolution as B-10 and Statistics as G-05).
 - [ ] **G-07** First-time tutorial or hints (touch, feed, collect, minigames)
 - [ ] **G-08** Accessibility pass: keyboard access to everything, focus order, contrast checks, labels, touch targets of at least 48 px
 - [ ] **G-09** Habitat variety that changes with the phase (microscopic at first, then a richer pond)
@@ -218,30 +241,44 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 
 | Id | Question | Recommendation | Status |
 |---|---|---|---|
-| Q-01 | Is aqua the only species, or is the leafy `para.webp` creature a second species or a branch? | Aqua only for the MVP; keep para as a later branch | Open |
+| Q-01 | Is aqua the only species, or is the leafy `para.webp` creature a second species or a branch? | Aqua only for the MVP; keep para as a later branch | Decided 2026-12-03: aqua only for the MVP; `para.webp` deferred (post-MVP) |
 | Q-02 | Do touching the pet and the basket keep giving Biomass once minigames exist? | Yes, but smaller | Open |
 | Q-03 | What does "Windows service" mean: a tray app that starts with Windows and shows the pet on demand? | Yes, tray app | Open |
-| Q-04 | Which care needs exist (satiety, mood, health, cleanliness)? | Satiety, mood, health first | Open |
-| Q-05 | Is there a shop and items? | Later, after needs | Open |
+| Q-04 | Which care needs exist (satiety, mood, health, cleanliness)? | Satiety, mood, health first | Decided 2026-12-03: satiety, mood and sickness are implemented (sickness is a `sick` flag, not a health number); cleanliness deferred (E-34) |
+| Q-05 | Is there a shop and items? | Later, after needs | Decided 2026-12-03: medicine now, as a direct care action (`GIVE_MEDICINE`, 15 Biomass; no items or inventory); a broader shop deferred (C-08) |
 | Q-06 | Does an absence show a summary card or update quietly? | Summary card (built; easy to remove) | Confirmed by default |
 | Q-07 | Stackable producers (Microcolony) or the foraging basket? | Basket | Decided: basket |
-| Q-08 | Are minigames the main source of food? | Yes, with the basket as the trickle | Decided |
+| Q-08 | Are minigames the main source of food? | Yes, with the basket as the trickle | Decided; confirmed in code 2026-12-03 (see the decision log below) |
 | Q-09 | Art: illustrated sprites or procedural? | Illustrated sprites (aqua sheet) | Decided |
 
 ## Progress summary
 
 | Area | Done | Written, awaiting check | Pending |
 |---|---|---|---|
-| Verification (V) | 2 | 0 | 4 |
-| Foundation (A) | 6 | 0 | 6 |
-| Pet and evolution (B) | 3 | 0 | 11 |
+| Verification (V) | 2 | 0 | 5 |
+| Foundation (A) | 9 | 0 | 3 |
+| Pet and evolution (B) | 6 | 0 | 8 |
 | Economy (C) | 4 | 0 | 4 |
-| Minigames (D) | 2 | 0 | 10 |
-| Care needs (E) | 12 | 7 | 6 |
+| Minigames (D) | 4 | 0 | 8 |
+| Care needs (E) | 20 | 2 | 3 |
 | Saving (F) | 5 | 0 | 5 |
-| Visuals (G) | 1 | 0 | 11 |
+| Visuals (G) | 1 | 1 | 10 |
 | Desktop (H) | 0 | 0 | 8 |
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 0 | 3 |
 
-Open decisions use ids Q-01 and up. Total: 37 done, 7 written and awaiting a check, 73 pending (117 tasks). Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 53 done, 3 written and awaiting a check, 62 pending (118 tasks), counted from the boxes on 2026-12-03. Tasks marked `[-]` (replaced) are not counted.
+
+## Decision log (Path B, 2026-12-03)
+
+The owner chose Path B (a pet life-cycle / care game). These open decisions were closed because the code already answers them:
+
+- **Q-01** Decided: aqua is the only species for the MVP. Evidence: `src/` has no other species, and `public/assets/` holds only `aqua/`. `para.webp` is deferred, not rejected.
+- **Q-04** Decided: satiety, mood and sickness. Evidence: `needs.satiety`, `needs.mood`, `needs.sick` and `needs.neglectSeconds` in the game state, with `src/simulation/satiety.ts`, `mood.ts` and `sickness.ts`. Cleanliness is deferred (E-34).
+- **Q-05** Decided: medicine now, as a direct care action. Evidence: the `GIVE_MEDICINE` command, costing `needs.sickness.medicineCost` (15 Biomass) in `src/config/gameConfig.ts`. There are no items, no inventory and no shop; a broader shop is deferred (C-08).
+- **Q-08** Already decided; confirmed in code. Evidence from `src/config/gameConfig.ts` and `src/rewards/minigameRewards.ts`:
+  - The basket gathers 0.2 Biomass/s (about 12 a minute), up to 60.
+  - A Catch or Juggle round costs 10 Energy. A perfect Catch round pays about 42 to 44 Biomass, a perfect Juggle round about 30 to 35 (each capped at 60).
+  - Energy refills at 0.2/s, enough for one round about every 50 s, so good play earns roughly 35 to 50 Biomass a minute, several times the basket.
+  - Bubble Four pays Research only, no food.
+  - Caveat, not decided here: touching the pet (`CELL_CLICKED`) pays 1 Biomass per tap with no cap or cooldown, so fast tapping can out-earn the minigames. That belongs to Q-02 and C-06, which stay open.

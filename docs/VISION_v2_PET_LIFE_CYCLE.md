@@ -6,6 +6,55 @@ Written 2026-11-20 from the owner's messages. It supersedes the parts of
 Legend: **[Owner]** = stated by the owner. **[Proposed]** = suggestion awaiting confirmation.
 **[Open]** = undecided.
 
+## 0. Path B: scope and contract [Owner, 2026-12-03]
+
+The owner chose Path B on 2026-12-03. This section is the authoritative scope for the MVP. Where a later
+section of this document, or the 2026-11-19 handoff, disagrees with it, this section wins.
+
+### 0.1 What the game is
+
+MICROVERSE Pet is a Tamagotchi-like pet life-cycle and care game in the browser. The player raises one
+cute aqua creature from a single microscopic cell to an adult alien through 15 stages. The player feeds
+it, keeps it happy and healthy, teaches it skills and plays minigames with it. Care and play earn XP,
+and XP makes the pet evolve.
+
+### 0.2 The care contract
+
+> Leave briefly, come back to a pet that is a little hungry but never in trouble. Care for it and it
+> thrives. There is no death and no permanent loss; neglect slows progress but never destroys it.
+
+### 0.3 MVP scope
+
+- One species: aqua.
+- Care needs: satiety (Fullness), mood and sickness.
+- Care actions: feeding and medicine.
+- Skills: Foraging and Wits, taught with Research.
+- The foraging basket, a small trickle of food gathered over time.
+- Minigames: Catch, Juggle and Bubble Four (built), plus Treasure Dive, Hide and Seek, Pulse and
+  Synapse (planned).
+- 15-stage evolution, driven by XP.
+- A versioned save, with away-time forgiveness (reduced decay and floors while away).
+- Visual states: the pet looks sick, hungry, sad or happy.
+
+### 0.4 Out of scope for the MVP
+
+Multiple species, elements, several pets at the same time, a room decoration shop, cleanliness,
+breeding or trading, multiplayer, a backend, monetization.
+
+### 0.5 Deferred to after the MVP (not rejected)
+
+Everything in 0.4, plus the leafy `para.webp` species, a broader shop and items, challenge modes, and
+the Windows desktop app (tray, autostart, notifications; section 5 and tasks H-01 to H-08).
+
+### 0.6 Design pillars
+
+1. **The pet feels alive and expressive.**
+2. **Care is meaningful but never punishing.**
+3. **Progression is visible in the pet's body and behavior.**
+4. **Skill in minigames improves outcomes.**
+5. **Systems connect:** care, minigames, skills and evolution feed each other.
+6. **Clarity over complexity.**
+
 ## 1. Core concept [Owner]
 
 - MICROVERSE is a **virtual pet** that starts as a single **microscopic cell**.

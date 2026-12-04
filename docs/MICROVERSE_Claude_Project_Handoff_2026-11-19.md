@@ -1,5 +1,7 @@
 # MICROVERSE — Claude Project Handoff
 
+⚠️ SUPERSEDED (2026-12-03). This document describes the original incremental-evolution design of MICROVERSE. The project has pivoted to a pet life-cycle / care game (Path B). Pet-care mechanics — hunger, mood, feeding, play, rest, sickness, medicine — are now in scope. The authoritative design document is `VISION_v2_PET_LIFE_CYCLE.md`. The engineering architecture described here (React/Phaser/core boundaries, save format, test strategy, module ownership) remains valid. Sections 2 (MVP scope), 4 (visual direction), and 5 (economy) are historical; when they conflict with current scope, `VISION_v2_PET_LIFE_CYCLE.md` wins.
+
 **Prepared:** 19 November 2026  
 **Purpose:** Give Claude the project context needed to continue MICROVERSE design and implementation without re-discovering established decisions or introducing conflicting architecture/UI choices.  
 **Status:** Working handoff based on Master Context v1.6 and subsequent owner-confirmed conversations. It is not a substitute for inspecting the actual source repository.
