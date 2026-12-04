@@ -31,8 +31,10 @@ const wholeAtLeast = (v: unknown, min: number): number | null =>
 export function sanitizeState(input: unknown, config: GameConfig): GameState | null {
   const raw = applyFieldDefaults(input, config);
   if (!isRecord(raw) || raw.schemaVersion !== 1) return null;
-  const { resources, pet, forage, needs, minigame } = raw;
-  if (!isRecord(resources) || !isRecord(pet) || !isRecord(forage) || !isRecord(needs) || !isRecord(minigame)) return null;
+  const { resources, pet, forage, needs, minigame, skills } = raw;
+  if (!isRecord(resources) || !isRecord(pet) || !isRecord(forage) || !isRecord(needs) || !isRecord(minigame) || !isRecord(skills)) {
+    return null;
+  }
 
   const biomass = nonNegative(resources.biomass);
   const energy = nonNegative(resources.energy);
@@ -46,23 +48,26 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   const sick = typeof needs.sick === "boolean" ? needs.sick : null;
   const neglectSeconds = nonNegative(needs.neglectSeconds);
   const nextSessionId = wholeAtLeast(minigame.nextSessionId, 1);
+  const wits = wholeAtLeast(skills.wits, 0);
   if (
     biomass === null || energy === null || research === null || stage === null || xp === null ||
     stored === null || level === null || satiety === null || mood === null || sick === null ||
-    neglectSeconds === null || nextSessionId === null
+    neglectSeconds === null || nextSessionId === null || wits === null
   ) {
     return null;
   }
 
   const stageDef = config.stages[stage - 1];
   if (!stageDef) return null;
-  const basketCapacity = config.forage.baseCapacity + level * config.forage.capacityPerLevel;
+  // Skill levels above today's maximum are held at the maximum.
+  const forageLevel = Math.min(level, config.skills.foraging.maxLevel);
+  const basketCapacity = config.forage.baseCapacity + forageLevel * config.forage.capacityPerLevel;
 
   return {
     schemaVersion: 1,
     resources: { biomass, energy: Math.min(energy, config.energy.capacity), research },
     pet: { stage, xp: Math.max(xp, stageDef.xpRequired) },
-    forage: { stored: Math.min(stored, basketCapacity), level },
+    forage: { stored: Math.min(stored, basketCapacity), level: forageLevel },
     needs: {
       satiety: Math.min(satiety, config.needs.satiety.max),
       mood: Math.min(mood, config.needs.mood.max),
@@ -71,6 +76,7 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
       neglectSeconds: sick ? 0 : Math.min(neglectSeconds, config.needs.sickness.neglectSecondsToSick),
     },
     minigame: { active: null, nextSessionId },
+    skills: { wits: Math.min(wits, config.skills.wits.maxLevel) },
   };
 }
 

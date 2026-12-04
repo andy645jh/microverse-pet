@@ -21,8 +21,8 @@ When you finish a task, also update the matching row of the README status table 
 
 1. ~~**V-01** Confirm slice 7 (save and load)~~ Done: owner confirmed it works.
 2. Slice E5 (**E-30 to E-32**) is written and tested (2026-12-03); a reduced-motion check and a playtest of the sad hint remain. E-11 (save defaults) is written and awaiting a check.
-3. ~~**D-02** Juggle~~ Done 2026-12-03 (playtest V-07 open). Next: **D-04** Bubble Four, which unlocks skills. Planned together with **B-04 to B-06** in `docs/PLAN_D04_bubble_four_and_skills.md` (approved 2026-12-03).
-4. **B-04 to B-06** Skills, Research, Foraging levels.
+3. ~~**D-02** Juggle~~ Done 2026-12-03 (playtest V-07 open).
+4. ~~**D-04** Bubble Four and **B-04 to B-06** skills~~ Done 2026-12-03 (`docs/PLAN_D04_bubble_four_and_skills.md`). Costs and the pet's strength are provisional; a playtest of the Research loop is open.
 5. **G-01** Higher-resolution art.
 6. **H-01 to H-05** Windows desktop shell.
 
@@ -60,9 +60,11 @@ When you finish a task, also update the matching row of the README status table 
 - [x] **B-01** Pet state: 15 stages in five phases, total XP, `addXp` evolves through every threshold reached (tested)
 - [x] **B-02** Feeding: `FEED` spends Biomass and gives XP; evolution events emitted
 - [x] **B-03** Pet drawn from the per-stage aqua sprites, breathing motion, crossfade and sparkles on evolution, "Evolved into X!" message
-- [ ] **B-04** Skills system: a list of skills with levels, learned with Research. First skill: **Foraging** (raises basket rate and capacity; the state field `forage.level` and the formulas already exist)
-- [ ] **B-05** Research resource gets a purpose: earned from Bubble Four (D-04) and Synapse (D-07), spent on skills
-- [ ] **B-06** Skills screen (a nav destination) showing each skill, its level, cost and effect
+- [x] **B-04** Skills system: a list of skills with levels, learned with Research. First skill: **Foraging** (raises basket rate and capacity; the state field `forage.level` and the formulas already exist)
+  - Done 2026-12-03: command `LEARN_SKILL`, event `SKILL_LEARNED`. Two skills, 5 levels each: Foraging (10 to 50 Research a level, level stored in `forage.level`) and Wits (15 to 75, stored in `skills.wits`, the pet's Bubble Four strength). Each level gives +20 XP and can trigger an evolution. Wits cannot change during a Bubble Four game. Saves: `skills.wits` defaults to 0 for older saves; levels above the maximum are held at the maximum. Tests: `tests/game-core/skills.test.ts`; 29 files, 435 tests pass.
+- [x] **B-05** Research resource gets a purpose (done 2026-12-03 for Bubble Four; Synapse later): earned from Bubble Four (D-04) and Synapse (D-07), spent on skills
+- [x] **B-06** Skills screen (a nav destination) showing each skill, its level, cost and effect
+  - Done 2026-12-03 (`SkillsPanel.tsx`): level pips, effect now and at the next level, the cost, and why a level can't be taught yet. Browser-checked: taught Foraging 1 and Wits 1, then Bubble Four showed Wits 1.
 - [ ] **B-07** Mutations from the handoff: Branching Membrane, Protective Membrane, High-Energy Metabolism as visible body traits, each with a clear effect
 - [ ] **B-08** One permanent specialization per playthrough, choosing the creature's branch
 - [ ] **B-09** Metamorphosis scenes at the phase boundaries (cell to colony, colony to tadpole, tadpole to larva, larva to juvenile): a short, special transition, not just the crossfade
@@ -90,9 +92,10 @@ When you finish a task, also update the matching row of the README status table 
 - [x] **D-02** Juggle (based on Merry Cook): bat food bubbles back up before they fall; a thief jellyfish steals one now and then. Earns Biomass
   - Done 2026-12-03. Rules in `src/minigames/juggle.ts` (pure, seeded, event-ordered like Catch). The pet stands on one of 4 spots; bubbles hop in arcs between spots, and one landing on the pet's spot is bopped into a new hop (a neighbour, or straight up 20% of the time). A bubble landing elsewhere is dropped: 3 drops end the round, otherwise 45 s. Bubbles in the air: 1, then 2 from 15 s, then 3 from 30 s. Every landing is scheduled so that two landings on different spots are at least 0.3 s + 0.22 s per spot apart, so perfect play never drops (tested over 40 seeds). Thief jellyfish: from 10 s, then every 9 to 13 s after each strike, it hovers over a spot for 1.6 s; standing there shoos it, otherwise it steals the bubble nearest to it (no life lost). Reward: 0.6 Biomass per bop (rounded down) + 3 per thief shooed, cap 60; a perfect round is about 48 bops, roughly 30 to 35 Biomass. Results are validated (bops at most 300, thieves at most the round's maximum, the end matches the drops). Costs 10 Energy. Screen `JuggleGame.tsx` (tap a spot or arrow keys; Bop, Dropped, Shoo and Stolen flashes; the thief's spot is tinted); the Minigames menu lists both games; selector `getMinigameMenuView`. New tests: `tests/minigames/juggle.test.ts` (23). Browser-checked: menu, start, drops, thief, result card, collecting.
 - [ ] **D-03** Treasure Dive (based on Ocean Secrets): dive past tentacles, grab crystals, bank at the surface for a bonus; greed versus safety. Earns Biomass and rare treats
-- [~] **D-04** Bubble Four (based on Connect Four, 7 columns by 6 rows): you against the pet. The pet's AI is deliberately imperfect, and its strength is a skill you teach. A win pays most, a loss or draw pays a little. Earns Research and bond
+- [x] **D-04** Bubble Four (based on Connect Four, 7 columns by 6 rows): you against the pet. The pet's AI is deliberately imperfect, and its strength is a skill you teach. A win pays most, a loss or draw pays a little. Earns Research and bond
   - Step 1 of 3 done 2026-12-03 (see `docs/PLAN_D04_bubble_four_and_skills.md`): rules and the pet's play in `src/minigames/bubbleFour.ts`; the pet's strength by Wits 0 to 5, tuned against bots; the result is only the player's moves, and the game core replays them (seed from the session id) to decide the outcome, so a made-up result cannot pay. Research rewards (win 6 +50% per Wits, draw 3, loss 1), 10 Energy; "bond" is mood (+8, as for every minigame). Minigame payouts now carry Research as well as Biomass (event `MINIGAME_COMPLETED` has `research`). The pet plays at Wits 0 until the skills step. New tests: `tests/minigames/bubbleFour.test.ts` (26); 28 files, 412 tests pass. Not yet playable: the screen is step 2.
   - Step 2 of 3 done 2026-12-03: playable from the Minigames menu (`BubbleFourGame.tsx`). Tap a column, or arrows and Enter, or 1 to 7; the pet thinks for 0.65 s (none under reduced motion); bubbles drop with a short fall; the winning four glow; the result card pays Research through the game core's replay. The pet's Wits comes from one helper, `getPetWits` (0 until step 3), used by both the screen and the core. Also fixed for every minigame: on narrow windows the top bar wraps and covered the top of the game card; minigame screens now start just below the measured top bar. Browser-checked: menu, a won game (6 Research paid, toast, mood up), the board on a 375 px wide window.
+  - Step 3 of 3 done 2026-12-03: the pet now plays at its Wits skill level (see B-04 to B-06).
 - [ ] **D-05** Hide and Seek (Battleship-style grid search for a hidden treat). Earns rare treats
 - [ ] **D-06** Pulse (rhythm). Earns Energy or mood
 - [ ] **D-07** Synapse (the connection puzzle from the original handoff). Earns Research
@@ -176,7 +179,8 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-03** Desktop layout: compact low-emphasis navigation and an optional side or drawer panel, as in the handoff
 - [ ] **G-04** Settings screen: reset, sound, reduced motion, text size
 - [ ] **G-05** Statistics screen (only values that exist in state)
-- [ ] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
+- [~] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
+  - 2026-12-03: "Organisms" replaced by Skills. Care, Evolution and Statistics still to decide.
 - [ ] **G-07** First-time tutorial or hints (touch, feed, collect, minigames)
 - [ ] **G-08** Accessibility pass: keyboard access to everything, focus order, contrast checks, labels, touch targets of at least 48 px
 - [ ] **G-09** Habitat variety that changes with the phase (microscopic at first, then a richer pond)

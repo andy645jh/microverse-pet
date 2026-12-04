@@ -25,6 +25,8 @@ export const FIELD_DEFAULTS: readonly FieldDefault[] = [
   // Slice E4: saves written before sickness existed load as a healthy pet with no neglect.
   { path: ["needs", "sick"], value: () => false },
   { path: ["needs", "neglectSeconds"], value: () => 0 },
+  // Skills step (B-04): saves written before the Wits skill existed load with Wits 0.
+  { path: ["skills", "wits"], value: () => 0 },
 ];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

@@ -102,6 +102,23 @@ export interface SicknessConfig {
 
 export type MinigameId = "catch" | "juggle" | "bubbleFour";
 
+/** Skills the pet can be taught with Research. Foraging's level is stored as forage.level. */
+export type SkillId = "foraging" | "wits";
+
+export interface SkillConfig {
+  readonly maxLevel: number;
+  /** Research to learn each level: costs[0] buys level 1, costs[1] level 2, and so on (length maxLevel). */
+  readonly costs: readonly number[];
+}
+
+export interface SkillsConfig {
+  /** XP the pet gains for every skill level learned (it can trigger an evolution). */
+  readonly xpPerLevel: number;
+  readonly foraging: SkillConfig;
+  /** The pet's Bubble Four strength; its maxLevel must not exceed bubbleFour.maxWits. */
+  readonly wits: SkillConfig;
+}
+
 /**
  * Bubble Four: four in a row on a 7 x 6 board against the pet. The player always moves first. The pet's
  * play gets stronger with its Wits level (a skill, 0 to maxWits). Pays Research, more for beating a wiser pet.
@@ -206,6 +223,7 @@ export interface GameConfig {
     readonly sickness: SicknessConfig;
   };
   readonly minigames: { readonly catch: CatchConfig; readonly juggle: JuggleConfig; readonly bubbleFour: BubbleFourConfig };
+  readonly skills: SkillsConfig;
   readonly stages: readonly StageDef[];
   /** Feeding spends Biomass and gives XP. Provisional. */
   readonly feed: { readonly biomassCost: number; readonly xp: number };
@@ -315,6 +333,13 @@ export const DEFAULT_CONFIG: GameConfig = {
       maxWits: 5,
       reward: { win: 6, winPerWitsLevel: 0.5, draw: 3, loss: 1 },
     },
+  },
+  // Skills, learned with Research. +20 XP per level learned. Foraging: 10 to 50 Research per level
+  // (150 for all five). Wits: 15 to 75 per level (225 for all five). PROVISIONAL.
+  skills: {
+    xpPerLevel: 20,
+    foraging: { maxLevel: 5, costs: [10, 20, 30, 40, 50] },
+    wits: { maxLevel: 5, costs: [15, 30, 45, 60, 75] },
   },
   stages: [
     stage(1, "Bubble Cell", "cell", 0),

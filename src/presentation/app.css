@@ -108,3 +108,10 @@
 @keyframes mv-b4-fall { from { transform: translateY(calc(var(--fall) * -118%)); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .mv-b4-drop, .mv-b4-win, .mv-b4-drop.mv-b4-win { animation: none; } .mv-b4-win { box-shadow: 0 0 0 3px #f2c66d; } }
 
+
+/* Skills */
+.mv-skill { padding-bottom: 12px; border-bottom: 1px solid rgba(18, 55, 71, 0.1); }
+.mv-skill:last-child { padding-bottom: 0; border-bottom: 0; }
+.mv-pips { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle; }
+.mv-pip { width: 10px; height: 10px; border-radius: 50%; background: rgba(18, 55, 71, 0.15); }
+.mv-pip-on { background: var(--mv-research); box-shadow: inset 0 -1px 0 rgba(18, 55, 71, 0.25); }

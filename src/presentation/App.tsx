@@ -4,12 +4,13 @@ import type { GameStore } from "../integration/gameStore";
 import { getPetWits } from "../game-core";
 import { getPetView } from "../progression";
 import type { AwaySummary } from "../persistence";
-import { getBasketView, getHealthView, getMinigameMenuView, getMoodView, getPetLook, getSatietyView } from "../simulation";
+import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { BasketPanel } from "./BasketPanel";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
+import { SkillsPanel, skillName } from "./SkillsPanel";
 import { WorldView } from "./WorldView";
 import type { MinigameResult } from "../rewards";
 import "./app.css";
@@ -25,11 +26,14 @@ function formatAway(seconds: number): string {
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 
-// World and Minigames exist so far; the other destinations are listed but not yet available.
-const DESTINATIONS = ["World", "Organisms", "Minigames", "Evolution", "Statistics"] as const;
-const AVAILABLE = new Set<string>(["World", "Minigames"]);
-type View = "world" | "minigames" | MinigameId;
+// World, Skills and Minigames exist so far; the other destinations are listed but not yet available.
+const DESTINATIONS = ["World", "Skills", "Minigames", "Evolution", "Statistics"] as const;
+const AVAILABLE = new Set<string>(["World", "Skills", "Minigames"]);
+type View = "world" | "skills" | "minigames" | MinigameId;
 const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };
+/** The bottom-bar destination a view belongs to (a game belongs to Minigames). */
+const destinationOf = (view: View): (typeof DESTINATIONS)[number] =>
+  view === "world" ? "World" : view === "skills" ? "Skills" : "Minigames";
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
 const MOOD_WORD: Partial<Record<string, string>> = { sad: "Feeling down", happy: "Happy" };
 
@@ -59,8 +63,9 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const look = getPetLook(state, config);
   const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour") };
   const activeSession = state.minigame.active;
-  const playing = view !== "world" && view !== "minigames" && activeSession?.game === view ? view : null;
-  const screen = view === "world" ? null : (playing ?? "menu");
+  const playing = view !== "world" && view !== "skills" && view !== "minigames" && activeSession?.game === view ? view : null;
+  const screen = view === "world" ? null : view === "skills" ? "skills" : (playing ?? "menu");
+  const skills = getSkillsView(state, config);
 
   /** Leave the current view. Walking out of a round forfeits it. */
   const goTo = (next: View) => {
@@ -89,6 +94,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
           setToast(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
         }
         if (e.type === "MEDICINE_GIVEN") setToast("Your pet feels better!");
+        if (e.type === "SKILL_LEARNED") setToast(`Your pet learned ${skillName(e.skill)} ${e.level}!`);
       }),
     [store, config],
   );
@@ -150,6 +156,8 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
               onCollect={collect}
               onQuit={quit}
             />
+          ) : screen === "skills" ? (
+            <SkillsPanel skills={skills} research={resources.research} onLearn={(skill) => store.dispatch({ type: "LEARN_SKILL", skill })} />
           ) : (
             <MinigamesPanel menus={menus} onPlay={play} />
           )}
@@ -255,9 +263,9 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
               type="button"
               className="mv-nav-btn"
               disabled={!AVAILABLE.has(d)}
-              aria-current={(d === "World") === (view === "world") && AVAILABLE.has(d) ? "page" : undefined}
+              aria-current={destinationOf(view) === d ? "page" : undefined}
               title={AVAILABLE.has(d) ? undefined : "Not available yet"}
-              onClick={() => goTo(d === "World" ? "world" : "minigames")}
+              onClick={() => goTo(d === "World" ? "world" : d === "Skills" ? "skills" : "minigames")}
             >
               {d}
             </button>

@@ -6,7 +6,7 @@ import { restoreSatiety } from "../simulation/satiety";
 import { feedXpFor } from "../simulation/sickness";
 import type { Command } from "./commands";
 import type { GameEvent } from "./events";
-import { getPetWits, type GameState } from "./state";
+import { getPetWits, getSkillLevel, withSkillLevel, type GameState } from "./state";
 
 export type CommandError =
   | { readonly code: "UNKNOWN_COMMAND" }
@@ -16,6 +16,11 @@ export type CommandError =
   | { readonly code: "MINIGAME_ALREADY_ACTIVE" }
   | { readonly code: "NO_ACTIVE_MINIGAME" }
   | { readonly code: "INVALID_RESULT" }
+  | { readonly code: "UNKNOWN_SKILL" }
+  | { readonly code: "SKILL_MAXED" }
+  /** Wits cannot change in the middle of a Bubble Four game: the game is replayed at the Wits it started with. */
+  | { readonly code: "MINIGAME_IN_PROGRESS" }
+  | { readonly code: "INSUFFICIENT_RESEARCH"; readonly required: number; readonly available: number }
   | { readonly code: "INSUFFICIENT_ENERGY"; readonly required: number; readonly available: number }
   | { readonly code: "INSUFFICIENT_BIOMASS"; readonly required: number; readonly available: number };
 
@@ -153,6 +158,28 @@ export function applyCommand(state: GameState, command: Command, config: GameCon
         ok: true,
         state: { ...state, minigame: { ...state.minigame, active: null } },
         events: [{ type: "MINIGAME_ABANDONED", game: active.game, sessionId: active.sessionId }],
+      };
+    }
+    case "LEARN_SKILL": {
+      const skill = command.skill;
+      if (skill !== "foraging" && skill !== "wits") return { ok: false, state, error: { code: "UNKNOWN_SKILL" } };
+      const skillConfig = config.skills[skill];
+      const level = getSkillLevel(state, skill);
+      const cost = skillConfig.costs[level];
+      if (level >= skillConfig.maxLevel || cost === undefined) return { ok: false, state, error: { code: "SKILL_MAXED" } };
+      if (skill === "wits" && state.minigame.active?.game === "bubbleFour") {
+        return { ok: false, state, error: { code: "MINIGAME_IN_PROGRESS" } };
+      }
+      if (state.resources.research < cost) {
+        return { ok: false, state, error: { code: "INSUFFICIENT_RESEARCH", required: cost, available: state.resources.research } };
+      }
+      const xpGained = config.skills.xpPerLevel;
+      const learned = withSkillLevel(state, skill, level + 1);
+      const grown = addXp(learned.pet, xpGained, config);
+      return {
+        ok: true,
+        state: { ...learned, resources: { ...learned.resources, research: learned.resources.research - cost }, pet: grown.pet },
+        events: [{ type: "SKILL_LEARNED", skill, level: level + 1, researchSpent: cost, xpGained }, ...grown.events],
       };
     }
     default:

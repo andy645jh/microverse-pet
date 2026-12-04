@@ -1,4 +1,4 @@
-import type { GameConfig, MinigameId } from "../config/gameConfig";
+import type { GameConfig, MinigameId, SkillId } from "../config/gameConfig";
 
 export type ResourceId = "biomass" | "energy" | "research";
 
@@ -40,6 +40,12 @@ export interface MinigameState {
   readonly nextSessionId: number;
 }
 
+/** Skill levels that have no other home. Foraging's level lives in forage.level. */
+export interface SkillsState {
+  /** The pet's Bubble Four strength, 0 to config.skills.wits.maxLevel. */
+  readonly wits: number;
+}
+
 export interface GameState {
   /** Bump when the shape changes; used by persistence later. */
   readonly schemaVersion: 1;
@@ -48,6 +54,7 @@ export interface GameState {
   readonly forage: ForageState;
   readonly needs: NeedsState;
   readonly minigame: MinigameState;
+  readonly skills: SkillsState;
 }
 
 export function createInitialState(config: GameConfig): GameState {
@@ -58,13 +65,26 @@ export function createInitialState(config: GameConfig): GameState {
     forage: { stored: 0, level: 0 },
     needs: { satiety: config.needs.satiety.max, mood: config.needs.mood.start, sick: false, neglectSeconds: 0 },
     minigame: { active: null, nextSessionId: 1 },
+    skills: { wits: 0 },
   };
 }
 
 /**
  * The pet's Wits level (its Bubble Four strength). One place for the game core and the screen, so both
- * replay the same game. Always 0 until the Wits skill exists (skills step, B-04).
+ * replay the same game.
  */
-export function getPetWits(_state: GameState): number {
-  return 0;
+export function getPetWits(state: GameState): number {
+  return state.skills.wits;
+}
+
+/** A skill's current level, wherever it is stored. */
+export function getSkillLevel(state: GameState, skill: SkillId): number {
+  return skill === "foraging" ? state.forage.level : state.skills.wits;
+}
+
+/** The state with a skill set to a new level. */
+export function withSkillLevel(state: GameState, skill: SkillId, level: number): GameState {
+  return skill === "foraging"
+    ? { ...state, forage: { ...state.forage, level } }
+    : { ...state, skills: { ...state.skills, wits: level } };
 }

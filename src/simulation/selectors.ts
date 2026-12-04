@@ -1,5 +1,5 @@
-import type { GameConfig, MinigameId } from "../config/gameConfig";
-import type { GameState } from "../game-core/state";
+import type { GameConfig, MinigameId, SkillId } from "../config/gameConfig";
+import { getSkillLevel, type GameState } from "../game-core/state";
 import { getForageCapacity, getForageRate } from "./forage";
 
 /** Everything a UI needs to show the basket, derived from state. No economy math in React. */
@@ -93,6 +93,61 @@ export function getPetLook(state: GameState, config: GameConfig): PetLook {
   if (state.needs.mood < config.needs.mood.sadBelow) return "sad";
   if (state.needs.mood >= config.needs.mood.happyFrom) return "happy";
   return "content";
+}
+
+/** One skill as the Skills screen shows it. Effects are numbers; the screen words them. */
+export interface SkillView {
+  readonly id: SkillId;
+  readonly level: number;
+  readonly maxLevel: number;
+  /** Research for the next level, or null when fully learned. */
+  readonly nextCost: number | null;
+  /** Research still missing for the next level (0 when affordable or fully learned). */
+  readonly shortfall: number;
+  readonly canLearn: boolean;
+  /** XP the pet gains per level learned. */
+  readonly xpPerLevel: number;
+  /** Foraging: food per second and basket size. Wits: Research for beating the pet. Now and at the next level. */
+  readonly now: SkillEffect;
+  readonly next: SkillEffect | null;
+}
+
+export type SkillEffect =
+  | { readonly kind: "foraging"; readonly ratePerSecond: number; readonly capacity: number }
+  | { readonly kind: "wits"; readonly winResearch: number };
+
+function skillEffect(skill: SkillId, level: number, config: GameConfig): SkillEffect {
+  if (skill === "foraging") {
+    const f = config.forage;
+    return { kind: "foraging", ratePerSecond: f.baseRatePerSecond + level * f.ratePerLevel, capacity: f.baseCapacity + level * f.capacityPerLevel };
+  }
+  const r = config.minigames.bubbleFour.reward;
+  return { kind: "wits", winResearch: Math.floor(r.win * (1 + r.winPerWitsLevel * level)) };
+}
+
+export const SKILL_ORDER: readonly SkillId[] = ["foraging", "wits"];
+
+export function getSkillView(state: GameState, config: GameConfig, skill: SkillId): SkillView {
+  const { maxLevel, costs } = config.skills[skill];
+  const level = Math.min(maxLevel, getSkillLevel(state, skill));
+  const nextCost = level < maxLevel ? (costs[level] ?? null) : null;
+  const research = state.resources.research;
+  const bubbleFourOpen = skill === "wits" && state.minigame.active?.game === "bubbleFour";
+  return {
+    id: skill,
+    level,
+    maxLevel,
+    nextCost,
+    shortfall: nextCost === null ? 0 : Math.max(0, nextCost - research),
+    canLearn: nextCost !== null && research >= nextCost && !bubbleFourOpen,
+    xpPerLevel: config.skills.xpPerLevel,
+    now: skillEffect(skill, level, config),
+    next: nextCost === null ? null : skillEffect(skill, level + 1, config),
+  };
+}
+
+export function getSkillsView(state: GameState, config: GameConfig): readonly SkillView[] {
+  return SKILL_ORDER.map((skill) => getSkillView(state, config, skill));
 }
 
 /** What the minigame menu needs for one game. */

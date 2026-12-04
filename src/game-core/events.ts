@@ -1,4 +1,4 @@
-import type { MinigameId } from "../config/gameConfig";
+import type { MinigameId, SkillId } from "../config/gameConfig";
 import type { ResourceId } from "./state";
 
 export type GameEvent =
@@ -14,4 +14,5 @@ export type GameEvent =
   | { readonly type: "MEDICINE_GIVEN"; readonly biomassSpent: number }
   | { readonly type: "MINIGAME_STARTED"; readonly game: MinigameId; readonly sessionId: number; readonly energySpent: number }
   | { readonly type: "MINIGAME_COMPLETED"; readonly game: MinigameId; readonly sessionId: number; readonly biomass: number; readonly research: number }
-  | { readonly type: "MINIGAME_ABANDONED"; readonly game: MinigameId; readonly sessionId: number };
+  | { readonly type: "MINIGAME_ABANDONED"; readonly game: MinigameId; readonly sessionId: number }
+  | { readonly type: "SKILL_LEARNED"; readonly skill: SkillId; readonly level: number; readonly researchSpent: number; readonly xpGained: number };
