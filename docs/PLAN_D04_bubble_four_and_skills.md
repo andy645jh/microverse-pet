@@ -92,7 +92,7 @@ lists each skill: name, level as pips (for example ●●○○○), what the ne
    replay validation, rewards. Tests: wins in all four directions, draws, full columns, the AI always
    taking a win and (Wits 2 and up) always blocking, replay rejecting illegal or made-up move lists,
    pays once. The pet at Wits 0 should lose to a simple bot most of the time, and at Wits 5 rarely.
-2. **Bubble Four screen**: in the Minigames menu, playable, pays Research.
+2. **Done 2026-12-03.** **Bubble Four screen**: in the Minigames menu, playable, pays Research.
 3. **Skills**: `LEARN_SKILL`, `skills.wits` with save defaults, the Skills screen, Wits fed into
    Bubble Four. Tests: costs, max level, not enough Research, XP and evolution, save round-trip.
 

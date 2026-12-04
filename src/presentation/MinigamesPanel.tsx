@@ -13,6 +13,11 @@ const GAMES: readonly { id: MinigameId; name: string; blurb: string }[] = [
     name: "Juggle",
     blurb: "Bop food bubbles back into the air before they fall, and shoo the thief jellyfish. Three drops end the round. Earns Biomass.",
   },
+  {
+    id: "bubbleFour",
+    name: "Bubble Four",
+    blurb: "Four in a row against your pet. Earns Research: a win pays most, a draw or a loss a little.",
+  },
 ];
 
 /** The list of minigames. */

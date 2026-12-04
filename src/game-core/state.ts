@@ -60,3 +60,11 @@ export function createInitialState(config: GameConfig): GameState {
     minigame: { active: null, nextSessionId: 1 },
   };
 }
+
+/**
+ * The pet's Wits level (its Bubble Four strength). One place for the game core and the screen, so both
+ * replay the same game. Always 0 until the Wits skill exists (skills step, B-04).
+ */
+export function getPetWits(_state: GameState): number {
+  return 0;
+}

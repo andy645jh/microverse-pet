@@ -6,7 +6,7 @@ import { restoreSatiety } from "../simulation/satiety";
 import { feedXpFor } from "../simulation/sickness";
 import type { Command } from "./commands";
 import type { GameEvent } from "./events";
-import type { GameState } from "./state";
+import { getPetWits, type GameState } from "./state";
 
 export type CommandError =
   | { readonly code: "UNKNOWN_COMMAND" }
@@ -129,8 +129,7 @@ export function applyCommand(state: GameState, command: Command, config: GameCon
       if (!active || active.sessionId !== command.sessionId || active.game !== command.result.game) {
         return { ok: false, state, error: { code: "NO_ACTIVE_MINIGAME" } };
       }
-      // The pet's Wits skill arrives with the skills step (B-04); until then it plays at Wits 0.
-      const outcome = rewardForResult(command.result, config, { sessionId: active.sessionId, wits: 0 });
+      const outcome = rewardForResult(command.result, config, { sessionId: active.sessionId, wits: getPetWits(state) });
       if (!outcome.ok) return { ok: false, state, error: { code: "INVALID_RESULT" } };
       return {
         ok: true,

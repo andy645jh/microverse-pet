@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
+import { getPetWits } from "../game-core";
 import { getPetView } from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { BasketPanel } from "./BasketPanel";
+import { BubbleFourGame } from "./BubbleFourGame";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
@@ -36,6 +38,18 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>("world");
   const [welcome, setWelcome] = useState(welcomeBack);
+  // The top bar wraps onto more rows on narrow windows; minigame screens start just below it.
+  const header = useRef<HTMLElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(96);
+  useLayoutEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    const measure = () => setHeaderHeight(Math.ceil(el.getBoundingClientRect().bottom));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const { resources } = state;
   const pet = getPetView(state, config);
   const basket = getBasketView(state, config);
@@ -117,7 +131,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   ];
 
   return (
-    <div className="mv-root">
+    <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px` } as CSSProperties}>
       <WorldView stage={pet.stage} look={look} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
       {screen && (
@@ -126,13 +140,23 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
             <CatchGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
           ) : screen === "juggle" && activeSession ? (
             <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
+          ) : screen === "bubbleFour" && activeSession ? (
+            <BubbleFourGame
+              key={activeSession.sessionId}
+              config={config}
+              stage={pet.stage}
+              sessionId={activeSession.sessionId}
+              wits={getPetWits(state)}
+              onCollect={collect}
+              onQuit={quit}
+            />
           ) : (
             <MinigamesPanel menus={menus} onPlay={play} />
           )}
         </div>
       )}
 
-      <header className="mv-overlay mv-top d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <header ref={header} className="mv-overlay mv-top d-flex flex-wrap align-items-start justify-content-between gap-2">
         <div className="mv-pet">
           <span className="mv-pill">
             Stage {pet.stage}/{config.stages.length}: {pet.name}
