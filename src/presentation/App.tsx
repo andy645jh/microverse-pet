@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
 import { getPetWits } from "../game-core";
-import { getPetView, getTutorialHint, metamorphosisInto } from "../progression";
+import { getEvolutionView, getPetView, getTutorialHint, metamorphosisInto } from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { BasketPanel } from "./BasketPanel";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
+import { EvolutionPanel } from "./EvolutionPanel";
 import { FOOD, RESOURCE_NAME } from "./terms";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
@@ -29,14 +30,17 @@ function formatAway(seconds: number): string {
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 
-// World, Skills and Minigames exist so far; the other destinations are listed but not yet available.
+// Statistics is listed but not yet available (G-05).
 const DESTINATIONS = ["World", "Skills", "Minigames", "Evolution", "Statistics"] as const;
-const AVAILABLE = new Set<string>(["World", "Skills", "Minigames"]);
-type View = "world" | "skills" | "minigames" | MinigameId;
+type Destination = (typeof DESTINATIONS)[number];
+const AVAILABLE = new Set<string>(["World", "Skills", "Minigames", "Evolution"]);
+type View = "world" | "skills" | "minigames" | "evolution" | MinigameId;
+/** The view each available destination opens. */
+const DESTINATION_VIEW: Partial<Record<Destination, View>> = { World: "world", Skills: "skills", Minigames: "minigames", Evolution: "evolution" };
 const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };
 /** The bottom-bar destination a view belongs to (a game belongs to Minigames). */
-const destinationOf = (view: View): (typeof DESTINATIONS)[number] =>
-  view === "world" ? "World" : view === "skills" ? "Skills" : "Minigames";
+const destinationOf = (view: View): Destination =>
+  view === "world" ? "World" : view === "skills" ? "Skills" : view === "evolution" ? "Evolution" : "Minigames";
 const TOAST_MS = 3500;
 /** When an evolution's toast appears: after the scene's badge (WorldScene.badge) has gone. */
 const EVOLUTION_TOAST_DELAY_MS = 1500;
@@ -71,8 +75,8 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const look = getPetLook(state, config);
   const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour") };
   const activeSession = state.minigame.active;
-  const playing = view !== "world" && view !== "skills" && view !== "minigames" && activeSession?.game === view ? view : null;
-  const screen = view === "world" ? null : view === "skills" ? "skills" : (playing ?? "menu");
+  const playing = view !== "world" && view !== "skills" && view !== "minigames" && view !== "evolution" && activeSession?.game === view ? view : null;
+  const screen = view === "world" ? null : view === "skills" || view === "evolution" ? view : (playing ?? "menu");
   const skills = getSkillsView(state, config);
   // G-07: one first-time hint at a time, on the World screen only, and not over the welcome-back card.
   const hint = view === "world" && !welcome ? getTutorialHint(state, config) : null;
@@ -209,6 +213,8 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
               onCollect={collect}
               onQuit={quit}
             />
+          ) : screen === "evolution" ? (
+            <EvolutionPanel view={getEvolutionView(state, config)} progress={pet.progress} />
           ) : screen === "skills" ? (
             <SkillsPanel skills={skills} research={resources.research} onLearn={(skill) => store.dispatch({ type: "LEARN_SKILL", skill })} />
           ) : (
@@ -329,7 +335,10 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
               disabled={!AVAILABLE.has(d)}
               aria-current={destinationOf(view) === d ? "page" : undefined}
               title={AVAILABLE.has(d) ? undefined : "Not available yet"}
-              onClick={() => goTo(d === "World" ? "world" : d === "Skills" ? "skills" : "minigames")}
+              onClick={() => {
+                const target = DESTINATION_VIEW[d];
+                if (target) goTo(target);
+              }}
             >
               {d}
             </button>

@@ -115,6 +115,26 @@
 .mv-pip { width: 10px; height: 10px; border-radius: 50%; background: rgba(18, 55, 71, 0.15); }
 .mv-pip-on { background: var(--mv-research); box-shadow: inset 0 -1px 0 rgba(18, 55, 71, 0.25); }
 
+/* B-10 Evolution screen: three stages per phase, metamorphosis markers between phases. */
+.mv-evo-summary { background: rgba(117, 214, 208, 0.18); border-radius: 12px; padding: 8px 12px; }
+.mv-evo-phase { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 6px; opacity: 0.75; }
+.mv-evo-grid { list-style: none; padding: 0; margin: 0 0 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mv-evo-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; border-radius: 14px; background: rgba(214, 241, 248, 0.6); text-align: center; min-width: 0; }
+.mv-evo-num { position: absolute; top: 4px; left: 8px; font-size: 0.7rem; font-weight: 700; opacity: 0.6; }
+.mv-evo-img { width: 64px; height: 64px; object-fit: contain; }
+.mv-evo-name { font-size: 0.75rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.mv-evo-xp { font-size: 0.7rem; opacity: 0.75; }
+.mv-evo-current { background: #fff; box-shadow: 0 0 0 3px var(--mv-accent), 0 4px 12px rgba(18, 55, 71, 0.18); }
+.mv-evo-stage.mv-evo-next { background: rgba(255, 255, 255, 0.5); outline: 2px dashed rgba(18, 55, 71, 0.3); outline-offset: -2px; }
+.mv-evo-next .mv-evo-img { filter: brightness(0) opacity(0.4); }
+.mv-evo-locked .mv-evo-img { filter: brightness(0) opacity(0.18); }
+.mv-evo-locked .mv-evo-name { opacity: 0.5; }
+.mv-evo-bar { width: 80%; height: 6px; border-radius: 999px; background: rgba(18, 55, 71, 0.12); overflow: hidden; margin-top: 2px; }
+.mv-evo-bar > span { display: block; height: 100%; background: var(--mv-accent); }
+.mv-evo-meta { text-align: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin: 8px 0; opacity: 0.45; }
+.mv-evo-meta::before, .mv-evo-meta::after { content: "✦"; margin: 0 6px; }
+.mv-evo-meta-done { opacity: 0.8; color: #2a8f8a; }
+
 /* G-07 first-time hints: a small card above the actions, and a ring around the control it points at. */
 .mv-coach {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px;
