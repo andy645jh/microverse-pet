@@ -27,7 +27,8 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 4. **E-33** Balance pass (include the sad-hint finding under E-32 and the uncapped touch Biomass under Q-02).
 5. **E-34** Cleanliness decision (currently out of MVP scope; decide whether to keep it deferred).
 6. Run the pending verifications **V-03, V-04, V-05, V-07** before adding features (V-05 is the same check as E-31; do the E-32 steps in the same session).
-7. Then the **D-series** minigames and the **C-08** shop, as post-MVP-adjacent work.
+7. **G-12** New UI structure and game-styled look, in eight slices (`docs/PLAN_G12_ui_structure.md`; includes G-05 and the G-06 decision). Next after B-10 (done 2026-12-04).
+8. Then the **D-series** minigames and the **C-08** shop, as post-MVP-adjacent work.
 
 ---
 
@@ -80,6 +81,7 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
   - Owner check 2026-12-04: "almost didn't notice it". Made stronger the same day: the charge is longer (1.3 s) with a brighter glow and aura, harder trembling, bubbles drawn in and the view slowly closing in; the burst is a flash over the whole view, a small camera jolt, two rings of light and 30 bubbles; the new form gets a "Metamorphosis!" badge; the "Metamorphosis! Your pet became ..." toast waits until the badge is gone (about 3.2 s). About 3 s in all; reduced motion still swaps instantly. Tests pass (33 files, 483 tests); seen in the in-app preview at 3→4; owner check pending. Small leftover: the cheer's sparkle emote briefly overlaps the end of the badge
 - [~] **B-10** Evolution screen (nav destination): shows all 15 stages, which are unlocked, the next requirement
   - Written 2026-12-04. The Evolution button in the bottom bar now opens a screen with the 15 stages in their five phases (single cell, colony, tadpole, limbed larva, juvenile and adult), three per row, with a "Metamorphosis" marker between phases. Reached stages show their sprite and name; the current one has a ring and a progress bar; the next one shows a dark silhouette, its name and the XP it needs; stages further on are silhouettes named "???" (phase names stay hidden until the phase is reached or next). A line on top gives the next stage, the XP to go and about how many feedings that is (more while the pet is sick), or says when the next step is a metamorphosis. Rules in the pure selector `getEvolutionView` (`src/progression/evolutionView.ts`); screen in `src/presentation/EvolutionPanel.tsx`. Tests: new `tests/progression/evolutionView.test.ts` (8 tests); 35 files, 510 tests pass; typecheck and build clean. Seen in the in-app preview at stage 5, on desktop and a phone-sized window (no sideways scroll); owner check pending
+  - Fixed 2026-12-04 (owner report: "mobile screen overlaps items with evolution popup"): on a phone the top bar is tall and see-through, and every screen (Skills, Minigames, Evolution, the games) scrolled its content underneath it and the bottom bar. Screens now scroll only in the space between the two bars, both measured in `App.tsx` (`--mv-top-h`, `--mv-bottom-h`, `.mv-screen-scroll`). Seen in the preview on a phone-sized window (Evolution, Minigames, a Catch round) and on desktop (Skills)
 - [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
 - [ ] **B-12** Decide what the leafy species in `para.webp` is: a second species, a specialization branch, or only a style example (open decision Q-01)
 - [ ] **B-13** Optional gates: a stage can require a learned skill or a mutation as well as XP
@@ -200,6 +202,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
     - **Tests:** 34 files, 501 tests pass; typecheck and build clean. Rules tests now use a fixed `tests/support/mechanicsConfig.ts` (the old numbers), so retuning does not break them; the new `tests/simulation/pacing.test.ts` checks the once-a-day promises against the real config; new ticker and touch-pool tests. Seen in the preview at ?speed=60 (touch pool stops at 15 Food, Energy 60, Skills shows food an hour). **Owner check pending:** play for a few real days, and say whether two weeks to adult and six rounds a day feel right
 - [ ] **E-34** Decide whether cleanliness and the clean and play actions from the reference layout are added (open decision Q-04)
 - [ ] **E-35** Needs appear on the Statistics screen when that screen exists (G-05)
+  - 2026-12-04: covered by the Pet screen (G-12 slice 5)
 
 ## F. Saving and persistence
 
@@ -222,10 +225,12 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-03** Desktop layout: compact low-emphasis navigation and an optional side or drawer panel, as in the handoff
 - [ ] **G-04** Settings screen: reset, sound, reduced motion, text size
 - [ ] **G-05** Statistics screen (only values that exist in state)
+  - 2026-12-04: becomes the **Pet** profile screen of the G-12 plan (slice 5): sprite, name, stage, XP, Fullness, Mood, Health, skill levels, basket rate
 - [~] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
   - 2026-12-03: "Organisms" replaced by Skills. Care, Evolution and Statistics still to decide.
   - Status 2026-12-03: kept `[~]` because it waits on an owner decision, not on a test or a browser check. Today the bottom navigation shows World, Skills and Minigames (working) and Evolution and Statistics (listed, not yet available; `App.tsx`). There is no Care destination: feeding and medicine are on the World screen. To close it, the owner decides the final list (for example: keep care on World, build Evolution as B-10 and Statistics as G-05).
   - Update 2026-12-04: Evolution now works (B-10); only Statistics (G-05) is still listed as not available.
+  - Decided by the owner 2026-12-04 (with the G-12 structure): **Home, Skills, Games, Evolution, Pet**. Care stays on Home; Statistics becomes the Pet screen. Built in G-12 slice 4 (`docs/PLAN_G12_ui_structure.md`); this task closes when that slice is checked
 - [~] **G-07** First-time tutorial or hints (touch, feed, collect, minigames)
   - Written 2026-12-04. One hint at a time in a small card above the World actions, in this order and only when it fits the moment: touch the pet (always first); feed it (once Biomass covers a feeding); collect the basket (once it holds 10 food, `tutorial.basketHintAt` in config); play a minigame (after the first feeding, with Energy for a round). The control a hint points at gets a gold ring (pulsing; static under reduced motion). A hint ends when the player does the thing (the core records it from the command's events), presses "Got it" (`DISMISS_HINT`) or "Skip tips" (`SKIP_TUTORIAL`, all hints off). A pet that already has XP skips the touch and feed hints, and one that has played a minigame skips that hint, so older saves are not taught again. Hints show on the World screen only, never over the welcome-back card. The old fixed line "Touch your pet to gather Biomass" is replaced by the touch hint. Rules: `src/progression/tutorial.ts`; state `tutorial.done` (saved; older saves default to none; unknown names dropped; not a list → rejected); card `src/presentation/CoachHint.tsx`.
   - **Tests pass (verified):** new `tests/progression/tutorial.test.ts` (19) and `tests/persistence/tutorial.test.ts` (5); two inputs in `defaults.test.ts` gained the new section; 33 files, 483 tests; typecheck and build clean. Checked by Claude in the in-app preview browser: a new pet shows the touch hint; touching clears it; at 5 Biomass the feed hint rings Feed; after feeding the minigames hint rings Minigames; at 10 food the basket hint rings Collect; "Skip tips" clears all and stays off after a reload; the card fits a 375 px window without sideways scroll or covering the pet; no console errors. **Owner browser check pending (not verified):** the wording, and whether the order and timing feel right for a new player.
@@ -234,6 +239,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-10** Performance check on a low-end phone (frame rate, memory)
 - [ ] **G-11** Localization groundwork (text in one place), if other languages are wanted
 - [ ] **G-12** More game-styled interface (added 2026-12-04 by the owner, after V-04): the layout works on a phone, but buttons, panels, bars and the top bar should look more like a game and less like a web page (for example chunky rounded buttons with depth, icon badges, playful bars and headings). Keep the layout, accessibility (G-08) and reduced motion; check against `docs/layout.PNG` (G-02)
+  - Plan written 2026-12-04: `docs/PLAN_G12_ui_structure.md`, after the owner's report "xp bar and state captions look out of line, we should analize a new UI structure". Structure approved by the owner the same day: a one-row top bar (level badge with the XP bar inside, icon resource chips), round need gauges, big icon care buttons (Feed, Basket, Medicine), an icon tab bar (Home, Skills, Games, Evolution, Pet) and a Pet profile screen in place of Statistics. Built in eight slices (plan section 6). The four open points were confirmed as proposed the same day (plan section 8): Tabler Icons (MIT) as inline SVG, Nunito bundled for headings, numbers and buttons, tabs Home, Skills, Games, Evolution, Pet, and a sick badge only while ill. The icon and font licences go into J-series records (asset source and licence) when they are added
 
 ## H. Windows desktop presence
 
@@ -260,6 +266,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 
 - [ ] **J-01** Check Google's terms for using the Gemini-generated images in a published or sold game
 - [ ] **J-02** Record the source and license of every image, sound and font in one file (the handoff requires this)
+  - 2026-12-04: G-12 will add Tabler Icons (MIT) and the Nunito font (SIL Open Font Licence); record both here when they are added
 - [ ] **J-03** Keep minigame names, art and theming original (only the old mechanics are borrowed from Space Bridge, Merry Cook, Ocean Secrets and Connect Four)
 
 ## K. Open decisions

@@ -7,7 +7,8 @@ microscopic cell to an adult alien through 15 stages: feeding it, keeping it hap
 it skills and playing minigames with it. Care and play earn XP, and XP makes the pet evolve.
 
 The MVP scope, the care contract and the design pillars are in `docs/VISION_v2_PET_LIFE_CYCLE.md`,
-section 0. The task list is `docs/TASKS.md`.
+section 0. The task list is `docs/TASKS.md`. The plan for the new interface (G-12) is
+`docs/PLAN_G12_ui_structure.md`.
 
 ## Status
 

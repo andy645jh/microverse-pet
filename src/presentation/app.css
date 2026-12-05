@@ -57,7 +57,12 @@
 
 .mv-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
 
-.mv-screen { position: absolute; inset: 0; background: linear-gradient(#d6f1f8, #6fc3e0); padding: calc(var(--mv-top-h, 96px) + 8px) 12px 110px; overflow: auto; display: flex; flex-direction: column; align-items: center; }
+.mv-screen { position: absolute; inset: 0; background: linear-gradient(#d6f1f8, #6fc3e0); }
+/* The screen's content scrolls between the top and bottom bars (measured in App.tsx), never under them. */
+.mv-screen-scroll {
+  position: absolute; left: 0; right: 0; top: var(--mv-top-h, 96px); bottom: var(--mv-bottom-h, 64px);
+  overflow: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; align-items: center;
+}
 .mv-card { background: rgba(255, 255, 255, 0.92); color: var(--mv-ink); border-radius: 20px; padding: 16px; width: min(100%, 520px); box-shadow: 0 6px 18px rgba(18, 55, 71, 0.2); }
 .mv-catch { position: relative; display: flex; height: min(52vh, 440px); background: rgba(214, 241, 248, 0.7); border-radius: 16px; overflow: hidden; box-shadow: inset 0 2px 8px rgba(18, 55, 71, 0.18); touch-action: manipulation; }
 .mv-lane { flex: 1; border: 0; border-right: 2px dashed rgba(255, 255, 255, 0.85); background: transparent; }

@@ -54,16 +54,24 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>("world");
   const [welcome, setWelcome] = useState(welcomeBack);
-  // The top bar wraps onto more rows on narrow windows; minigame screens start just below it.
+  // The top bar wraps onto more rows on narrow windows, and the bottom bar changes with the view.
+  // Screens (Skills, Evolution, minigames) scroll only in the space between the two, never under them.
   const header = useRef<HTMLElement>(null);
+  const footer = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(96);
+  const [footerHeight, setFooterHeight] = useState(64);
   useLayoutEffect(() => {
-    const el = header.current;
-    if (!el) return;
-    const measure = () => setHeaderHeight(Math.ceil(el.getBoundingClientRect().bottom));
+    const top = header.current;
+    const bottom = footer.current;
+    if (!top || !bottom) return;
+    const measure = () => {
+      setHeaderHeight(Math.ceil(top.getBoundingClientRect().bottom));
+      setFooterHeight(Math.ceil(bottom.offsetHeight));
+    };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(el);
+    observer.observe(top);
+    observer.observe(bottom);
     return () => observer.disconnect();
   }, []);
   const { resources } = state;
@@ -194,32 +202,34 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   ];
 
   return (
-    <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px` } as CSSProperties}>
+    <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px`, "--mv-bottom-h": `${footerHeight}px` } as CSSProperties}>
       <WorldView stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
       {screen && (
         <div className="mv-screen">
-          {screen === "catch" && activeSession ? (
-            <CatchGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
-          ) : screen === "juggle" && activeSession ? (
-            <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
-          ) : screen === "bubbleFour" && activeSession ? (
-            <BubbleFourGame
-              key={activeSession.sessionId}
-              config={config}
-              stage={pet.stage}
-              sessionId={activeSession.sessionId}
-              wits={getPetWits(state)}
-              onCollect={collect}
-              onQuit={quit}
-            />
-          ) : screen === "evolution" ? (
-            <EvolutionPanel view={getEvolutionView(state, config)} progress={pet.progress} />
-          ) : screen === "skills" ? (
-            <SkillsPanel skills={skills} research={resources.research} onLearn={(skill) => store.dispatch({ type: "LEARN_SKILL", skill })} />
-          ) : (
-            <MinigamesPanel menus={menus} onPlay={play} />
-          )}
+          <div className="mv-screen-scroll">
+            {screen === "catch" && activeSession ? (
+              <CatchGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
+            ) : screen === "juggle" && activeSession ? (
+              <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
+            ) : screen === "bubbleFour" && activeSession ? (
+              <BubbleFourGame
+                key={activeSession.sessionId}
+                config={config}
+                stage={pet.stage}
+                sessionId={activeSession.sessionId}
+                wits={getPetWits(state)}
+                onCollect={collect}
+                onQuit={quit}
+              />
+            ) : screen === "evolution" ? (
+              <EvolutionPanel view={getEvolutionView(state, config)} progress={pet.progress} />
+            ) : screen === "skills" ? (
+              <SkillsPanel skills={skills} research={resources.research} onLearn={(skill) => store.dispatch({ type: "LEARN_SKILL", skill })} />
+            ) : (
+              <MinigamesPanel menus={menus} onPlay={play} />
+            )}
+          </div>
         </div>
       )}
 
@@ -293,7 +303,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
         </div>
       )}
 
-      <footer className="mv-overlay mv-bottom">
+      <footer ref={footer} className="mv-overlay mv-bottom">
         {view === "world" && (
           <>
             {hint && (
