@@ -12,6 +12,8 @@ import {
   type JuggleEventKind,
   type JuggleResult,
 } from "../minigames";
+import { GameHud } from "./GameHud";
+import { ScreenHeader } from "./ScreenHeader";
 import { rewardForResult } from "../rewards";
 import { FOOD } from "./terms";
 
@@ -68,80 +70,92 @@ export function JuggleGame({ config, stage, onCollect, onQuit }: Props) {
   const flash = !game.finished && game.lastEvent && game.time - game.lastEvent.at < FLASH_SECONDS ? game.lastEvent : null;
 
   return (
-    <section className="mv-card" aria-label="Juggle">
-      <div className="d-flex justify-content-between small fw-semibold mb-2">
-        <span>Time {Math.max(0, Math.ceil(cfg.durationSeconds - game.time))}s</span>
-        <span>Lives {game.lives}</span>
-        <span>Bops {game.bats}</span>
-        <span>Shooed {game.shooed}</span>
-      </div>
+    <section className="mv-screen-body" aria-labelledby="mv-play-title">
+      <ScreenHeader
+        id="mv-play-title"
+        icon="food"
+        title="Juggle"
+        aside={
+          !result ? (
+            <button type="button" className="mv-close" onClick={onQuit}>
+              Quit
+            </button>
+          ) : undefined
+        }
+      />
+      <div className="mv-card">
+        <GameHud
+          timeLeft={cfg.durationSeconds - game.time}
+          duration={cfg.durationSeconds}
+          chips={[
+            { label: "Lives", value: game.lives },
+            { label: "Bops", value: game.bats },
+            { label: "Shooed", value: game.shooed },
+          ]}
+        />
 
-      <div className="mv-juggle">
-        {Array.from({ length: cfg.spots }, (_, spot) => (
-          <button
-            key={spot}
-            type="button"
-            className={`mv-lane${thief?.spot === spot ? " mv-lane-thief" : ""}`}
-            aria-label={`Move to spot ${spot + 1}`}
-            onPointerDown={() => setGame((g) => setJuggleSpot(g, spot, cfg))}
-          />
-        ))}
+        <div className="mv-juggle">
+          {Array.from({ length: cfg.spots }, (_, spot) => (
+            <button
+              key={spot}
+              type="button"
+              className={`mv-lane${thief?.spot === spot ? " mv-lane-thief" : ""}`}
+              aria-label={`Move to spot ${spot + 1}`}
+              onPointerDown={() => setGame((g) => setJuggleSpot(g, spot, cfg))}
+            />
+          ))}
 
-        {thief && (
-          <span
-            className="mv-jelly"
-            aria-hidden="true"
-            style={{ left: pct(spotX(thief.spot, cfg.spots)), top: `calc(4% + ${thiefProgress} * 26%)` }}
-          />
-        )}
+          {thief && (
+            <span
+              className="mv-jelly"
+              aria-hidden="true"
+              style={{ left: pct(spotX(thief.spot, cfg.spots)), top: `calc(4% + ${thiefProgress} * 26%)` }}
+            />
+          )}
 
-        {game.bubbles.map((b) => (
-          <span
-            key={b.id}
-            className="mv-food"
-            style={{
-              left: pct(bubbleX(b, game.time, cfg.spots)),
-              bottom: `calc(${PET_HEIGHT_PX * 0.75}px + ${bubbleHeight(b, game.time)} * (88% - ${PET_HEIGHT_PX + BUBBLE_PX}px))`,
-            }}
-          />
-        ))}
+          {game.bubbles.map((b) => (
+            <span
+              key={b.id}
+              className="mv-food"
+              style={{
+                left: pct(bubbleX(b, game.time, cfg.spots)),
+                bottom: `calc(${PET_HEIGHT_PX * 0.75}px + ${bubbleHeight(b, game.time)} * (88% - ${PET_HEIGHT_PX + BUBBLE_PX}px))`,
+              }}
+            />
+          ))}
 
-        {flash && (
-          <span
-            key={`${flash.kind}-${flash.at}`}
-            className={`mv-flash mv-flash-${flash.kind}`}
-            style={{ left: pct(spotX(flash.spot, cfg.spots)), bottom: flash.kind === "bat" || flash.kind === "drop" ? PET_HEIGHT_PX + 8 : undefined }}
-          >
-            {FLASH_TEXT[flash.kind]}
-          </span>
-        )}
+          {flash && (
+            <span
+              key={`${flash.kind}-${flash.at}`}
+              className={`mv-flash mv-flash-${flash.kind}`}
+              style={{ left: pct(spotX(flash.spot, cfg.spots)), bottom: flash.kind === "bat" || flash.kind === "drop" ? PET_HEIGHT_PX + 8 : undefined }}
+            >
+              {FLASH_TEXT[flash.kind]}
+            </span>
+          )}
 
-        <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: pct(spotX(game.spot, cfg.spots)), height: PET_HEIGHT_PX }} />
-      </div>
+          <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: pct(spotX(game.spot, cfg.spots)), height: PET_HEIGHT_PX }} />
+        </div>
 
-      {!result && (
-        <div className="d-flex justify-content-between align-items-center mt-2 gap-2">
-          <span className="small">
+        {!result && (
+          <p className="mv-play-tip">
             {thief ? "A thief! Stand under it to shoo it away." : "Tap a spot or use the arrow keys. Stand under each bubble as it comes down."}
-          </span>
-          <button type="button" className="mv-close" onClick={onQuit}>
-            Quit
-          </button>
-        </div>
-      )}
-
-      {result && outcome?.ok && (
-        <div className="mt-3 text-center" role="status">
-          <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
-          <p className="small mb-2">
-            Bopped {result.bats}, shooed {result.shooed} {result.shooed === 1 ? "thief" : "thieves"}
-            {result.stolen > 0 && `, ${result.stolen} stolen`}. Reward: {outcome.biomass} {FOOD}.
           </p>
-          <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-            Collect {outcome.biomass} {FOOD}
-          </button>
-        </div>
-      )}
+        )}
+
+        {result && outcome?.ok && (
+          <div className="mt-3 text-center" role="status">
+            <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
+            <p className="small mb-2">
+              Bopped {result.bats}, shooed {result.shooed} {result.shooed === 1 ? "thief" : "thieves"}
+              {result.stolen > 0 && `, ${result.stolen} stolen`}. Reward: {outcome.biomass} {FOOD}.
+            </p>
+            <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
+              Collect {outcome.biomass} {FOOD}
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

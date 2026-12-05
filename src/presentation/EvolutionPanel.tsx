@@ -1,5 +1,6 @@
 import type { EvolutionStageView, EvolutionView } from "../progression";
 import { PHASE_NAME } from "./terms";
+import { ScreenHeader } from "./ScreenHeader";
 import { stageImage } from "./stageImage";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
@@ -34,41 +35,47 @@ function StageCard({ stage, progress }: { stage: EvolutionStageView; progress: n
 export function EvolutionPanel({ view, progress }: Props) {
   const { next } = view;
   return (
-    <section className="mv-card" aria-label="Evolution">
-      <div className="d-flex align-items-baseline justify-content-between mb-2">
-        <h2 className="h5 mb-0">Evolution</h2>
-        <span className="small fw-semibold">
-          Stage {view.stage} of {view.stageCount} · {fmt(view.xp)} XP
-        </span>
-      </div>
-      <p className="mv-evo-summary small mb-3">
-        {next ? (
-          <>
-            {next.metamorphosis ? "Next is a metamorphosis: " : "Next: "}
-            <strong>{next.name}</strong> at {fmt(next.xpRequired)} XP. {fmt(next.xpToGo)} XP to go, about {next.feedingsToGo}{" "}
-            {next.feedingsToGo === 1 ? "feeding" : "feedings"}.
-          </>
-        ) : (
-          "Your pet is fully grown. Well done!"
-        )}
-      </p>
-      {view.phases.map((phase, i) => (
-        <div key={phase.phase}>
-          {i > 0 && (
-            <div className={`mv-evo-meta${phase.reached ? " mv-evo-meta-done" : ""}`} aria-hidden="true">
-              Metamorphosis
-            </div>
+    <section className="mv-screen-body" aria-labelledby="mv-evo-title">
+      <ScreenHeader
+        id="mv-evo-title"
+        icon="evolution"
+        title="Evolution"
+        aside={
+          <span className="mv-status">
+            Stage {view.stage} of {view.stageCount}
+          </span>
+        }
+      />
+      <div className="mv-card">
+        <p className="mv-evo-summary small mb-3">
+          {next ? (
+            <>
+              {fmt(view.xp)} XP so far. {next.metamorphosis ? "Next is a metamorphosis: " : "Next: "}
+              <strong>{next.name}</strong> at {fmt(next.xpRequired)} XP. {fmt(next.xpToGo)} XP to go, about {next.feedingsToGo}{" "}
+              {next.feedingsToGo === 1 ? "feeding" : "feedings"}.
+            </>
+          ) : (
+            "Your pet is fully grown. Well done!"
           )}
-          <h3 className="mv-evo-phase">
-            {phase.reached || phase.stages.some((s) => s.status === "next") ? PHASE_NAME[phase.phase] : "???"}
-          </h3>
-          <ol className="mv-evo-grid">
-            {phase.stages.map((s) => (
-              <StageCard key={s.id} stage={s} progress={progress} />
-            ))}
-          </ol>
-        </div>
-      ))}
+        </p>
+        {view.phases.map((phase, i) => (
+          <div key={phase.phase}>
+            {i > 0 && (
+              <div className={`mv-evo-meta${phase.reached ? " mv-evo-meta-done" : ""}`} aria-hidden="true">
+                Metamorphosis
+              </div>
+            )}
+            <h3 className="mv-evo-phase">
+              {phase.reached || phase.stages.some((s) => s.status === "next") ? PHASE_NAME[phase.phase] : "???"}
+            </h3>
+            <ol className="mv-evo-grid">
+              {phase.stages.map((s) => (
+                <StageCard key={s.id} stage={s} progress={progress} />
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

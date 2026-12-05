@@ -1,6 +1,7 @@
 import type { PetProfileView } from "../progression";
 import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
+import { ScreenHeader } from "./ScreenHeader";
 import { skillName } from "./SkillsPanel";
 import { stageImage } from "./stageImage";
 import { FOOD, PHASE_NAME } from "./terms";
@@ -39,43 +40,51 @@ export function PetPanel({ view }: Props) {
     { icon: "star", label: "Total XP", value: fmt(pet.xp) },
   ];
   return (
-    <section className="mv-card mv-pet" aria-labelledby="mv-pet-name">
-      <div className="mv-pet-hero">
-        <img className="mv-pet-img" src={stageImage(pet.stage)} alt="" draggable={false} />
-        <h2 className="mv-pet-name" id="mv-pet-name">
-          {pet.name}
-        </h2>
-        <p className="mv-pet-stage">
-          Stage {pet.stage} of {view.stageCount} · {PHASE_NAME[pet.phase]}
-        </p>
-        <div
-          className="mv-pet-bar"
-          role="progressbar"
-          aria-label="Evolution progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(pet.progress * 100)}
-          aria-valuetext={xpText}
-        >
-          <span className="mv-pet-fill" style={{ width: `${pet.progress * 100}%` }} />
-        </div>
-        <p className="mv-pet-xp" aria-hidden="true">
-          {xpText}
-        </p>
-      </div>
-      <dl className="mv-pet-rows">
-        {rows.map((r) => (
-          <div className={`mv-pet-row${r.tone ? ` mv-pet-${r.tone}` : ""}`} key={r.label}>
-            <dt>
-              <span className="mv-pet-icon" aria-hidden="true">
-                <Icon name={r.icon} size={18} />
-              </span>
-              {r.label}
-            </dt>
-            <dd>{r.value}</dd>
+    <section className="mv-screen-body" aria-labelledby="mv-pet-title">
+      <ScreenHeader
+        id="mv-pet-title"
+        icon="pet"
+        title="Pet"
+        aside={
+          <span className="mv-status">
+            Stage {pet.stage} of {view.stageCount}
+          </span>
+        }
+      />
+      <div className="mv-card mv-pet">
+        <div className="mv-pet-hero">
+          <img className="mv-pet-img" src={stageImage(pet.stage)} alt="" draggable={false} />
+          <h3 className="mv-pet-name">{pet.name}</h3>
+          <p className="mv-pet-stage">{PHASE_NAME[pet.phase]}</p>
+          <div
+            className="mv-pet-bar"
+            role="progressbar"
+            aria-label="Evolution progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pet.progress * 100)}
+            aria-valuetext={xpText}
+          >
+            <span className="mv-pet-fill" style={{ width: `${pet.progress * 100}%` }} />
           </div>
-        ))}
-      </dl>
+          <p className="mv-pet-xp" aria-hidden="true">
+            {xpText}
+          </p>
+        </div>
+        <dl className="mv-pet-rows">
+          {rows.map((r) => (
+            <div className={`mv-pet-row${r.tone ? ` mv-pet-${r.tone}` : ""}`} key={r.label}>
+              <dt>
+                <span className="mv-pet-icon" aria-hidden="true">
+                  <Icon name={r.icon} size={18} />
+                </span>
+                {r.label}
+              </dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

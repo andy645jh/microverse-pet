@@ -3,6 +3,8 @@ import type { GameConfig } from "../config/gameConfig";
 import { createCatch, getCatchResult, itemProgress, moveCatchLane, setCatchLane, stepCatch, type CatchResult } from "../minigames";
 import { rewardForResult } from "../rewards";
 import { FOOD } from "./terms";
+import { GameHud } from "./GameHud";
+import { ScreenHeader } from "./ScreenHeader";
 
 interface Props {
   config: GameConfig;
@@ -50,54 +52,66 @@ export function CatchGame({ config, stage, onCollect, onQuit }: Props) {
   const laneCenter = (lane: number) => `${((lane + 0.5) / cfg.lanes) * 100}%`;
 
   return (
-    <section className="mv-card" aria-label="Catch">
-      <div className="d-flex justify-content-between small fw-semibold mb-2">
-        <span>Time {Math.max(0, Math.ceil(cfg.durationSeconds - game.time))}s</span>
-        <span>Lives {game.lives}</span>
-        <span>Caught {game.caught}</span>
-        <span>Streak {game.streak}</span>
-      </div>
+    <section className="mv-screen-body" aria-labelledby="mv-play-title">
+      <ScreenHeader
+        id="mv-play-title"
+        icon="basket"
+        title="Catch"
+        aside={
+          !result ? (
+            <button type="button" className="mv-close" onClick={onQuit}>
+              Quit
+            </button>
+          ) : undefined
+        }
+      />
+      <div className="mv-card">
+        <GameHud
+          timeLeft={cfg.durationSeconds - game.time}
+          duration={cfg.durationSeconds}
+          chips={[
+            { label: "Lives", value: game.lives },
+            { label: "Caught", value: game.caught },
+            { label: "Streak", value: game.streak },
+          ]}
+        />
 
-      <div className="mv-catch">
-        {Array.from({ length: cfg.lanes }, (_, lane) => (
-          <button
-            key={lane}
-            type="button"
-            className="mv-lane"
-            aria-label={`Move to lane ${lane + 1}`}
-            onPointerDown={() => setGame((g) => setCatchLane(g, lane, cfg))}
-          />
-        ))}
-        {game.items.map((item) => (
-          <span
-            key={item.id}
-            className="mv-food"
-            style={{ left: laneCenter(item.lane), top: `calc(${itemProgress(item, game.time)} * (100% - ${PET_HEIGHT_PX}px))` }}
-          />
-        ))}
-        <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: laneCenter(game.lane), height: PET_HEIGHT_PX }} />
-      </div>
-
-      {!result && (
-        <div className="d-flex justify-content-between align-items-center mt-2">
-          <span className="small">Tap a lane or use the arrow keys.</span>
-          <button type="button" className="mv-close" onClick={onQuit}>
-            Quit
-          </button>
+        <div className="mv-catch">
+          {Array.from({ length: cfg.lanes }, (_, lane) => (
+            <button
+              key={lane}
+              type="button"
+              className="mv-lane"
+              aria-label={`Move to lane ${lane + 1}`}
+              onPointerDown={() => setGame((g) => setCatchLane(g, lane, cfg))}
+            />
+          ))}
+          {game.items.map((item) => (
+            <span
+              key={item.id}
+              className="mv-food"
+              style={{ left: laneCenter(item.lane), top: `calc(${itemProgress(item, game.time)} * (100% - ${PET_HEIGHT_PX}px))` }}
+            />
+          ))}
+          <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: laneCenter(game.lane), height: PET_HEIGHT_PX }} />
         </div>
-      )}
 
-      {result && outcome?.ok && (
-        <div className="mt-3 text-center" role="status">
-          <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
-          <p className="small mb-2">
-            Caught {result.caught}, best streak {result.bestStreak}. Reward: {outcome.biomass} {FOOD}.
-          </p>
-          <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-            Collect {outcome.biomass} {FOOD}
-          </button>
-        </div>
-      )}
+        {!result && (
+          <p className="mv-play-tip">Tap a lane or use the arrow keys.</p>
+        )}
+
+        {result && outcome?.ok && (
+          <div className="mt-3 text-center" role="status">
+            <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
+            <p className="small mb-2">
+              Caught {result.caught}, best streak {result.bestStreak}. Reward: {outcome.biomass} {FOOD}.
+            </p>
+            <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
+              Collect {outcome.biomass} {FOOD}
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

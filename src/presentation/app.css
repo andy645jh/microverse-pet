@@ -106,13 +106,30 @@
 .mv-buy, .mv-close {
   border: 0; border-radius: 999px; font-weight: 700; color: var(--mv-ink); min-height: 44px; padding: 6px 16px;
 }
-.mv-buy { background: var(--mv-accent); box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.15); }
+.mv-buy {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px 6px 18px; white-space: nowrap;
+  background: var(--mv-accent); box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.18), 0 3px 8px rgba(18, 55, 71, 0.16);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.mv-buy:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.18), 0 1px 4px rgba(18, 55, 71, 0.16); }
+.mv-buy:not(:has(.mv-buy-cost)) { padding-right: 18px; }
+/* The cost inside a main button ("Teach [flask 10]"). */
+.mv-buy-cost {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75); font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) { .mv-buy { transition: none; } }
 .mv-buy:disabled { background: #d5e4e8; opacity: 0.8; }
 .mv-close { background: #e8f3f6; min-height: 36px; padding: 4px 14px; }
 .mv-buy:focus-visible, .mv-close:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
 
-.mv-toast-wrap { position: absolute; left: 0; right: 0; top: 28%; display: flex; justify-content: center; pointer-events: none; }
-.mv-toast { background: #fff; color: var(--mv-ink); font-weight: 700; padding: 8px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(18, 55, 71, 0.25); animation: mv-pop 0.35s ease-out; }
+/* G-12 slice 6: the message slot. Toasts always appear in one place, just above the bottom controls (on
+   Home that is right above the first-time tip and the care bar), so they never cover the pet or the top bar. */
+.mv-toast-wrap {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--mv-bottom-h, 64px) + 10px); padding: 0 12px;
+  display: flex; justify-content: center; pointer-events: none; z-index: 3;
+}
+.mv-toast { text-align: center; background: #fff; color: var(--mv-ink); font-weight: 700; padding: 8px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(18, 55, 71, 0.25); animation: mv-pop 0.35s ease-out; }
 @keyframes mv-pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mv-toast { animation: none; } }
 
@@ -205,8 +222,6 @@
 
 
 /* Skills */
-.mv-skill { padding-bottom: 12px; border-bottom: 1px solid rgba(18, 55, 71, 0.1); }
-.mv-skill:last-child { padding-bottom: 0; border-bottom: 0; }
 .mv-pips { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle; }
 .mv-pip { width: 10px; height: 10px; border-radius: 50%; background: rgba(18, 55, 71, 0.15); }
 .mv-pip-on { background: var(--mv-research); box-shadow: inset 0 -1px 0 rgba(18, 55, 71, 0.25); }
@@ -271,3 +286,40 @@
 .mv-pet-low .mv-pet-icon { background: #fde7d4; color: #b4561b; }
 .mv-pet-happy .mv-pet-icon { background: #fbefcf; color: #8a6514; }
 @media (prefers-reduced-motion: reduce) { .mv-pet-fill { transition: none; } }
+
+/* G-12 slice 6: the screen frame. Every screen starts with a header (icon badge, title, a status or a
+   control on the right), then its content: item cards for Skills and Games, one card elsewhere. */
+.mv-screen-body { width: min(100%, 520px); display: flex; flex-direction: column; gap: 10px; }
+.mv-screen-body > .mv-card { width: 100%; }
+.mv-screen-head {
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9); box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.08), 0 4px 12px rgba(18, 55, 71, 0.16);
+}
+.mv-screen-icon { width: 38px; height: 38px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--mv-accent); box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.15); }
+.mv-screen-title { flex: 1; min-width: 0; margin: 0; font-size: 1.15rem; font-weight: 800; }
+.mv-screen-aside { flex: none; display: flex; align-items: center; }
+.mv-status {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #eef7f9;
+  font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; min-height: 32px;
+}
+.mv-status:not(:has(.mv-chip-icon)) { padding-left: 10px; }
+.mv-screen-note { margin: 0; text-align: center; font-size: 0.8rem; font-weight: 600; color: #1d4a5a; }
+
+.mv-items { display: flex; flex-direction: column; gap: 10px; }
+.mv-item { background: rgba(255, 255, 255, 0.94); border-radius: 20px; padding: 12px; box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.07), 0 4px 12px rgba(18, 55, 71, 0.14); }
+.mv-item-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.mv-item-icon { width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #e6f4f7; }
+.mv-item-title { flex: 1; margin: 0; font-size: 1rem; font-weight: 800; }
+.mv-item-text { margin: 0 0 4px; font-size: 0.85rem; line-height: 1.35; }
+.mv-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.mv-item-note { font-size: 0.78rem; font-weight: 700; color: #3f6573; }
+
+/* Minigames while playing: a thin time bar, then the counters as chips. */
+.mv-hud { margin-bottom: 8px; }
+.mv-hud-time { height: 8px; border-radius: 999px; background: #dcecf0; overflow: hidden; }
+.mv-hud-time-fill { display: block; height: 100%; border-radius: 999px; background: var(--mv-accent); }
+.mv-hud-time-low .mv-hud-time-fill { background: #f0a35e; }
+.mv-hud-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.mv-hud-chip { padding: 2px 10px; border-radius: 999px; background: #eef7f9; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mv-hud-secs { font-weight: 800; }
+.mv-play-tip { margin: 8px 0 0; font-size: 0.8rem; text-align: center; color: #3f6573; font-weight: 600; }

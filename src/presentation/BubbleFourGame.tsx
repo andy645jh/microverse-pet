@@ -12,6 +12,7 @@ import {
   type BubbleFourResult,
   PLAYER,
 } from "../minigames";
+import { ScreenHeader } from "./ScreenHeader";
 import { rewardForResult } from "../rewards";
 
 interface Props {
@@ -82,83 +83,92 @@ export function BubbleFourGame({ config, stage, sessionId, wits, onCollect, onQu
       : "Your pet is thinking…";
 
   return (
-    <section className="mv-card" aria-label="Bubble Four">
-      <div className="d-flex align-items-center gap-2 mb-2">
-        <img src={petUrl(stage)} alt="" aria-hidden="true" className="mv-b4-pet" />
-        <div className="flex-grow-1">
-          <div className="fw-semibold">Bubble Four against your pet</div>
-          <div className="small">
-            Wits {wits}. Four in a row wins: across, down or diagonal.
+    <section className="mv-screen-body" aria-labelledby="mv-play-title">
+      <ScreenHeader
+        id="mv-play-title"
+        icon="research"
+        title="Bubble Four"
+        aside={
+          !result ? (
+            <button type="button" className="mv-close" onClick={onQuit}>
+              Quit
+            </button>
+          ) : undefined
+        }
+      />
+      <div className="mv-card">
+        <div className="d-flex align-items-center gap-2 mb-2">
+          <img src={petUrl(stage)} alt="" aria-hidden="true" className="mv-b4-pet" />
+          <div className="flex-grow-1">
+            <div className="fw-semibold">Against your pet</div>
+            <div className="small">
+              Wits {wits}. Four in a row wins: across, down or diagonal.
+            </div>
           </div>
         </div>
-      </div>
 
-      <p className="small fw-semibold mb-2" role="status" aria-live="polite">
-        {status}
-      </p>
+        <p className="small fw-semibold mb-2" role="status" aria-live="polite">
+          {status}
+        </p>
 
-      <div className="mv-b4" role="group" aria-label="Board">
-        {Array.from({ length: COLUMNS }, (_, col) => {
-          const full = landingRow(game.cells, col) < 0;
-          return (
-            <button
-              key={col}
-              type="button"
-              className={`mv-b4-col${cursor === col && playersTurn ? " mv-b4-cursor" : ""}`}
-              aria-label={`Drop in column ${col + 1}${full ? " (full)" : ""}`}
-              disabled={!playersTurn || full}
-              onClick={() => {
-                setCursor(col);
-                setGame((g) => playerMove(g, col));
-              }}
-            >
-              {Array.from({ length: ROWS }, (_, i) => {
-                const row = ROWS - 1 - i; // top row first
-                const index = col * ROWS + row;
-                const piece = game.cells[index];
-                return (
-                  <span key={row} className="mv-b4-hole">
-                    {piece ? (
-                      <span
-                        className={[
-                          "mv-b4-piece",
-                          piece === PLAYER ? "mv-b4-player" : "mv-b4-petpiece",
-                          winning.has(index) ? "mv-b4-win" : "",
-                          index === newest ? "mv-b4-drop" : "",
-                        ].join(" ")}
-                        style={{ "--fall": ROWS - row } as CSSProperties}
-                      />
-                    ) : null}
-                  </span>
-                );
-              })}
+        <div className="mv-b4" role="group" aria-label="Board">
+          {Array.from({ length: COLUMNS }, (_, col) => {
+            const full = landingRow(game.cells, col) < 0;
+            return (
+              <button
+                key={col}
+                type="button"
+                className={`mv-b4-col${cursor === col && playersTurn ? " mv-b4-cursor" : ""}`}
+                aria-label={`Drop in column ${col + 1}${full ? " (full)" : ""}`}
+                disabled={!playersTurn || full}
+                onClick={() => {
+                  setCursor(col);
+                  setGame((g) => playerMove(g, col));
+                }}
+              >
+                {Array.from({ length: ROWS }, (_, i) => {
+                  const row = ROWS - 1 - i; // top row first
+                  const index = col * ROWS + row;
+                  const piece = game.cells[index];
+                  return (
+                    <span key={row} className="mv-b4-hole">
+                      {piece ? (
+                        <span
+                          className={[
+                            "mv-b4-piece",
+                            piece === PLAYER ? "mv-b4-player" : "mv-b4-petpiece",
+                            winning.has(index) ? "mv-b4-win" : "",
+                            index === newest ? "mv-b4-drop" : "",
+                          ].join(" ")}
+                          style={{ "--fall": ROWS - row } as CSSProperties}
+                        />
+                      ) : null}
+                    </span>
+                  );
+                })}
+              </button>
+            );
+          })}
+        </div>
+
+        {!result && (
+          <p className="mv-play-tip">Tap a column, or use the arrow keys and Enter (or 1 to 7).</p>
+        )}
+
+        {result && outcome?.ok && (
+          <div className="mt-3 text-center">
+            <p className="small mb-2">
+              {game.outcome === "win" && "You outwitted your pet. "}
+              {game.outcome === "loss" && "Your pet got four in a row. "}
+              {game.outcome === "draw" && "The board is full. "}
+              Reward: {outcome.research} Research.
+            </p>
+            <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
+              Collect {outcome.research} Research
             </button>
-          );
-        })}
+          </div>
+        )}
       </div>
-
-      {!result && (
-        <div className="d-flex justify-content-between align-items-center mt-2 gap-2">
-          <span className="small">Tap a column, or use the arrow keys and Enter (or 1 to 7).</span>
-          <button type="button" className="mv-close" onClick={onQuit}>
-            Quit
-          </button>
-        </div>
-      )}
-
-      {result && outcome?.ok && (
-        <div className="mt-3 text-center">
-          <p className="small mb-2">
-            {game.outcome === "win" && "You outwitted your pet. "}
-            {game.outcome === "loss" && "Your pet got four in a row. "}
-            {game.outcome === "draw" && "The board is full. "}
-            Reward: {outcome.research} Research.
-          </p>
-          <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-            Collect {outcome.research} Research
-          </button>
-        </div>
-      )}
     </section>
   );
 }

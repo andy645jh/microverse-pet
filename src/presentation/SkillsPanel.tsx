@@ -1,5 +1,8 @@
 import type { SkillId } from "../config/gameConfig";
 import type { SkillEffect, SkillView } from "../simulation";
+import { Icon } from "./icons/Icon";
+import type { IconName } from "./icons/tablerIcons";
+import { ScreenHeader, StatusChip } from "./ScreenHeader";
 
 interface Props {
   skills: readonly SkillView[];
@@ -20,15 +23,24 @@ function effectText(effect: SkillEffect): string {
     : `a win pays ${effect.winResearch} Research`;
 }
 
+const SKILL_ICON: Record<SkillId, IconName> = { foraging: "basket", wits: "skills" };
+
 /** The Skills screen: teach the pet skills with Research. All costs and rules come from the game core. */
 export function SkillsPanel({ skills, research, onLearn }: Props) {
   return (
-    <section className="mv-card" aria-label="Skills">
-      <div className="d-flex align-items-baseline justify-content-between mb-3">
-        <h2 className="h5 mb-0">Skills</h2>
-        <span className="small fw-semibold">Research {Math.floor(research)}</span>
-      </div>
-      <div className="d-flex flex-column gap-3">
+    <section className="mv-screen-body" aria-labelledby="mv-skills-title">
+      <ScreenHeader
+        id="mv-skills-title"
+        icon="skills"
+        title="Skills"
+        aside={
+          <StatusChip icon="research" color="var(--mv-research)">
+            <span className="visually-hidden">Research </span>
+            {Math.floor(research)}
+          </StatusChip>
+        }
+      />
+      <div className="mv-items">
         {skills.map((s) => {
           const text = SKILL_TEXT[s.id];
           const reason =
@@ -38,39 +50,45 @@ export function SkillsPanel({ skills, research, onLearn }: Props) {
                 ? `Need ${s.shortfall} more Research. Bubble Four earns it.`
                 : !s.canLearn
                   ? "Finish your Bubble Four game first."
-                  : null;
+                  : `+${s.xpPerLevel} XP for your pet.`;
           return (
-            <div key={s.id} className="mv-skill">
-              <div className="d-flex align-items-center justify-content-between gap-3">
-                <div>
-                  <div className="fw-semibold">
-                    {text.name}{" "}
-                    <span className="mv-pips" aria-label={`Level ${s.level} of ${s.maxLevel}`}>
-                      {Array.from({ length: s.maxLevel }, (_, i) => (
-                        <span key={i} className={i < s.level ? "mv-pip mv-pip-on" : "mv-pip"} aria-hidden="true" />
-                      ))}
-                    </span>
-                  </div>
-                  <div className="small">{text.blurb}</div>
-                  <div className="small">
-                    Now: {effectText(s.now)}.
-                    {s.next && ` Next level: ${effectText(s.next)}, and +${s.xpPerLevel} XP.`}
-                  </div>
-                  {reason && <div className="small fst-italic">{reason}</div>}
-                </div>
+            <article key={s.id} className="mv-item" aria-labelledby={`mv-skill-${s.id}`}>
+              <div className="mv-item-head">
+                <span className="mv-item-icon" aria-hidden="true">
+                  <Icon name={SKILL_ICON[s.id]} size={22} />
+                </span>
+                <h3 className="mv-item-title" id={`mv-skill-${s.id}`}>
+                  {text.name}
+                </h3>
+                <span className="mv-pips" role="img" aria-label={`Level ${s.level} of ${s.maxLevel}`}>
+                  {Array.from({ length: s.maxLevel }, (_, i) => (
+                    <span key={i} className={i < s.level ? "mv-pip mv-pip-on" : "mv-pip"} aria-hidden="true" />
+                  ))}
+                </span>
+              </div>
+              <p className="mv-item-text">{text.blurb}</p>
+              <p className="mv-item-text">
+                Now: {effectText(s.now)}.{s.next && ` Next level: ${effectText(s.next)}.`}
+              </p>
+              <div className="mv-item-foot">
+                <span className="mv-item-note">{reason}</span>
                 {s.nextCost !== null && (
                   <button
                     type="button"
-                    className="mv-buy text-nowrap"
+                    className="mv-buy"
                     disabled={!s.canLearn}
                     onClick={() => onLearn(s.id)}
                     aria-label={`Teach ${text.name} level ${s.level + 1} for ${s.nextCost} Research`}
                   >
-                    Teach: {s.nextCost} Research
+                    Teach
+                    <span className="mv-buy-cost" aria-hidden="true">
+                      <Icon name="research" size={12} />
+                      {s.nextCost}
+                    </span>
                   </button>
                 )}
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
