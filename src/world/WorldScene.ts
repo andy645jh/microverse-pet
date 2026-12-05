@@ -67,6 +67,8 @@ const EMOTE: Record<PetReaction, { glyph: string; color: string }> = {
 const STILL_EMOTE_MS = 900;
 /** B-09: how long the old form glows and trembles before it bursts. */
 const METAMORPHOSIS_CHARGE_MS = 900;
+/** B-15: how long the old form glows and squashes before the new one grows in (ordinary evolution). */
+const EVOLVE_GATHER_MS = 280;
 
 const stageKey = (n: number) => `stage-${n}`;
 const stageUrl = (n: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(n).padStart(2, "0")}.png`;
@@ -436,8 +438,14 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * B-15 ordinary evolution (inside a phase), about 1 s: a reward, smaller than a metamorphosis. The
+   * old form glows and squashes as if gathering itself, then fades as a ring of light spreads; the new
+   * form grows in with a slight overshoot, "Stage N!" floats up, sparkles fly and the pet cheers.
+   * Under reduced motion it is the plain instant swap.
+   */
   private transition(): void {
-    this.morphToken++; // a metamorphosis still charging gives way to this one
+    const token = ++this.morphToken; // a metamorphosis still charging gives way to this one
     const old = this.creature;
     const next = this.buildCreature();
     this.body.add(next);
@@ -447,11 +455,84 @@ export class WorldScene extends Phaser.Scene {
       old.destroy();
       return;
     }
+    const r = this.radius;
+
+    // 1. The old form glows and squashes (it stops breathing).
     this.tweens.killTweensOf(old);
-    next.setAlpha(0);
-    this.tweens.add({ targets: next, alpha: 1, duration: 700 });
-    this.tweens.add({ targets: old, alpha: 0, duration: 700, onComplete: () => old.destroy() });
-    this.sparkle();
+    const oldScale = old.getData("baseScale") as number;
+    const glow = old.preFX?.addGlow(0xffffff, 0, 0, false, 0.1, 10);
+    if (glow) this.tweens.add({ targets: glow, outerStrength: 4, duration: EVOLVE_GATHER_MS });
+    this.tweens.add({ targets: old, scaleY: oldScale * 0.88, scaleX: oldScale * 1.06, duration: EVOLVE_GATHER_MS, ease: "Sine.easeOut" });
+    this.tweens.add({
+      targets: old,
+      alpha: 0,
+      scaleY: oldScale * 1.08,
+      scaleX: oldScale * 1.04,
+      delay: EVOLVE_GATHER_MS,
+      duration: 260,
+      ease: "Sine.easeIn",
+      onComplete: () => old.destroy(),
+    });
+
+    // 2. The new form grows in from 80% with a slight overshoot; it breathes once it has arrived.
+    const s = next.getData("baseScale") as number;
+    next.setData("entering", true); // a look change meanwhile must not cut this short
+    this.startBreathing(next); // stops the breathing buildCreature started
+    next.setScale(s * 0.8).setAlpha(0);
+    this.tweens.add({ targets: next, alpha: 1, delay: EVOLVE_GATHER_MS - 60, duration: 220 });
+    this.tweens.add({
+      targets: next,
+      scale: s,
+      delay: EVOLVE_GATHER_MS - 60,
+      duration: 480,
+      ease: "Back.easeOut",
+      onComplete: () => {
+        if (!next.active) return;
+        next.setData("entering", false).setAlpha(1);
+        this.startBreathing(next);
+        if (token === this.morphToken) this.react("cheer");
+      },
+    });
+
+    // 3. As the forms swap: a ring of light, sparkles and the new stage number.
+    this.time.delayedCall(EVOLVE_GATHER_MS, () => {
+      if (token !== this.morphToken) return;
+      const x = this.cell.x;
+      const y = this.cell.y + r * 0.1;
+      const ring = this.add.circle(x, y, r * 0.7).setStrokeStyle(6, 0xffffff, 0.9);
+      this.tweens.add({ targets: ring, scale: 1.9, alpha: 0, duration: 600, ease: "Cubic.easeOut", onComplete: () => ring.destroy() });
+      this.sparkle();
+      this.stageBadge();
+    });
+  }
+
+  /** "Stage N!" rising above the pet and fading. */
+  private stageBadge(): void {
+    const img = this.creature;
+    if (!img) return;
+    const top = img.getBounds().top;
+    const text = this.add
+      .text(this.cell.x, top - this.radius * 0.05, `Stage ${this.stage}!`, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: `${Math.max(18, Math.round(this.radius * 0.24))}px`,
+        fontStyle: "bold",
+        color: "#123747",
+        stroke: "#ffffff",
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5, 1)
+      .setScale(0.6)
+      .setAlpha(0);
+    this.tweens.add({ targets: text, scale: 1, alpha: 1, duration: 220, ease: "Back.easeOut" });
+    this.tweens.add({
+      targets: text,
+      y: text.y - this.radius * 0.35,
+      alpha: 0,
+      delay: 650,
+      duration: 650,
+      ease: "Sine.easeIn",
+      onComplete: () => text.destroy(),
+    });
   }
 
   private sparkle(): void {

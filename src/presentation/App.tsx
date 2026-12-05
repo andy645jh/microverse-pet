@@ -37,6 +37,7 @@ const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle"
 /** The bottom-bar destination a view belongs to (a game belongs to Minigames). */
 const destinationOf = (view: View): (typeof DESTINATIONS)[number] =>
   view === "world" ? "World" : view === "skills" ? "Skills" : "Minigames";
+const TOAST_MS = 3500;
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
 const MOOD_WORD: Partial<Record<string, string>> = { sad: "Feeling down", happy: "Happy" };
 
@@ -113,26 +114,32 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
     if (kind) setReaction({ kind, id: ++reactionCount.current });
   }, [view]);
 
-  // Announce evolutions and minigame rewards.
+  // Announce evolutions and minigame rewards. These news messages take priority: a mood hint that
+  // arrives while one is still showing (a feeding that evolves the pet and also cheers it up) waits.
+  const newsUntil = useRef(0);
   useEffect(
     () =>
       store.onEvent((e) => {
+        const announce = (text: string) => {
+          newsUntil.current = Date.now() + TOAST_MS;
+          setToast(text);
+        };
         if (e.type === "PET_EVOLVED") {
           const name = config.stages[e.to - 1]?.name ?? "a new form";
-          setToast(metamorphosisInto(e.from, e.to, config) ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`);
+          announce(metamorphosisInto(e.from, e.to, config) ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`);
         }
         if (e.type === "MINIGAME_COMPLETED") {
           const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} ${FOOD}` : "", e.research > 0 ? `+${e.research} ${RESOURCE_NAME.research}` : ""];
-          setToast(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
+          announce(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
         }
-        if (e.type === "MEDICINE_GIVEN") setToast("Your pet feels better!");
-        if (e.type === "SKILL_LEARNED") setToast(`Your pet learned ${skillName(e.skill)} ${e.level}!`);
+        if (e.type === "MEDICINE_GIVEN") announce("Your pet feels better!");
+        if (e.type === "SKILL_LEARNED") announce(`Your pet learned ${skillName(e.skill)} ${e.level}!`);
       }),
     [store, config],
   );
   useEffect(() => {
     if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 3500);
+    const t = window.setTimeout(() => setToast(null), TOAST_MS);
     return () => window.clearTimeout(t);
   }, [toast]);
 
@@ -157,6 +164,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
     if (look === before) return; // first render, or no change
     if ((look !== "sad" && look !== "happy") || (before !== "content" && before !== "sad" && before !== "happy")) return;
     const now = Date.now();
+    if (now < newsUntil.current) return; // an evolution or reward message is showing; let it be read
     if (now - (lastMoodHint.current[look] ?? -Infinity) < MOOD_HINT_COOLDOWN_MS) return;
     lastMoodHint.current[look] = now;
     setToast(look === "sad" ? "Your pet is feeling down. Touch it or play a game." : "Your pet is happy!");
