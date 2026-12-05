@@ -19,21 +19,11 @@ import { NeedGauges } from "./NeedGauges";
 import { PetPanel } from "./PetPanel";
 import { SkillsPanel, skillName } from "./SkillsPanel";
 import { TopBar } from "./TopBar";
+import { WelcomeCard } from "./WelcomeCard";
 import { WorldView, type ReactionCue } from "./WorldView";
 import type { MinigameResult } from "../rewards";
 import { heldReaction, pickEventReaction, type PetReaction } from "../world/reactions";
 import "./app.css";
-
-const fmt = (n: number) => Math.floor(n).toLocaleString();
-
-/** "5 min", "2 h 5 min" or "3 d 4 h". */
-function formatAway(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${Math.max(1, minutes)} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h ${minutes % 60} min`;
-  return `${Math.floor(hours / 24)} d ${hours % 24} h`;
-}
 
 // G-12 slice 4 (G-06 decision): the tab bar. Pet opens the pet's profile (slice 5, G-05).
 const DESTINATIONS = ["Home", "Skills", "Games", "Evolution", "Pet"] as const;
@@ -245,23 +235,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
         {toast && <span className="mv-toast">{toast}</span>}
       </div>
 
-      {welcome && (
-        <div className="mv-welcome">
-          <section className="mv-card text-center" role="dialog" aria-label="Welcome back">
-            <h2 className="h5">Welcome back!</h2>
-            <p className="small mb-3">
-              You were away for {formatAway(welcome.awaySeconds)}.
-              {Math.floor(welcome.basketGained) >= 1 && ` Your basket gathered ${fmt(welcome.basketGained)} food.`}
-              {Math.floor(welcome.energyGained) >= 1 && ` You regained ${fmt(welcome.energyGained)} Energy.`}
-              {Math.floor(welcome.satietyLost) >= 1 && " Your pet got a little hungry."}
-              {welcome.becameSick && " Your pet isn't feeling well. Medicine will help."}
-            </p>
-            <button type="button" className="mv-buy" onClick={() => setWelcome(null)}>
-              Nice!
-            </button>
-          </section>
-        </div>
-      )}
+      {welcome && <WelcomeCard summary={welcome} stage={pet.stage} onClose={() => setWelcome(null)} />}
 
       <footer ref={footer} className="mv-overlay mv-bottom">
         {view === "world" && (

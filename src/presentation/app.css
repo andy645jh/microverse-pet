@@ -4,8 +4,19 @@
   --mv-energy: #f2c66d;
   --mv-research: #83b8f4;
   --mv-accent: #75d6d0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* G-12 slice 7: the few shared tokens of the game look. */
+  --mv-surface: rgba(255, 255, 255, 0.94); /* cards, chips and bars over the scene */
+  --mv-soft: #eef7f9; /* soft tint inside a card: icon tiles, rows, status chips */
+  --mv-muted: #3f6573; /* secondary text: 6.3:1 on white, 5.8:1 on --mv-soft */
+  --mv-warn: #f0a35e; /* hungry, sad, time running out */
+  --mv-warn-ink: #a24a12; /* text in that state: 6.0:1 on white, 5.0:1 on its tint */
+  --mv-depth: inset 0 -4px 0 rgba(18, 55, 71, 0.08); /* the darker bottom edge that gives depth */
+  --mv-shadow: 0 4px 14px rgba(18, 55, 71, 0.16);
+  --mv-font: "Nunito Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-font-family: var(--mv-font);
+  font-family: var(--mv-font);
 }
+button { font-family: inherit; }
 
 .mv-root { position: relative; height: 100dvh; overflow: hidden; color: var(--mv-ink); }
 .mv-overlay { position: absolute; left: 0; right: 0; pointer-events: none; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
@@ -64,7 +75,7 @@
 .mv-gauge-fullness .mv-gauge-fill { stroke: var(--mv-biomass); }
 .mv-gauge-mood .mv-gauge-fill { stroke: #f2a7c0; }
 .mv-gauge-happy .mv-gauge-fill { stroke: #f5c04a; }
-.mv-gauge-low .mv-gauge-fill { stroke: #f0a35e; }
+.mv-gauge-low .mv-gauge-fill { stroke: var(--mv-warn); }
 .mv-gauge-mood.mv-gauge-low .mv-gauge-fill { stroke: #8fa6b8; }
 .mv-gauge-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
 .mv-gauge-num { font-size: 0.7rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -88,21 +99,17 @@
 .mv-nav-btn {
   flex: 1; min-width: 0; min-height: 54px; padding: 4px 2px; border: 0; border-radius: 18px; background: transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: #3f6573; font-size: 0.72rem; font-weight: 700;
+  color: var(--mv-muted); font-size: 0.72rem; font-weight: 700;
 }
 .mv-nav-btn .mv-icon { width: 44px; height: 26px; padding: 2px 11px; border-radius: 999px; box-sizing: border-box; transition: background 0.15s ease; }
 .mv-nav-btn[aria-current="page"] { color: var(--mv-ink); font-weight: 800; }
 .mv-nav-btn[aria-current="page"] .mv-icon { background: var(--mv-accent); }
-.mv-nav-btn:not(:disabled):not([aria-current="page"]):hover .mv-icon { background: #e6f4f7; }
+.mv-nav-btn:not(:disabled):not([aria-current="page"]):hover .mv-icon { background: var(--mv-soft); }
 .mv-nav-btn:disabled { opacity: 0.45; }
 .mv-nav-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: -1px; }
 .mv-nav-label { line-height: 1; }
 @media (prefers-reduced-motion: reduce) { .mv-nav-btn .mv-icon { transition: none; } }
 
-.mv-sheet {
-  background: rgba(255, 255, 255, 0.92); color: var(--mv-ink); border-radius: 20px; padding: 12px 14px;
-  margin: 0 auto 10px; max-width: 560px; box-shadow: 0 6px 18px rgba(18, 55, 71, 0.2);
-}
 .mv-buy, .mv-close {
   border: 0; border-radius: 999px; font-weight: 700; color: var(--mv-ink); min-height: 44px; padding: 6px 16px;
 }
@@ -120,7 +127,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .mv-buy { transition: none; } }
 .mv-buy:disabled { background: #d5e4e8; opacity: 0.8; }
-.mv-close { background: #e8f3f6; min-height: 36px; padding: 4px 14px; }
+.mv-close { background: var(--mv-soft); min-height: 40px; padding: 4px 16px; box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.12); }
+.mv-close:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(18, 55, 71, 0.12); }
+@media (prefers-reduced-motion: reduce) { .mv-close:active { transform: none; } }
 .mv-buy:focus-visible, .mv-close:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
 
 /* G-12 slice 6: the message slot. Toasts always appear in one place, just above the bottom controls (on
@@ -129,7 +138,10 @@
   position: absolute; left: 0; right: 0; bottom: calc(var(--mv-bottom-h, 64px) + 10px); padding: 0 12px;
   display: flex; justify-content: center; pointer-events: none; z-index: 3;
 }
-.mv-toast { text-align: center; background: #fff; color: var(--mv-ink); font-weight: 700; padding: 8px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(18, 55, 71, 0.25); animation: mv-pop 0.35s ease-out; }
+.mv-toast {
+  text-align: center; background: #fff; color: var(--mv-ink); font-weight: 800; padding: 10px 20px; border-radius: 999px;
+  border: 3px solid var(--mv-accent); box-shadow: var(--mv-depth), 0 6px 18px rgba(18, 55, 71, 0.25); animation: mv-pop 0.35s ease-out;
+}
 @keyframes mv-pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mv-toast { animation: none; } }
 
@@ -149,12 +161,12 @@
 .mv-care-btn:disabled .mv-care-icon, .mv-care-btn:disabled .mv-care-label { opacity: 0.5; }
 .mv-care-icon {
   position: relative; overflow: hidden; width: 42px; height: 42px; border-radius: 14px;
-  display: grid; place-items: center; background: #e6f4f7;
+  display: grid; place-items: center; background: var(--mv-soft);
 }
 .mv-care-icon .mv-icon { position: relative; }
 .mv-care-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--mv-biomass); transition: height 0.4s ease; }
 .mv-care-label { font-weight: 800; font-size: 0.85rem; line-height: 1.1; }
-.mv-care-detail { font-size: 0.7rem; font-weight: 700; color: #3f6573; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mv-care-detail { font-size: 0.7rem; font-weight: 700; color: var(--mv-muted); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .mv-care-cost {
   position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; gap: 2px;
   padding: 2px 7px 2px 5px; border-radius: 999px; background: var(--mv-biomass); color: var(--mv-ink);
@@ -175,7 +187,7 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
 }
-.mv-card { background: rgba(255, 255, 255, 0.92); color: var(--mv-ink); border-radius: 20px; padding: 16px; width: min(100%, 520px); box-shadow: 0 6px 18px rgba(18, 55, 71, 0.2); }
+.mv-card { background: var(--mv-surface); color: var(--mv-ink); border-radius: 22px; padding: 16px; width: min(100%, 520px); box-shadow: var(--mv-depth), var(--mv-shadow); }
 .mv-catch { position: relative; display: flex; height: min(52vh, 440px); background: rgba(214, 241, 248, 0.7); border-radius: 16px; overflow: hidden; box-shadow: inset 0 2px 8px rgba(18, 55, 71, 0.18); touch-action: manipulation; }
 .mv-lane { flex: 1; border: 0; border-right: 2px dashed rgba(255, 255, 255, 0.85); background: transparent; }
 .mv-lane:last-of-type { border-right: 0; }
@@ -249,13 +261,13 @@
 /* G-07 first-time hints: a small card above the actions, and a ring around the control it points at. */
 .mv-coach {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px;
-  background: rgba(255, 255, 255, 0.94); color: var(--mv-ink); border-radius: 18px; padding: 8px 12px;
-  margin: 0 auto 10px; max-width: 460px; box-shadow: 0 6px 18px rgba(18, 55, 71, 0.2);
+  background: var(--mv-surface); color: var(--mv-ink); border-radius: 20px; padding: 8px 12px;
+  margin: 0 auto 10px; max-width: 460px; box-shadow: var(--mv-depth), var(--mv-shadow);
 }
 .mv-coach-text { margin: 0; font-weight: 600; font-size: 0.9rem; text-align: center; flex: 1 1 220px; }
 .mv-coach-actions { display: flex; gap: 6px; align-items: center; }
 .mv-coach-btn, .mv-coach-skip { min-height: 48px; border: 0; border-radius: 14px; padding: 6px 12px; font-weight: 600; color: var(--mv-ink); }
-.mv-coach-btn { background: var(--mv-accent); }
+.mv-coach-btn { background: var(--mv-accent); font-weight: 800; border-radius: 999px; padding: 6px 18px; box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.18); }
 .mv-coach-skip { background: transparent; text-decoration: underline; font-weight: 500; font-size: 0.85rem; }
 .mv-coach-btn:focus-visible, .mv-coach-skip:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
 .mv-coach-target { position: relative; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--mv-energy); animation: mv-coach-pulse 1.4s ease-in-out infinite; }
@@ -270,10 +282,10 @@
   background: radial-gradient(circle at 50% 40%, #e9f8fb, #c4e9f3); box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.08);
 }
 .mv-pet-name { font-size: 1.3rem; font-weight: 800; margin: 8px 0 0; }
-.mv-pet-stage { margin: 0 0 8px; color: #3f6573; font-weight: 700; font-size: 0.85rem; }
+.mv-pet-stage { margin: 0 0 8px; color: var(--mv-muted); font-weight: 700; font-size: 0.85rem; }
 .mv-pet-bar { width: min(100%, 280px); height: 12px; border-radius: 999px; background: #dcecf0; overflow: hidden; }
 .mv-pet-fill { display: block; height: 100%; border-radius: 999px; background: var(--mv-accent); transition: width 0.4s ease; }
-.mv-pet-xp { margin: 4px 0 0; font-size: 0.78rem; font-weight: 700; color: #3f6573; font-variant-numeric: tabular-nums; }
+.mv-pet-xp { margin: 4px 0 0; font-size: 0.78rem; font-weight: 700; color: var(--mv-muted); font-variant-numeric: tabular-nums; }
 .mv-pet-rows { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .mv-pet-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px 6px 6px;
@@ -282,8 +294,8 @@
 .mv-pet-row dt { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
 .mv-pet-row dd { margin: 0; font-weight: 700; font-size: 0.85rem; text-align: right; font-variant-numeric: tabular-nums; }
 .mv-pet-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08); }
-.mv-pet-low dd { color: #b4561b; }
-.mv-pet-low .mv-pet-icon { background: #fde7d4; color: #b4561b; }
+.mv-pet-low dd { color: var(--mv-warn-ink); }
+.mv-pet-low .mv-pet-icon { background: #fde7d4; color: var(--mv-warn-ink); }
 .mv-pet-happy .mv-pet-icon { background: #fbefcf; color: #8a6514; }
 @media (prefers-reduced-motion: reduce) { .mv-pet-fill { transition: none; } }
 
@@ -299,7 +311,7 @@
 .mv-screen-title { flex: 1; min-width: 0; margin: 0; font-size: 1.15rem; font-weight: 800; }
 .mv-screen-aside { flex: none; display: flex; align-items: center; }
 .mv-status {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #eef7f9;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--mv-soft);
   font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; min-height: 32px;
 }
 .mv-status:not(:has(.mv-chip-icon)) { padding-left: 10px; }
@@ -308,18 +320,36 @@
 .mv-items { display: flex; flex-direction: column; gap: 10px; }
 .mv-item { background: rgba(255, 255, 255, 0.94); border-radius: 20px; padding: 12px; box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.07), 0 4px 12px rgba(18, 55, 71, 0.14); }
 .mv-item-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.mv-item-icon { width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #e6f4f7; }
+.mv-item-icon { width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--mv-soft); }
 .mv-item-title { flex: 1; margin: 0; font-size: 1rem; font-weight: 800; }
 .mv-item-text { margin: 0 0 4px; font-size: 0.85rem; line-height: 1.35; }
 .mv-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.mv-item-note { font-size: 0.78rem; font-weight: 700; color: #3f6573; }
+.mv-item-note { font-size: 0.78rem; font-weight: 700; color: var(--mv-muted); }
 
 /* Minigames while playing: a thin time bar, then the counters as chips. */
 .mv-hud { margin-bottom: 8px; }
 .mv-hud-time { height: 8px; border-radius: 999px; background: #dcecf0; overflow: hidden; }
 .mv-hud-time-fill { display: block; height: 100%; border-radius: 999px; background: var(--mv-accent); }
-.mv-hud-time-low .mv-hud-time-fill { background: #f0a35e; }
+.mv-hud-time-low .mv-hud-time-fill { background: var(--mv-warn); }
 .mv-hud-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.mv-hud-chip { padding: 2px 10px; border-radius: 999px; background: #eef7f9; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mv-hud-chip { padding: 2px 10px; border-radius: 999px; background: var(--mv-soft); font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mv-hud-secs { font-weight: 800; }
-.mv-play-tip { margin: 8px 0 0; font-size: 0.8rem; text-align: center; color: #3f6573; font-weight: 600; }
+.mv-play-tip { margin: 8px 0 0; font-size: 0.8rem; text-align: center; color: var(--mv-muted); font-weight: 600; }
+
+/* G-12 slice 7: the welcome-back card. The pet on a soft disc, then one icon row per thing that happened. */
+.mv-welcome-card { width: min(100%, 360px); display: flex; flex-direction: column; align-items: center; text-align: center; animation: mv-pop 0.35s ease-out; }
+.mv-welcome-pet {
+  width: 96px; height: 96px; object-fit: contain; border-radius: 50%; padding: 8px; margin-top: -4px;
+  background: radial-gradient(circle at 50% 40%, #e9f8fb, #c4e9f3); box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.08);
+}
+.mv-welcome-title { margin: 8px 0 2px; font-size: 1.35rem; font-weight: 900; }
+.mv-welcome-away { margin: 0 0 10px; font-weight: 700; color: var(--mv-muted); }
+.mv-welcome-rows { list-style: none; margin: 0 0 14px; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.mv-welcome-rows li { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 14px; background: var(--mv-soft); font-size: 0.88rem; font-weight: 700; }
+.mv-welcome-icon { width: 30px; height: 30px; flex: none; border-radius: 10px; display: grid; place-items: center; background: #fff; }
+.mv-welcome-warn { color: var(--mv-warn-ink); }
+.mv-welcome-warn .mv-welcome-icon { background: #fde7d4; }
+@media (prefers-reduced-motion: reduce) { .mv-welcome-card { animation: none; } }
+
+/* Headings and numbers in the rounded face, a little heavier. */
+.mv-screen-title, .mv-item-title, .mv-pet-name, .mv-level-num, .mv-care-label { font-weight: 900; }

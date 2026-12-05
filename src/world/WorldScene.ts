@@ -538,7 +538,7 @@ export class WorldScene extends Phaser.Scene {
     const top = this.cell.y - this.radius * 0.95;
     const text = this.add
       .text(this.cell.x, top - this.radius * 0.05, label, {
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontFamily: '"Nunito Variable", system-ui, -apple-system, "Segoe UI", sans-serif',
         fontSize: `${Math.max(18, Math.round(this.radius * 0.24 * size))}px`,
         fontStyle: "bold",
         color: "#123747",
@@ -667,7 +667,7 @@ export class WorldScene extends Phaser.Scene {
     const { glyph, color } = EMOTE[kind];
     const text = this.add
       .text(bounds.centerX + bounds.width * 0.2, bounds.top + bounds.height * 0.08, glyph, {
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontFamily: '"Nunito Variable", system-ui, -apple-system, "Segoe UI", sans-serif',
         fontSize: `${Math.max(18, Math.round(this.radius * 0.3))}px`,
         fontStyle: "bold",
         color,

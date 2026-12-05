@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "bootstrap/dist/css/bootstrap.min.css";
+// G-12 slice 7: the game font, bundled (SIL Open Font Licence; see docs/ASSET_SOURCES.md).
+import "@fontsource-variable/nunito";
 import { DEFAULT_CONFIG } from "./config/gameConfig";
 import { createAutosaver } from "./integration/autosave";
 import { createGameStore } from "./integration/gameStore";
