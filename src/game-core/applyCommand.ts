@@ -1,12 +1,12 @@
 import type { GameConfig } from "../config/gameConfig";
-import { addXp } from "../progression";
+import { addXp, markTutorialFromEvents, markTutorialSteps } from "../progression";
 import { rewardForResult } from "../rewards";
 import { raiseMood } from "../simulation/mood";
 import { restoreSatiety } from "../simulation/satiety";
 import { feedXpFor } from "../simulation/sickness";
 import type { Command } from "./commands";
 import type { GameEvent } from "./events";
-import { getPetWits, getSkillLevel, withSkillLevel, type GameState } from "./state";
+import { TUTORIAL_STEPS, getPetWits, getSkillLevel, withSkillLevel, type GameState } from "./state";
 
 export type CommandError =
   | { readonly code: "UNKNOWN_COMMAND" }
@@ -17,6 +17,7 @@ export type CommandError =
   | { readonly code: "NO_ACTIVE_MINIGAME" }
   | { readonly code: "INVALID_RESULT" }
   | { readonly code: "UNKNOWN_SKILL" }
+  | { readonly code: "UNKNOWN_HINT" }
   | { readonly code: "SKILL_MAXED" }
   /** Wits cannot change in the middle of a Bubble Four game: the game is replayed at the Wits it started with. */
   | { readonly code: "MINIGAME_IN_PROGRESS" }
@@ -31,8 +32,16 @@ export type CommandResult =
 /**
  * Pure, immutable command handler. Never mutates `state`.
  * On failure the ORIGINAL state object is returned unchanged (no partial changes).
+ * A successful command also records the first-time hints its events show the player has learned (G-07).
  */
 export function applyCommand(state: GameState, command: Command, config: GameConfig): CommandResult {
+  const result = applyRules(state, command, config);
+  if (!result.ok || result.events.length === 0) return result;
+  const next = markTutorialFromEvents(result.state, result.events);
+  return next === result.state ? result : { ...result, state: next };
+}
+
+function applyRules(state: GameState, command: Command, config: GameConfig): CommandResult {
   switch (command.type) {
     case "CELL_CLICKED": {
       const amount = config.clickReward;
@@ -182,6 +191,12 @@ export function applyCommand(state: GameState, command: Command, config: GameCon
         events: [{ type: "SKILL_LEARNED", skill, level: level + 1, researchSpent: cost, xpGained }, ...grown.events],
       };
     }
+    case "DISMISS_HINT": {
+      if (!TUTORIAL_STEPS.includes(command.step)) return { ok: false, state, error: { code: "UNKNOWN_HINT" } };
+      return { ok: true, state: markTutorialSteps(state, [command.step]), events: [] };
+    }
+    case "SKIP_TUTORIAL":
+      return { ok: true, state: markTutorialSteps(state, TUTORIAL_STEPS), events: [] };
     default:
       return { ok: false, state, error: { code: "UNKNOWN_COMMAND" } };
   }

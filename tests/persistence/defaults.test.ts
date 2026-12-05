@@ -73,13 +73,13 @@ describe("applyFieldDefaults", () => {
     }
   });
   it("does not touch a section of the wrong shape (validation rejects it)", () => {
-    const input = { needs: 7, skills: { wits: 0 } };
+    const input = { needs: 7, skills: { wits: 0 }, tutorial: { done: [] } };
     expect(applyFieldDefaults(input, cfg)).toBe(input);
-    const arr = { needs: [1, 2], skills: { wits: 0 } };
+    const arr = { needs: [1, 2], skills: { wits: 0 }, tutorial: { done: [] } };
     expect(applyFieldDefaults(arr, cfg)).toBe(arr);
   });
   it("returns the same object when nothing is missing", () => {
-    const input = { needs: { satiety: 1, mood: 2, sick: false, neglectSeconds: 0 }, skills: { wits: 0 } };
+    const input = { needs: { satiety: 1, mood: 2, sick: false, neglectSeconds: 0 }, skills: { wits: 0 }, tutorial: { done: [] } };
     expect(applyFieldDefaults(input, cfg)).toBe(input);
   });
   it("never mutates its input", () => {

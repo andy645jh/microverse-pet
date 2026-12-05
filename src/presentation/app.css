@@ -31,7 +31,6 @@
 .mv-nav-btn:disabled { opacity: 0.55; }
 .mv-nav-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
 
-.mv-hint { text-align: center; font-weight: 600; margin-bottom: 10px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
 
 @media (max-width: 400px) { .mv-nav-btn { min-width: 0; flex: 1; padding: 6px 4px; font-size: 0.7rem; } }
 
@@ -115,3 +114,19 @@
 .mv-pips { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle; }
 .mv-pip { width: 10px; height: 10px; border-radius: 50%; background: rgba(18, 55, 71, 0.15); }
 .mv-pip-on { background: var(--mv-research); box-shadow: inset 0 -1px 0 rgba(18, 55, 71, 0.25); }
+
+/* G-07 first-time hints: a small card above the actions, and a ring around the control it points at. */
+.mv-coach {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px;
+  background: rgba(255, 255, 255, 0.94); color: var(--mv-ink); border-radius: 18px; padding: 8px 12px;
+  margin: 0 auto 10px; max-width: 460px; box-shadow: 0 6px 18px rgba(18, 55, 71, 0.2);
+}
+.mv-coach-text { margin: 0; font-weight: 600; font-size: 0.9rem; text-align: center; flex: 1 1 220px; }
+.mv-coach-actions { display: flex; gap: 6px; align-items: center; }
+.mv-coach-btn, .mv-coach-skip { min-height: 48px; border: 0; border-radius: 14px; padding: 6px 12px; font-weight: 600; color: var(--mv-ink); }
+.mv-coach-btn { background: var(--mv-accent); }
+.mv-coach-skip { background: transparent; text-decoration: underline; font-weight: 500; font-size: 0.85rem; }
+.mv-coach-btn:focus-visible, .mv-coach-skip:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
+.mv-coach-target { position: relative; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--mv-energy); animation: mv-coach-pulse 1.4s ease-in-out infinite; }
+@keyframes mv-coach-pulse { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgba(242, 198, 109, 0.55); } }
+@media (prefers-reduced-motion: reduce) { .mv-coach-target { animation: none; } }

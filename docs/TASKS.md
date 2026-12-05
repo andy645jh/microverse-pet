@@ -79,6 +79,7 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
 - [ ] **B-12** Decide what the leafy species in `para.webp` is: a second species, a specialization branch, or only a style example (open decision Q-01)
 - [ ] **B-13** Optional gates: a stage can require a learned skill or a mutation as well as XP
+- [ ] **B-15** Improve the evolution effect (added 2026-12-04 by the owner). The ordinary evolution inside a phase is still the plain crossfade with 12 white sparkles; make it feel like a reward too, smaller than a metamorphosis (B-09). Ideas: a short glow and squash on the old form, the new form growing in with a slight overshoot, a ring of light or bubbles, a stage-up badge or the new stage name floating above the pet, and the cheer reaction. Keep it short (about 1 s), keep the instant swap under reduced motion, and review the B-09 metamorphosis at the same time (flash brightness, length) once the owner has seen it
 - [~] **B-14** Pet reactions: blink, smile, pout, shake on tap, so the face on the sprites is used
   - Step 1 (body language) written 2026-12-04; blink, smile and pout are still to do (they need per-stage eye positions or new art; see the owner's choice "body language first"). Display only: no game state, nothing saved. The choice of reaction is a pure function in `src/world/reactions.ts`: a tap makes a content or happy pet wiggle, a sad pet lean into the touch, a hungry pet droop and a sick pet shake its head; 5 taps within 2 s make a content, happy or sad pet giggle. Feeding makes it chomp, medicine makes it shiver and perk up, a learned skill or a finished minigame makes it cheer. A reaction earned on another screen (skills, minigames) plays on returning to World within 60 s. A tap never cuts a reaction short; a giggle replaces a tap reaction; reactions to what the player did always play. Each reaction shows a small glyph above the pet (♥, ♪, …, ~, ✦). Movement is on the outer container, so it adds to the breathing, sick wobble and happy hop, and always ends at rest. Reduced motion: no movement, only the glyph, standing still for 0.9 s. The touch squash in `feedback` was folded into the tap reactions (the ripple stays).
   - **Tests pass (verified):** new `tests/world/reactions.test.ts` (19 tests); 30 files, 454 tests; typecheck and build clean. Checked by Claude in the in-app preview browser: the heart after a tap, the giggle glyph after quick taps, the glyph after feeding, the pet back at rest afterwards, no console errors. **Owner browser check pending (not verified):** do the reactions feel right; the sick head-shake and hungry droop; the cheer when returning from Skills or a minigame; reduced motion (glyph only).
@@ -208,7 +209,9 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [~] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
   - 2026-12-03: "Organisms" replaced by Skills. Care, Evolution and Statistics still to decide.
   - Status 2026-12-03: kept `[~]` because it waits on an owner decision, not on a test or a browser check. Today the bottom navigation shows World, Skills and Minigames (working) and Evolution and Statistics (listed, not yet available; `App.tsx`). There is no Care destination: feeding and medicine are on the World screen. To close it, the owner decides the final list (for example: keep care on World, build Evolution as B-10 and Statistics as G-05).
-- [ ] **G-07** First-time tutorial or hints (touch, feed, collect, minigames)
+- [~] **G-07** First-time tutorial or hints (touch, feed, collect, minigames)
+  - Written 2026-12-04. One hint at a time in a small card above the World actions, in this order and only when it fits the moment: touch the pet (always first); feed it (once Biomass covers a feeding); collect the basket (once it holds 10 food, `tutorial.basketHintAt` in config); play a minigame (after the first feeding, with Energy for a round). The control a hint points at gets a gold ring (pulsing; static under reduced motion). A hint ends when the player does the thing (the core records it from the command's events), presses "Got it" (`DISMISS_HINT`) or "Skip tips" (`SKIP_TUTORIAL`, all hints off). A pet that already has XP skips the touch and feed hints, and one that has played a minigame skips that hint, so older saves are not taught again. Hints show on the World screen only, never over the welcome-back card. The old fixed line "Touch your pet to gather Biomass" is replaced by the touch hint. Rules: `src/progression/tutorial.ts`; state `tutorial.done` (saved; older saves default to none; unknown names dropped; not a list → rejected); card `src/presentation/CoachHint.tsx`.
+  - **Tests pass (verified):** new `tests/progression/tutorial.test.ts` (19) and `tests/persistence/tutorial.test.ts` (5); two inputs in `defaults.test.ts` gained the new section; 33 files, 483 tests; typecheck and build clean. Checked by Claude in the in-app preview browser: a new pet shows the touch hint; touching clears it; at 5 Biomass the feed hint rings Feed; after feeding the minigames hint rings Minigames; at 10 food the basket hint rings Collect; "Skip tips" clears all and stays off after a reload; the card fits a 375 px window without sideways scroll or covering the pet; no console errors. **Owner browser check pending (not verified):** the wording, and whether the order and timing feel right for a new player.
 - [ ] **G-08** Accessibility pass: keyboard access to everything, focus order, contrast checks, labels, touch targets of at least 48 px
 - [ ] **G-09** Habitat variety that changes with the phase (microscopic at first, then a richer pond)
 - [ ] **G-10** Performance check on a low-end phone (frame rate, memory)
@@ -261,17 +264,17 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 |---|---|---|---|
 | Verification (V) | 2 | 0 | 5 |
 | Foundation (A) | 9 | 0 | 3 |
-| Pet and evolution (B) | 6 | 2 | 6 |
+| Pet and evolution (B) | 6 | 2 | 7 |
 | Economy (C) | 4 | 0 | 4 |
 | Minigames (D) | 4 | 0 | 8 |
 | Care needs (E) | 20 | 2 | 3 |
 | Saving (F) | 5 | 0 | 5 |
-| Visuals (G) | 1 | 1 | 10 |
+| Visuals (G) | 1 | 2 | 9 |
 | Desktop (H) | 0 | 0 | 8 |
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 0 | 3 |
 
-Open decisions use ids Q-01 and up. Total: 53 done, 5 written and awaiting a check, 60 pending (118 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 53 done, 6 written and awaiting a check, 60 pending (119 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

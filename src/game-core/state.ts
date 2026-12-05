@@ -46,6 +46,15 @@ export interface SkillsState {
   readonly wits: number;
 }
 
+/** G-07 first-time hints, in the order they are offered. */
+export const TUTORIAL_STEPS = ["touch", "feed", "basket", "minigames"] as const;
+export type TutorialStepId = (typeof TUTORIAL_STEPS)[number];
+
+export interface TutorialState {
+  /** Hints the player has acted on or dismissed, in TUTORIAL_STEPS order, without repeats. */
+  readonly done: readonly TutorialStepId[];
+}
+
 export interface GameState {
   /** Bump when the shape changes; used by persistence later. */
   readonly schemaVersion: 1;
@@ -55,6 +64,7 @@ export interface GameState {
   readonly needs: NeedsState;
   readonly minigame: MinigameState;
   readonly skills: SkillsState;
+  readonly tutorial: TutorialState;
 }
 
 export function createInitialState(config: GameConfig): GameState {
@@ -66,6 +76,7 @@ export function createInitialState(config: GameConfig): GameState {
     needs: { satiety: config.needs.satiety.max, mood: config.needs.mood.start, sick: false, neglectSeconds: 0 },
     minigame: { active: null, nextSessionId: 1 },
     skills: { wits: 0 },
+    tutorial: { done: [] },
   };
 }
 

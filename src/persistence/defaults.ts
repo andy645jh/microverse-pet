@@ -27,6 +27,9 @@ export const FIELD_DEFAULTS: readonly FieldDefault[] = [
   { path: ["needs", "neglectSeconds"], value: () => 0 },
   // Skills step (B-04): saves written before the Wits skill existed load with Wits 0.
   { path: ["skills", "wits"], value: () => 0 },
+  // First-time hints (G-07): saves written before hints existed start with none done. A pet that has
+  // already been fed or has played a minigame skips those hints anyway (see isTutorialStepDone).
+  { path: ["tutorial", "done"], value: () => [] },
 ];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

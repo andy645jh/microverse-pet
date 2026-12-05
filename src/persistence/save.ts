@@ -1,5 +1,5 @@
 import type { GameConfig } from "../config/gameConfig";
-import type { GameState } from "../game-core";
+import { TUTORIAL_STEPS, type GameState, type TutorialStepId } from "../game-core";
 import { applyFieldDefaults } from "./defaults";
 
 /**
@@ -31,10 +31,15 @@ const wholeAtLeast = (v: unknown, min: number): number | null =>
 export function sanitizeState(input: unknown, config: GameConfig): GameState | null {
   const raw = applyFieldDefaults(input, config);
   if (!isRecord(raw) || raw.schemaVersion !== 1) return null;
-  const { resources, pet, forage, needs, minigame, skills } = raw;
-  if (!isRecord(resources) || !isRecord(pet) || !isRecord(forage) || !isRecord(needs) || !isRecord(minigame) || !isRecord(skills)) {
+  const { resources, pet, forage, needs, minigame, skills, tutorial } = raw;
+  if (
+    !isRecord(resources) || !isRecord(pet) || !isRecord(forage) || !isRecord(needs) || !isRecord(minigame) || !isRecord(skills) ||
+    !isRecord(tutorial)
+  ) {
     return null;
   }
+  const tutorialDone = sanitizeTutorialDone(tutorial.done);
+  if (tutorialDone === null) return null;
 
   const biomass = nonNegative(resources.biomass);
   const energy = nonNegative(resources.energy);
@@ -77,7 +82,17 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
     },
     minigame: { active: null, nextSessionId },
     skills: { wits: Math.min(wits, config.skills.wits.maxLevel) },
+    tutorial: { done: tutorialDone },
   };
+}
+
+/**
+ * G-07: the hints already done. Must be a list of names; names this version does not know (from a newer
+ * game, or retired hints) are dropped, repeats are removed, and the order is the hints' own order.
+ */
+function sanitizeTutorialDone(value: unknown): TutorialStepId[] | null {
+  if (!Array.isArray(value) || !value.every((v) => typeof v === "string")) return null;
+  return TUTORIAL_STEPS.filter((step) => value.includes(step));
 }
 
 export function parseSave(raw: string, config: GameConfig): ParseResult {

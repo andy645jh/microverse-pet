@@ -206,6 +206,12 @@ export interface CatchConfig {
   readonly reward: CatchRewardConfig;
 }
 
+/** G-07 first-time hints. */
+export interface TutorialConfig {
+  /** The "collect your basket" hint appears once the basket holds at least this much whole food. */
+  readonly basketHintAt: number;
+}
+
 export interface GameConfig {
   readonly initialResources: {
     readonly biomass: number;
@@ -224,6 +230,8 @@ export interface GameConfig {
   };
   readonly minigames: { readonly catch: CatchConfig; readonly juggle: JuggleConfig; readonly bubbleFour: BubbleFourConfig };
   readonly skills: SkillsConfig;
+  /** G-07 first-time hints. */
+  readonly tutorial: TutorialConfig;
   readonly stages: readonly StageDef[];
   /** Feeding spends Biomass and gives XP. Provisional. */
   readonly feed: { readonly biomassCost: number; readonly xp: number };
@@ -359,4 +367,6 @@ export const DEFAULT_CONFIG: GameConfig = {
     stage(15, "Adult Aqua", "juvenile", 2050),
   ],
   feed: { biomassCost: 5, xp: 10 },
+  // First-time hints: suggest collecting the basket once it holds 10 food. PROVISIONAL.
+  tutorial: { basketHintAt: 10 },
 };

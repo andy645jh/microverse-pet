@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
 import { getPetWits } from "../game-core";
-import { getPetView, metamorphosisInto } from "../progression";
+import { getPetView, getTutorialHint, metamorphosisInto } from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { BasketPanel } from "./BasketPanel";
 import { BubbleFourGame } from "./BubbleFourGame";
+import { CoachHint } from "./CoachHint";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
@@ -67,6 +68,8 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const playing = view !== "world" && view !== "skills" && view !== "minigames" && activeSession?.game === view ? view : null;
   const screen = view === "world" ? null : view === "skills" ? "skills" : (playing ?? "menu");
   const skills = getSkillsView(state, config);
+  // G-07: one first-time hint at a time, on the World screen only, and not over the welcome-back card.
+  const hint = view === "world" && !welcome ? getTutorialHint(state, config) : null;
 
   /** Leave the current view. Walking out of a round forfeits it. */
   const goTo = (next: View) => {
@@ -265,9 +268,21 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
       <footer className="mv-overlay mv-bottom">
         {view === "world" && (
           <>
+            {hint && (
+              <CoachHint
+                step={hint}
+                onDismiss={() => store.dispatch({ type: "DISMISS_HINT", step: hint })}
+                onSkipAll={() => store.dispatch({ type: "SKIP_TUTORIAL" })}
+              />
+            )}
             <div className="mv-actions">
-              <BasketPanel view={basket} onCollect={() => store.dispatch({ type: "COLLECT_BASKET" })} />
-              <button type="button" className="mv-buy" disabled={!pet.canFeed} onClick={() => store.dispatch({ type: "FEED" })}>
+              <BasketPanel view={basket} highlight={hint === "basket"} onCollect={() => store.dispatch({ type: "COLLECT_BASKET" })} />
+              <button
+                type="button"
+                className={`mv-buy${hint === "feed" ? " mv-coach-target" : ""}`}
+                disabled={!pet.canFeed}
+                onClick={() => store.dispatch({ type: "FEED" })}
+              >
                 Feed: {pet.feedCost} Biomass for {pet.feedXp} XP
               </button>
               {health.sick && (
@@ -281,7 +296,6 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
                 </button>
               )}
             </div>
-            <p className="mv-hint">Touch your pet to gather Biomass</p>
           </>
         )}
         <nav className="mv-nav" aria-label="Destinations">
@@ -289,7 +303,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
             <button
               key={d}
               type="button"
-              className="mv-nav-btn"
+              className={`mv-nav-btn${hint === "minigames" && d === "Minigames" ? " mv-coach-target" : ""}`}
               disabled={!AVAILABLE.has(d)}
               aria-current={destinationOf(view) === d ? "page" : undefined}
               title={AVAILABLE.has(d) ? undefined : "Not available yet"}
