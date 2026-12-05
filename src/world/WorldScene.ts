@@ -255,12 +255,26 @@ export class WorldScene extends Phaser.Scene {
       if (colour.saturate !== undefined) fx.addColorMatrix().saturate(colour.saturate);
     }
 
-    if (this.reducedMotion) return;
+    this.startBreathing(img);
+  }
+
+  /**
+   * (Re)start the breathing that matches the look. Only the breathing tween is replaced: a look can
+   * change in the same moment as an evolution (feeding raises mood), and stopping every tween on the
+   * sprite would also stop its fade-in or pop-in and leave the new form invisible. A sprite that is
+   * still popping in (metamorphosis) starts breathing when the pop-in ends.
+   */
+  private startBreathing(img: Phaser.GameObjects.Image): void {
+    (img.getData("breath") as Phaser.Tweens.Tween | undefined)?.remove();
+    img.setData("breath", undefined);
+    if (this.reducedMotion || img.getData("entering")) return;
     const s = img.getData("baseScale") as number;
-    this.tweens.killTweensOf(img);
     img.setScale(s);
     const b = BREATH[this.look];
-    this.tweens.add({ targets: img, scaleY: s * b.y, scaleX: s * b.x, duration: b.duration, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    img.setData(
+      "breath",
+      this.tweens.add({ targets: img, scaleY: s * b.y, scaleX: s * b.x, duration: b.duration, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }),
+    );
   }
 
   /** Start or stop the moving parts of the current look (never under reduced motion). */
@@ -381,7 +395,8 @@ export class WorldScene extends Phaser.Scene {
       this.body.add(next);
       this.creature = next;
       const s = next.getData("baseScale") as number;
-      this.tweens.killTweensOf(next);
+      next.setData("entering", true); // a look change meanwhile must not cut the pop-in short
+      this.startBreathing(next); // stops the breathing buildCreature started
       next.setScale(s * 0.55).setAlpha(0);
       this.tweens.add({ targets: next, alpha: 1, duration: 250 });
       this.tweens.add({
@@ -390,8 +405,10 @@ export class WorldScene extends Phaser.Scene {
         duration: 650,
         ease: "Back.easeOut",
         onComplete: () => {
-          if (token !== this.morphToken || !next.active) return;
-          this.applyLook(next); // restarts the breathing
+          if (!next.active) return;
+          next.setData("entering", false).setAlpha(1);
+          this.startBreathing(next);
+          if (token !== this.morphToken) return;
           this.sparkle();
           this.react("cheer");
         },
