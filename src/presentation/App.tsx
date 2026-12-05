@@ -11,8 +11,9 @@ import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
 import { SkillsPanel, skillName } from "./SkillsPanel";
-import { WorldView } from "./WorldView";
+import { WorldView, type ReactionCue } from "./WorldView";
 import type { MinigameResult } from "../rewards";
+import { heldReaction, pickEventReaction, type PetReaction } from "../world/reactions";
 import "./app.css";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
@@ -84,6 +85,30 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
     setView("minigames");
   };
 
+  // B-14: the pet reacts to what the player did. A reaction earned on another screen (a skill, a
+  // minigame) is held and plays on returning to the World screen, if that is soon (heldReaction).
+  const [reaction, setReaction] = useState<ReactionCue | null>(null);
+  const reactionCount = useRef(0);
+  const viewNow = useRef(view);
+  viewNow.current = view;
+  const held = useRef<{ kind: PetReaction; at: number } | null>(null);
+  useEffect(
+    () =>
+      store.onEvent((e) => {
+        const kind = pickEventReaction(e);
+        if (!kind) return;
+        if (viewNow.current === "world") setReaction({ kind, id: ++reactionCount.current });
+        else held.current = { kind, at: Date.now() };
+      }),
+    [store],
+  );
+  useEffect(() => {
+    if (view !== "world") return;
+    const kind = heldReaction(held.current, Date.now());
+    held.current = null;
+    if (kind) setReaction({ kind, id: ++reactionCount.current });
+  }, [view]);
+
   // Announce evolutions and minigame rewards.
   useEffect(
     () =>
@@ -138,7 +163,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
 
   return (
     <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px` } as CSSProperties}>
-      <WorldView stage={pet.stage} look={look} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
+      <WorldView stage={pet.stage} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
       {screen && (
         <div className="mv-screen">

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { PetLook } from "../simulation/selectors";
+import { canInterrupt, pickTapReaction, recordTap, type PetReaction } from "./reactions";
 
 export interface WorldCallbacks {
   /** Semantic intent only (the player touched the pet). The scene never changes resource totals. */
@@ -47,6 +48,23 @@ const BREATH: Record<PetLook, { y: number; x: number; duration: number }> = {
   sick: { y: 1.015, x: 1.01, duration: 2600 },
 };
 
+/**
+ * B-14: a small glyph that floats up from the pet's head with each reaction. Decoration only: the
+ * reaction itself carries the meaning, and the glyph is never the only sign of the pet's state.
+ */
+const EMOTE: Record<PetReaction, { glyph: string; color: string }> = {
+  wiggle: { glyph: "♥", color: "#ff7f9e" },
+  giggle: { glyph: "♪ ♪", color: "#a78bfa" },
+  lean: { glyph: "♥", color: "#83b8f4" },
+  droop: { glyph: "…", color: "#6b7f8a" },
+  headShake: { glyph: "~", color: "#6fae5e" },
+  chomp: { glyph: "♥", color: "#ff7f73" },
+  perkUp: { glyph: "✦", color: "#f0c36a" },
+  cheer: { glyph: "✦ ♪", color: "#f0c36a" },
+};
+/** Under reduced motion the glyph stays still for this long, then disappears. */
+const STILL_EMOTE_MS = 900;
+
 const stageKey = (n: number) => `stage-${n}`;
 const stageUrl = (n: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(n).padStart(2, "0")}.png`;
 
@@ -66,6 +84,11 @@ export class WorldScene extends Phaser.Scene {
   private look: PetLook = "content"; // drawn only; derived from the game core
   private ready = false;
   private radius = 100;
+  private cellHome = { x: 0, y: 0 }; // where the pet rests; reactions always return it here
+  private reaction: PetReaction | null = null; // the body-language reaction playing now (B-14)
+  private reactionEnd?: Phaser.Time.TimerEvent;
+  private reactionTweens: Phaser.Tweens.Tween[] = [];
+  private tapTimes: number[] = [];
   private readonly reducedMotion =
     typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -97,8 +120,25 @@ export class WorldScene extends Phaser.Scene {
       if (this.creature?.getBounds().contains(p.x, p.y)) {
         this.callbacks.onCellClick();
         this.feedback(p.x, p.y);
+        this.tapTimes = recordTap(this.tapTimes, this.time.now);
+        this.react(pickTapReaction(this.look, this.tapTimes));
       }
     });
+  }
+
+  /**
+   * Play a body-language reaction (B-14). Display only: it never changes game state. A tap never
+   * cuts a running reaction short; reactions to what the player did always play (see canInterrupt).
+   * Under reduced motion only the glyph appears, standing still.
+   */
+  react(kind: PetReaction): void {
+    if (!this.ready || !this.creature) return;
+    if (!canInterrupt(this.reaction, kind)) return;
+    this.stopReaction();
+    this.reaction = kind;
+    this.emote(kind);
+    const duration = this.reducedMotion ? STILL_EMOTE_MS : this.playReaction(kind);
+    this.reactionEnd = this.time.delayedCall(duration, () => this.stopReaction());
   }
 
   /** Receive the authoritative stage and show that stage's sprite (crossfade with sparkles). */
@@ -167,6 +207,8 @@ export class WorldScene extends Phaser.Scene {
     this.bubbles.forEach((b) => this.respawn(b, Phaser.Math.Between(0, h)));
 
     // The pet sprite for the current stage. The body sits on the floor point, so a sick wobble sways from the base.
+    this.cellHome = { x: cx, y: cy };
+    this.stopReaction(); // also puts the pet back at its (new) resting place
     this.cell.setPosition(cx, cy);
     this.body.setPosition(0, this.radius);
     this.body.list.forEach((o) => this.tweens.killTweensOf(o));
@@ -314,12 +356,115 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** A ripple where the pet was touched. The pet's own movement is the tap reaction (see react). */
   private feedback(x: number, y: number): void {
     if (this.reducedMotion) return;
-    this.tweens.killTweensOf(this.cell);
-    this.cell.setScale(1);
-    this.tweens.add({ targets: this.cell, scaleX: 1.04, scaleY: 0.96, duration: 80, yoyo: true, ease: "Sine.easeOut" });
     const ring = this.add.circle(x, y, 8).setStrokeStyle(3, 0xffffff, 0.95);
     this.tweens.add({ targets: ring, radius: 50, alpha: 0, duration: 450, onComplete: () => ring.destroy() });
+  }
+
+  /** End the running reaction, if any, and put the pet back at rest. */
+  private stopReaction(): void {
+    this.reactionEnd?.remove();
+    this.reactionEnd = undefined;
+    this.reactionTweens.forEach((t) => t.remove());
+    this.reactionTweens = [];
+    if (this.cell) {
+      this.tweens.killTweensOf(this.cell);
+      this.cell.setPosition(this.cellHome.x, this.cellHome.y).setScale(1).setAngle(0);
+    }
+    this.reaction = null;
+  }
+
+  /**
+   * Start the movement for a reaction and return how long it lasts (ms). Every movement is on the
+   * outer container (`cell`), so it adds to the look's own motion (breathing, wobble, happy hop)
+   * instead of fighting it, and ends exactly at rest.
+   */
+  private playReaction(kind: PetReaction): number {
+    const r = this.radius;
+    const home = this.cellHome;
+    type Motion = Omit<Phaser.Types.Tweens.TweenBuilderConfig, "targets">;
+    const add = (config: Motion) => this.reactionTweens.push(this.tweens.add({ ...config, targets: this.cell }));
+    // A squash that keeps the pet's base on the floor: the body sits r below the container's centre.
+    const squash = (scaleY: number, scaleX: number, duration: number, extra: Motion = {}) =>
+      add({ scaleY, scaleX, y: home.y + r * (1 - scaleY), duration, yoyo: true, ease: "Sine.easeInOut", ...extra });
+
+    switch (kind) {
+      case "wiggle":
+        this.oscillate(450, 2, (o) => this.cell.setAngle(7 * o));
+        squash(0.95, 1.05, 90);
+        return 450;
+      case "giggle":
+        this.oscillate(950, 6, (o) => this.cell.setAngle(8 * o));
+        squash(0.94, 1.05, 120, { repeat: 3 });
+        return 950;
+      case "lean":
+        add({ angle: 9, x: home.x + r * 0.05, duration: 380, yoyo: true, hold: 320, ease: "Sine.easeInOut" });
+        return 1100;
+      case "droop":
+        squash(0.9, 1.06, 420, { hold: 360 });
+        return 1220;
+      case "headShake":
+        this.oscillate(1150, 2, (o) => this.cell.setX(home.x + r * 0.08 * o));
+        return 1150;
+      case "chomp":
+        squash(0.88, 1.08, 110, { repeat: 2 });
+        return 680;
+      case "perkUp":
+        this.oscillate(480, 6, (o) => this.cell.setX(home.x + 3 * o));
+        add({ y: home.y - r * 0.14, scaleY: 1.06, scaleX: 0.96, duration: 220, delay: 480, yoyo: true, ease: "Quad.easeOut" });
+        return 960;
+      case "cheer":
+        add({ y: home.y - r * 0.16, duration: 200, yoyo: true, repeat: 1, ease: "Quad.easeOut" });
+        this.oscillate(800, 2, (o) => this.cell.setAngle(8 * o));
+        return 820;
+    }
+  }
+
+  /** A back-and-forth that fades out and ends exactly at rest: `apply` gets an offset from -1 to 1. */
+  private oscillate(duration: number, cycles: number, apply: (offset: number) => void): void {
+    this.reactionTweens.push(
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration,
+        onUpdate: (tween) => {
+          const v = tween.getValue() ?? 0;
+          apply(Math.sin(v * Math.PI * 2 * cycles) * (1 - v));
+        },
+      }),
+    );
+  }
+
+  /** A small glyph that floats up from the pet's head (stands still, then goes, under reduced motion). */
+  private emote(kind: PetReaction): void {
+    const img = this.creature;
+    if (!img) return;
+    const bounds = img.getBounds();
+    const { glyph, color } = EMOTE[kind];
+    const text = this.add
+      .text(bounds.centerX + bounds.width * 0.2, bounds.top + bounds.height * 0.08, glyph, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: `${Math.max(18, Math.round(this.radius * 0.3))}px`,
+        fontStyle: "bold",
+        color,
+        stroke: "#ffffff",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
+    if (this.reducedMotion) {
+      this.time.delayedCall(STILL_EMOTE_MS, () => text.destroy());
+      return;
+    }
+    this.tweens.add({
+      targets: text,
+      y: text.y - this.radius * 0.45,
+      alpha: 0,
+      scale: 1.25,
+      duration: 1000,
+      ease: "Sine.easeOut",
+      onComplete: () => text.destroy(),
+    });
   }
 }

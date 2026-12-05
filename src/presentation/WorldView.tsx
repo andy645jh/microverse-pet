@@ -2,16 +2,25 @@ import { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import type { PetLook } from "../simulation";
 import { WorldScene } from "../world/WorldScene";
+import type { PetReaction } from "../world/reactions";
+
+/** A reaction to play; a new `id` plays it again even when the kind is the same. */
+export interface ReactionCue {
+  readonly kind: PetReaction;
+  readonly id: number;
+}
 
 interface Props {
   /** Authoritative pet stage from game state; the scene only draws it. */
   stage: number;
   /** The pet's visual state derived from game state (sick, hungry, sad, happy, content); the scene only draws it. */
   look: PetLook;
+  /** B-14: a body-language reaction to something the player did (feeding, medicine, a skill, a minigame). */
+  reaction: ReactionCue | null;
   onCellClick: () => void;
 }
 
-export function WorldView({ stage, look, onCellClick }: Props) {
+export function WorldView({ stage, look, reaction, onCellClick }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<WorldScene | null>(null);
   const callback = useRef(onCellClick);
@@ -46,6 +55,10 @@ export function WorldView({ stage, look, onCellClick }: Props) {
   useEffect(() => {
     scene.current?.setLook(look);
   }, [look]);
+
+  useEffect(() => {
+    if (reaction) scene.current?.react(reaction.kind);
+  }, [reaction]);
 
   return <div ref={host} className="position-absolute top-0 start-0 w-100 h-100" style={{ touchAction: "manipulation" }} />;
 }

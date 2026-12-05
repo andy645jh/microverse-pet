@@ -77,7 +77,9 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
 - [ ] **B-12** Decide what the leafy species in `para.webp` is: a second species, a specialization branch, or only a style example (open decision Q-01)
 - [ ] **B-13** Optional gates: a stage can require a learned skill or a mutation as well as XP
-- [ ] **B-14** Pet reactions: blink, smile, pout, shake on tap, so the face on the sprites is used
+- [~] **B-14** Pet reactions: blink, smile, pout, shake on tap, so the face on the sprites is used
+  - Step 1 (body language) written 2026-12-04; blink, smile and pout are still to do (they need per-stage eye positions or new art; see the owner's choice "body language first"). Display only: no game state, nothing saved. The choice of reaction is a pure function in `src/world/reactions.ts`: a tap makes a content or happy pet wiggle, a sad pet lean into the touch, a hungry pet droop and a sick pet shake its head; 5 taps within 2 s make a content, happy or sad pet giggle. Feeding makes it chomp, medicine makes it shiver and perk up, a learned skill or a finished minigame makes it cheer. A reaction earned on another screen (skills, minigames) plays on returning to World within 60 s. A tap never cuts a reaction short; a giggle replaces a tap reaction; reactions to what the player did always play. Each reaction shows a small glyph above the pet (♥, ♪, …, ~, ✦). Movement is on the outer container, so it adds to the breathing, sick wobble and happy hop, and always ends at rest. Reduced motion: no movement, only the glyph, standing still for 0.9 s. The touch squash in `feedback` was folded into the tap reactions (the ripple stays).
+  - **Tests pass (verified):** new `tests/world/reactions.test.ts` (19 tests); 30 files, 454 tests; typecheck and build clean. Checked by Claude in the in-app preview browser: the heart after a tap, the giggle glyph after quick taps, the glyph after feeding, the pet back at rest afterwards, no console errors. **Owner browser check pending (not verified):** do the reactions feel right; the sick head-shake and hungry droop; the cheer when returning from Skills or a minigame; reduced motion (glyph only).
 
 ## C. Economy and balance
 
@@ -257,7 +259,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 |---|---|---|---|
 | Verification (V) | 2 | 0 | 5 |
 | Foundation (A) | 9 | 0 | 3 |
-| Pet and evolution (B) | 6 | 0 | 8 |
+| Pet and evolution (B) | 6 | 1 | 7 |
 | Economy (C) | 4 | 0 | 4 |
 | Minigames (D) | 4 | 0 | 8 |
 | Care needs (E) | 20 | 2 | 3 |
@@ -267,7 +269,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 0 | 3 |
 
-Open decisions use ids Q-01 and up. Total: 53 done, 3 written and awaiting a check, 62 pending (118 tasks), counted from the boxes on 2026-12-03. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 53 done, 4 written and awaiting a check, 61 pending (118 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 
