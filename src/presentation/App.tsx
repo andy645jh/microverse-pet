@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
 import { getPetWits } from "../game-core";
-import { getPetView } from "../progression";
+import { getPetView, metamorphosisInto } from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { BasketPanel } from "./BasketPanel";
@@ -113,7 +113,10 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   useEffect(
     () =>
       store.onEvent((e) => {
-        if (e.type === "PET_EVOLVED") setToast(`Evolved into ${config.stages[e.to - 1]?.name ?? "a new form"}!`);
+        if (e.type === "PET_EVOLVED") {
+          const name = config.stages[e.to - 1]?.name ?? "a new form";
+          setToast(metamorphosisInto(e.from, e.to, config) ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`);
+        }
         if (e.type === "MINIGAME_COMPLETED") {
           const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} Biomass` : "", e.research > 0 ? `+${e.research} Research` : ""];
           setToast(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
@@ -163,7 +166,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
 
   return (
     <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px` } as CSSProperties}>
-      <WorldView stage={pet.stage} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
+      <WorldView stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
       {screen && (
         <div className="mv-screen">

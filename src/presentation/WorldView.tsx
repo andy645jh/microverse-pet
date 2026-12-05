@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
+import type { PhaseId } from "../config/gameConfig";
 import type { PetLook } from "../simulation";
 import { WorldScene } from "../world/WorldScene";
 import type { PetReaction } from "../world/reactions";
@@ -13,6 +14,8 @@ export interface ReactionCue {
 interface Props {
   /** Authoritative pet stage from game state; the scene only draws it. */
   stage: number;
+  /** The life-cycle phase of that stage; entering a new phase plays a metamorphosis (B-09). */
+  phase: PhaseId;
   /** The pet's visual state derived from game state (sick, hungry, sad, happy, content); the scene only draws it. */
   look: PetLook;
   /** B-14: a body-language reaction to something the player did (feeding, medicine, a skill, a minigame). */
@@ -20,20 +23,22 @@ interface Props {
   onCellClick: () => void;
 }
 
-export function WorldView({ stage, look, reaction, onCellClick }: Props) {
+export function WorldView({ stage, phase, look, reaction, onCellClick }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<WorldScene | null>(null);
   const callback = useRef(onCellClick);
   const latestStage = useRef(stage);
+  const latestPhase = useRef(phase);
   const latestLook = useRef(look);
   callback.current = onCellClick;
   latestStage.current = stage;
+  latestPhase.current = phase;
   latestLook.current = look;
 
   useEffect(() => {
     if (!host.current) return;
     const s = new WorldScene({ onCellClick: () => callback.current() });
-    s.setStage(latestStage.current);
+    s.setStage(latestStage.current, latestPhase.current);
     s.setLook(latestLook.current);
     scene.current = s;
     const game = new Phaser.Game({
@@ -49,8 +54,8 @@ export function WorldView({ stage, look, reaction, onCellClick }: Props) {
   }, []);
 
   useEffect(() => {
-    scene.current?.setStage(stage);
-  }, [stage]);
+    scene.current?.setStage(stage, phase);
+  }, [stage, phase]);
 
   useEffect(() => {
     scene.current?.setLook(look);

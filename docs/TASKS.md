@@ -72,7 +72,9 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
   - Done 2026-12-03 (`SkillsPanel.tsx`): level pips, effect now and at the next level, the cost, and why a level can't be taught yet. Browser-checked: taught Foraging 1 and Wits 1, then Bubble Four showed Wits 1.
 - [ ] **B-07** Body traits (cosmetic, with a small effect), lower priority. Reframed 2026-12-03 (Path B) from the handoff's mutations: Branching Membrane, Protective Membrane, High-Energy Metabolism as visible body traits, each with a clear effect
 - [ ] **B-08** Care style / evolution branch. Reframed 2026-12-03 (Path B) from the handoff's "one permanent specialization per playthrough, choosing the creature's branch"
-- [ ] **B-09** Metamorphosis scenes at the phase boundaries (cell to colony, colony to tadpole, tadpole to larva, larva to juvenile): a short, special transition, not just the crossfade
+- [~] **B-09** Metamorphosis scenes at the phase boundaries (cell to colony, colony to tadpole, tadpole to larva, larva to juvenile): a short, special transition, not just the crossfade
+  - Written 2026-12-04. Pure helper `metamorphosisInto(from, to, config)` in `src/progression/evolution.ts` gives the phase the pet enters, or null for an ordinary evolution (boundaries 3→4, 6→7, 9→10, 12→13, from the stage table). `WorldScene.setStage(stage, phase)` plays a metamorphosis (about 2 s, no new art) when the phase changes: the old form glows (WebGL glow; a soft white aura everywhere) and trembles harder for 0.9 s, then a white flash hides the swap while the old form bursts into bubbles, and the new form pops out (scale 55% to 100%, a slight overshoot), then breathes, sparkles and cheers (B-14). Ordinary evolutions keep the crossfade. Reduced motion: the plain instant swap. A resize or another evolution during the scene ends it cleanly. Toast: "Metamorphosis! Your pet became a Cell Cluster!" (the stage name) instead of "Evolved into …". Loading a save never plays it.
+  - **Tests pass (verified):** new `tests/progression/metamorphosis.test.ts` (4 tests); 31 files, 458 tests; typecheck and build clean. Checked by Claude in the in-app preview browser at 3→4 and 6→7 by sampling the canvas: the glow builds up, the flash, the bubbles, then the sparkle and the cheer glyph; the right toast; the new form at rest afterwards; no console errors. **Owner browser check pending (not verified):** does it feel special enough, and is the flash too bright (it briefly covers about a fifth of the screen; `metamorphosis()` in `WorldScene.ts`); reduced motion (instant swap).
 - [ ] **B-10** Evolution screen (nav destination): shows all 15 stages, which are unlocked, the next requirement
 - [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
 - [ ] **B-12** Decide what the leafy species in `para.webp` is: a second species, a specialization branch, or only a style example (open decision Q-01)
@@ -259,7 +261,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 |---|---|---|---|
 | Verification (V) | 2 | 0 | 5 |
 | Foundation (A) | 9 | 0 | 3 |
-| Pet and evolution (B) | 6 | 1 | 7 |
+| Pet and evolution (B) | 6 | 2 | 6 |
 | Economy (C) | 4 | 0 | 4 |
 | Minigames (D) | 4 | 0 | 8 |
 | Care needs (E) | 20 | 2 | 3 |
@@ -269,7 +271,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 0 | 3 |
 
-Open decisions use ids Q-01 and up. Total: 53 done, 4 written and awaiting a check, 61 pending (118 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 53 done, 5 written and awaiting a check, 60 pending (118 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

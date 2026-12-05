@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import type { PhaseId } from "../config/gameConfig";
 import type { PetLook } from "../simulation/selectors";
 import { canInterrupt, pickTapReaction, recordTap, type PetReaction } from "./reactions";
 
@@ -64,6 +65,8 @@ const EMOTE: Record<PetReaction, { glyph: string; color: string }> = {
 };
 /** Under reduced motion the glyph stays still for this long, then disappears. */
 const STILL_EMOTE_MS = 900;
+/** B-09: how long the old form glows and trembles before it bursts. */
+const METAMORPHOSIS_CHARGE_MS = 900;
 
 const stageKey = (n: number) => `stage-${n}`;
 const stageUrl = (n: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(n).padStart(2, "0")}.png`;
@@ -81,6 +84,7 @@ export class WorldScene extends Phaser.Scene {
   private lookMotion: Phaser.Tweens.Tween[] = []; // sick wobble and tint pulse, or the happy bounce
   private sickBubbles?: Phaser.Time.TimerEvent;
   private stage = 1; // drawn only; owned by the game core
+  private phase: PhaseId = "cell"; // drawn only; the phase of `stage`, from the game config
   private look: PetLook = "content"; // drawn only; derived from the game core
   private ready = false;
   private radius = 100;
@@ -89,6 +93,7 @@ export class WorldScene extends Phaser.Scene {
   private reactionEnd?: Phaser.Time.TimerEvent;
   private reactionTweens: Phaser.Tweens.Tween[] = [];
   private tapTimes: number[] = [];
+  private morphToken = 0; // bumped by every evolution and resize, so an outdated metamorphosis step stops
   private readonly reducedMotion =
     typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -141,12 +146,20 @@ export class WorldScene extends Phaser.Scene {
     this.reactionEnd = this.time.delayedCall(duration, () => this.stopReaction());
   }
 
-  /** Receive the authoritative stage and show that stage's sprite (crossfade with sparkles). */
-  setStage(stage: number): void {
+  /**
+   * Receive the authoritative stage and its life-cycle phase, and show that stage's sprite. An
+   * ordinary evolution crossfades with sparkles; entering a new phase plays a metamorphosis (B-09).
+   * Before the scene is ready (first load) the stage is simply set, with no transition.
+   */
+  setStage(stage: number, phase: PhaseId): void {
     const next = Phaser.Math.Clamp(Math.floor(stage), 1, STAGE_COUNT);
+    const newPhase = phase !== this.phase;
+    this.phase = phase;
     if (next === this.stage) return;
     this.stage = next;
-    if (this.ready) this.transition();
+    if (!this.ready) return;
+    if (newPhase && next > 1) this.metamorphosis();
+    else this.transition();
   }
 
   /**
@@ -208,6 +221,7 @@ export class WorldScene extends Phaser.Scene {
 
     // The pet sprite for the current stage. The body sits on the floor point, so a sick wobble sways from the base.
     this.cellHome = { x: cx, y: cy };
+    this.morphToken++; // the sprites are rebuilt below, so a metamorphosis in progress stops here
     this.stopReaction(); // also puts the pet back at its (new) resting place
     this.cell.setPosition(cx, cy);
     this.body.setPosition(0, this.radius);
@@ -321,7 +335,92 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * B-09 metamorphosis, for entering a new life-cycle phase (about 2 s). The old form glows and
+   * trembles, bursts into bubbles behind a white flash, and the new form pops out, sparkles and
+   * cheers. Under reduced motion it is the plain instant swap.
+   */
+  private metamorphosis(): void {
+    const old = this.creature;
+    if (!old || this.reducedMotion) {
+      this.transition();
+      return;
+    }
+    const token = ++this.morphToken;
+    this.tweens.killTweensOf(old); // stop its breathing
+    const r = this.radius;
+    const centre = () => ({ x: this.cell.x, y: this.cell.y + r * 0.1 });
+
+    // 1. Charging: a growing glow (WebGL) and a soft aura, while the old form trembles harder and harder.
+    const glow = old.preFX?.addGlow(0xffffff, 0, 0, false, 0.1, 12);
+    if (glow) this.tweens.add({ targets: glow, outerStrength: 6, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
+    const aura = this.add.circle(centre().x, centre().y, r * 0.9, 0xffffff, 0);
+    this.tweens.add({ targets: aura, fillAlpha: 0.45, scale: 1.25, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: METAMORPHOSIS_CHARGE_MS,
+      onUpdate: (tween) => {
+        const v = tween.getValue() ?? 0;
+        if (old.active) old.setX(r * 0.05 * v * Math.sin(v * Math.PI * 2 * 7));
+      },
+    });
+
+    // 2. Burst: a white flash hides the swap; the old form pops into bubbles.
+    this.time.delayedCall(METAMORPHOSIS_CHARGE_MS, () => {
+      this.tweens.add({ targets: aura, alpha: 0, duration: 300, onComplete: () => aura.destroy() });
+      if (token !== this.morphToken) return; // a resize or another evolution took over
+      const { x, y } = centre();
+      const flash = this.add.circle(x, y, r * 1.1, 0xffffff, 0.95);
+      this.tweens.add({ targets: flash, alpha: 0, scale: 1.6, duration: 550, ease: "Quad.easeOut", onComplete: () => flash.destroy() });
+      this.bubbleBurst(x, y);
+      old.destroy();
+
+      // 3. The new form pops out, then breathes, sparkles and cheers.
+      const next = this.buildCreature();
+      this.body.add(next);
+      this.creature = next;
+      const s = next.getData("baseScale") as number;
+      this.tweens.killTweensOf(next);
+      next.setScale(s * 0.55).setAlpha(0);
+      this.tweens.add({ targets: next, alpha: 1, duration: 250 });
+      this.tweens.add({
+        targets: next,
+        scale: s,
+        duration: 650,
+        ease: "Back.easeOut",
+        onComplete: () => {
+          if (token !== this.morphToken || !next.active) return;
+          this.applyLook(next); // restarts the breathing
+          this.sparkle();
+          this.react("cheer");
+        },
+      });
+    });
+  }
+
+  /** Bubbles of every size flying out from (x, y) and fading. */
+  private bubbleBurst(x: number, y: number): void {
+    const count = 18;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + Phaser.Math.FloatBetween(-0.15, 0.15);
+      const dist = this.radius * Phaser.Math.FloatBetween(1.1, 1.8);
+      const b = this.add.circle(x, y, Phaser.Math.Between(4, 11), 0xffffff, 0.25).setStrokeStyle(2, 0xffffff, 0.9);
+      this.tweens.add({
+        targets: b,
+        x: x + Math.cos(a) * dist,
+        y: y + Math.sin(a) * dist * 0.85,
+        alpha: 0,
+        scale: 0.6,
+        duration: Phaser.Math.Between(700, 1000),
+        ease: "Cubic.easeOut",
+        onComplete: () => b.destroy(),
+      });
+    }
+  }
+
   private transition(): void {
+    this.morphToken++; // a metamorphosis still charging gives way to this one
     const old = this.creature;
     const next = this.buildCreature();
     this.body.add(next);

@@ -1,4 +1,4 @@
-import type { GameConfig } from "../config/gameConfig";
+import type { GameConfig, PhaseId } from "../config/gameConfig";
 import type { GameEvent, PetState } from "../game-core";
 
 /**
@@ -18,4 +18,16 @@ export function addXp(pet: PetState, xpGain: number, config: GameConfig): { pet:
     stage += 1;
   }
   return { pet: { stage, xp }, events };
+}
+
+/**
+ * B-09: the phase the pet enters when it evolves from stage `from` to stage `to`, or null when it stays
+ * in the same phase (an ordinary evolution). Crossing a phase boundary is a metamorphosis: cell to
+ * colony, colony to tadpole, tadpole to larva, larva to juvenile. Unknown stages give null.
+ */
+export function metamorphosisInto(from: number, to: number, config: GameConfig): PhaseId | null {
+  const before = config.stages[from - 1];
+  const after = config.stages[to - 1];
+  if (!before || !after || to <= from) return null;
+  return before.phase === after.phase ? null : after.phase;
 }
