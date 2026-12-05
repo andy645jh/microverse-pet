@@ -19,6 +19,43 @@
   box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
   font-weight: 600; font-variant-numeric: tabular-nums;
 }
+/* G-12 slice 1: the top bar, one row. Level badge on the left, resource chips on the right. */
+.mv-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mv-icon { flex: none; display: block; }
+.mv-level {
+  display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 260px; padding: 4px 12px 4px 4px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
+}
+.mv-level-num {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--mv-accent); color: var(--mv-ink); font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.18);
+}
+.mv-level-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.mv-level-name { font-weight: 700; font-size: 0.85rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-level-xp { display: flex; align-items: center; gap: 6px; }
+.mv-level-bar { flex: 1; min-width: 40px; height: 8px; border-radius: 999px; background: rgba(18, 55, 71, 0.12); overflow: hidden; }
+.mv-level-fill { display: block; height: 100%; border-radius: 999px; background: var(--mv-accent); transition: width 0.4s ease; }
+.mv-level-text { font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mv-chips { display: flex; gap: 6px; flex: none; }
+.mv-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px 4px 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9); font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
+}
+.mv-chip-icon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--mv-ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
+@media (max-width: 400px) {
+  .mv-topbar { gap: 6px; }
+  .mv-chips { gap: 4px; }
+  .mv-chip { gap: 4px; padding: 3px 8px 3px 3px; font-size: 0.8rem; }
+  .mv-level { padding-right: 10px; }
+  .mv-level-num { width: 32px; height: 32px; font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .mv-level-fill { transition: none; } }
+/* Fullness, mood and health on Home, under the top bar (round gauges in slice 2). */
+.mv-needs { left: 0; padding-top: 8px; }
+
 .mv-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
 
 .mv-nav { display: flex; gap: 8px; justify-content: center; }

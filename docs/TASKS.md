@@ -240,6 +240,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-11** Localization groundwork (text in one place), if other languages are wanted
 - [ ] **G-12** More game-styled interface (added 2026-12-04 by the owner, after V-04): the layout works on a phone, but buttons, panels, bars and the top bar should look more like a game and less like a web page (for example chunky rounded buttons with depth, icon badges, playful bars and headings). Keep the layout, accessibility (G-08) and reduced motion; check against `docs/layout.PNG` (G-02)
   - Plan written 2026-12-04: `docs/PLAN_G12_ui_structure.md`, after the owner's report "xp bar and state captions look out of line, we should analize a new UI structure". Structure approved by the owner the same day: a one-row top bar (level badge with the XP bar inside, icon resource chips), round need gauges, big icon care buttons (Feed, Basket, Medicine), an icon tab bar (Home, Skills, Games, Evolution, Pet) and a Pet profile screen in place of Statistics. Built in eight slices (plan section 6). The four open points were confirmed as proposed the same day (plan section 8): Tabler Icons (MIT) as inline SVG, Nunito bundled for headings, numbers and buttons, tabs Home, Skills, Games, Evolution, Pet, and a sick badge only while ill. The icon and font licences go into J-series records (asset source and licence) when they are added
+  - **Slice 1 written 2026-12-04 (top bar):** one row on every width: the level badge (round stage number, the pet's name, the XP bar with "10/60" inside one pill; long names end in "…", the full name is in the tooltip and for screen readers) and one chip per resource (icon and amount; the name is read out and shown as a tooltip). New `src/presentation/TopBar.tsx`, `src/presentation/icons/` (Tabler icons, MIT, see `docs/ASSET_SOURCES.md`). Fullness, mood and "Feeling unwell" moved out of the top bar into their own block under it, on Home only, until slice 2 turns them into gauges. On a 375 px phone the top bar is 54 px tall (was about 220 px), so every screen gets that space back. Typecheck, 35 files and 510 tests pass, build clean (no new tests: presentation only). Seen in the in-app preview on a phone-sized window (stage 5, and stage 12 "Crowned Hatchling" with 1,250 Food) and on desktop; owner check pending. Noticed on the way: after switching the preview's viewport back from phone to desktop, the game canvas kept its phone width until a reload; check whether a real window resize does the same
 
 ## H. Windows desktop presence
 
@@ -265,8 +266,8 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 ## J. Legal and assets
 
 - [ ] **J-01** Check Google's terms for using the Gemini-generated images in a published or sold game
-- [ ] **J-02** Record the source and license of every image, sound and font in one file (the handoff requires this)
-  - 2026-12-04: G-12 will add Tabler Icons (MIT) and the Nunito font (SIL Open Font Licence); record both here when they are added
+- [~] **J-02** Record the source and license of every image, sound and font in one file (the handoff requires this)
+  - Started 2026-12-04: `docs/ASSET_SOURCES.md` lists the aqua sprites (licence unknown until J-01) and the Tabler icons (MIT, licence file in `src/presentation/icons/`). The Nunito font goes in when G-12 slice 7 adds it. Owner check pending
 - [ ] **J-03** Keep minigame names, art and theming original (only the old mechanics are borrowed from Space Bridge, Merry Cook, Ocean Secrets and Connect Four)
 
 ## K. Open decisions
@@ -297,9 +298,9 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Visuals (G) | 1 | 2 | 10 |
 | Desktop (H) | 0 | 0 | 8 |
 | Quality (I) | 2 | 0 | 5 |
-| Legal (J) | 0 | 0 | 3 |
+| Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 55 done, 10 written and awaiting a check, 56 pending (121 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 55 done, 11 written and awaiting a check, 55 pending (121 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

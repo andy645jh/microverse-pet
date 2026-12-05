@@ -14,6 +14,7 @@ import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
 import { SkillsPanel, skillName } from "./SkillsPanel";
+import { TopBar } from "./TopBar";
 import { WorldView, type ReactionCue } from "./WorldView";
 import type { MinigameResult } from "../rewards";
 import { heldReaction, pickEventReaction, type PetReaction } from "../world/reactions";
@@ -195,12 +196,6 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
     setToast(look === "sad" ? "Your pet is feeling down. Touch it or play a game." : "Your pet is happy!");
   }, [look]);
 
-  const items = [
-    { label: RESOURCE_NAME.biomass, value: resources.biomass, color: "var(--mv-biomass)" },
-    { label: RESOURCE_NAME.energy, value: resources.energy, color: "var(--mv-energy)" },
-    { label: RESOURCE_NAME.research, value: resources.research, color: "var(--mv-research)" },
-  ];
-
   return (
     <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px`, "--mv-bottom-h": `${footerHeight}px` } as CSSProperties}>
       <WorldView stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
@@ -233,53 +228,34 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
         </div>
       )}
 
-      <header ref={header} className="mv-overlay mv-top d-flex flex-wrap align-items-start justify-content-between gap-2">
-        <div className="mv-pet">
-          <span className="mv-pill">
-            Stage {pet.stage}/{config.stages.length}: {pet.name}
-          </span>
-          <div
-            className="mv-xp"
-            role="progressbar"
-            aria-label="Evolution progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(pet.progress * 100)}
-          >
-            <div className="mv-xp-fill" style={{ width: `${pet.progress * 100}%` }} />
-          </div>
-          <span className="mv-xp-text">
-            {pet.isMaxStage ? "Fully evolved" : `XP ${fmt(pet.xpIntoStage)} / ${fmt(pet.xpForNextStage ?? 0)}`}
-          </span>
-          <div
-            className={`mv-xp mv-fullness${health.hungry ? " mv-fullness-low" : ""}`}
-            role="progressbar"
-            aria-label="Fullness"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={fullness.percent}
-          >
-            <div className="mv-xp-fill mv-fullness-fill" style={{ width: `${fullness.fraction * 100}%` }} />
-          </div>
-          <span className="mv-xp-text">Fullness {fullness.percent}%</span>
-          <span className="mv-xp-text">
-            Mood {mood.percent}%{MOOD_WORD[look] ? ` · ${MOOD_WORD[look]}` : ""}
-          </span>
-          {health.sick && (
-            <span className="mv-xp-text mv-unwell" role="status">
-              Feeling unwell
+      <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} />
+
+      {view === "world" && (
+        // Fullness, mood and health. G-12 slice 2 turns these into round gauges.
+        <div className="mv-overlay mv-needs" style={{ top: headerHeight }}>
+          <div className="mv-pet">
+            <div
+              className={`mv-xp mv-fullness${health.hungry ? " mv-fullness-low" : ""}`}
+              role="progressbar"
+              aria-label="Fullness"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={fullness.percent}
+            >
+              <div className="mv-xp-fill mv-fullness-fill" style={{ width: `${fullness.fraction * 100}%` }} />
+            </div>
+            <span className="mv-xp-text">Fullness {fullness.percent}%</span>
+            <span className="mv-xp-text">
+              Mood {mood.percent}%{MOOD_WORD[look] ? ` · ${MOOD_WORD[look]}` : ""}
             </span>
-          )}
+            {health.sick && (
+              <span className="mv-xp-text mv-unwell" role="status">
+                Feeling unwell
+              </span>
+            )}
+          </div>
         </div>
-        <div className="d-flex flex-wrap gap-2 justify-content-end" aria-label="Resources">
-          {items.map((r) => (
-            <span className="mv-pill" key={r.label}>
-              <span className="mv-dot" style={{ background: r.color }} aria-hidden="true" />
-              {r.label} {fmt(r.value)}
-            </span>
-          ))}
-        </div>
-      </header>
+      )}
 
       <div className="mv-toast-wrap" role="status" aria-live="polite">
         {toast && <span className="mv-toast">{toast}</span>}
