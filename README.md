@@ -127,7 +127,7 @@ the effect as one atomic step. A failed command returns the original state uncha
 
 ## Game rules (provisional)
 
-Resources: **Biomass** (the pet's food), **Energy** (stamina for minigames), **Research** (spent to
+Resources: **Food** (the pet's food; called `biomass` in the code, config and save, see C-09), **Energy** (stamina for minigames), **Research** (spent to
 teach skills; earned from Bubble Four).
 
 | Parameter | Value | Status |

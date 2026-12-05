@@ -8,6 +8,7 @@ import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMo
 import { BasketPanel } from "./BasketPanel";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
+import { FOOD, RESOURCE_NAME } from "./terms";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
@@ -121,7 +122,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
           setToast(metamorphosisInto(e.from, e.to, config) ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`);
         }
         if (e.type === "MINIGAME_COMPLETED") {
-          const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} Biomass` : "", e.research > 0 ? `+${e.research} Research` : ""];
+          const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} ${FOOD}` : "", e.research > 0 ? `+${e.research} ${RESOURCE_NAME.research}` : ""];
           setToast(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
         }
         if (e.type === "MEDICINE_GIVEN") setToast("Your pet feels better!");
@@ -162,9 +163,9 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   }, [look]);
 
   const items = [
-    { label: "Biomass", value: resources.biomass, color: "var(--mv-biomass)" },
-    { label: "Energy", value: resources.energy, color: "var(--mv-energy)" },
-    { label: "Research", value: resources.research, color: "var(--mv-research)" },
+    { label: RESOURCE_NAME.biomass, value: resources.biomass, color: "var(--mv-biomass)" },
+    { label: RESOURCE_NAME.energy, value: resources.energy, color: "var(--mv-energy)" },
+    { label: RESOURCE_NAME.research, value: resources.research, color: "var(--mv-research)" },
   ];
 
   return (
@@ -283,7 +284,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
                 disabled={!pet.canFeed}
                 onClick={() => store.dispatch({ type: "FEED" })}
               >
-                Feed: {pet.feedCost} Biomass for {pet.feedXp} XP
+                Feed: {pet.feedCost} {FOOD} for {pet.feedXp} XP
               </button>
               {health.sick && (
                 <button
@@ -292,7 +293,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
                   disabled={!health.canGiveMedicine}
                   onClick={() => store.dispatch({ type: "GIVE_MEDICINE" })}
                 >
-                  Medicine: {health.medicineCost} Biomass
+                  Medicine: {health.medicineCost} {FOOD}
                 </button>
               )}
             </div>

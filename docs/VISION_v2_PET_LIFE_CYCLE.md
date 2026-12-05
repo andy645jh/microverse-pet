@@ -28,6 +28,7 @@ and XP makes the pet evolve.
 - One species: aqua.
 - Care needs: satiety (Fullness), mood and sickness.
 - Care actions: feeding and medicine.
+- Resources: **Food** (the pet's food; called Biomass in older parts of this document and `biomass` in code), Energy (minigame stamina) and Research (teaches skills).
 - Skills: Foraging and Wits, taught with Research.
 - The foraging basket, a small trickle of food gathered over time.
 - Minigames: Catch, Juggle and Bubble Four (built), plus Treasure Dive, Hide and Seek, Pulse and

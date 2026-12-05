@@ -1,0 +1,16 @@
+import type { ResourceId } from "../game-core";
+
+/**
+ * Names the player reads for the resources (C-09). The code, config and save keep the internal ids
+ * (`biomass`, `energy`, `research`), so renaming a resource for players only changes this table and
+ * existing saves are not affected. Keep player-facing names here, not in the components
+ * (groundwork for G-11 localization).
+ */
+export const RESOURCE_NAME: Record<ResourceId, string> = {
+  biomass: "Food",
+  energy: "Energy",
+  research: "Research",
+};
+
+/** The pet's food: what touching, the basket and the arcade minigames earn, and what feeding spends. */
+export const FOOD = RESOURCE_NAME.biomass;

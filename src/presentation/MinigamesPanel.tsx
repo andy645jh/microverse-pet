@@ -1,5 +1,6 @@
 import type { MinigameId } from "../config/gameConfig";
 import type { MinigameMenuView } from "../simulation";
+import { FOOD } from "./terms";
 
 interface Props {
   menus: Record<MinigameId, MinigameMenuView>;
@@ -7,11 +8,11 @@ interface Props {
 }
 
 const GAMES: readonly { id: MinigameId; name: string; blurb: string }[] = [
-  { id: "catch", name: "Catch", blurb: "Slide under the falling food. Three misses end the round. Earns Biomass." },
+  { id: "catch", name: "Catch", blurb: `Slide under the falling food. Three misses end the round. Earns ${FOOD}.` },
   {
     id: "juggle",
     name: "Juggle",
-    blurb: "Bop food bubbles back into the air before they fall, and shoo the thief jellyfish. Three drops end the round. Earns Biomass.",
+    blurb: `Bop food bubbles back into the air before they fall, and shoo the thief jellyfish. Three drops end the round. Earns ${FOOD}.`,
   },
   {
     id: "bubbleFour",

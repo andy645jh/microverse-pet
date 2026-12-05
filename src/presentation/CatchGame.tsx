@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { GameConfig } from "../config/gameConfig";
 import { createCatch, getCatchResult, itemProgress, moveCatchLane, setCatchLane, stepCatch, type CatchResult } from "../minigames";
 import { rewardForResult } from "../rewards";
+import { FOOD } from "./terms";
 
 interface Props {
   config: GameConfig;
@@ -90,10 +91,10 @@ export function CatchGame({ config, stage, onCollect, onQuit }: Props) {
         <div className="mt-3 text-center" role="status">
           <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
           <p className="small mb-2">
-            Caught {result.caught}, best streak {result.bestStreak}. Reward: {outcome.biomass} Biomass.
+            Caught {result.caught}, best streak {result.bestStreak}. Reward: {outcome.biomass} {FOOD}.
           </p>
           <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-            Collect {outcome.biomass} Biomass
+            Collect {outcome.biomass} {FOOD}
           </button>
         </div>
       )}

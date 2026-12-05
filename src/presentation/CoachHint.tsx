@@ -1,10 +1,11 @@
 import type { TutorialStepId } from "../game-core";
+import { FOOD } from "./terms";
 
 /** G-07: what each first-time hint says. */
 const TEXT: Record<TutorialStepId, string> = {
-  touch: "Touch your pet to gather Biomass. Biomass is its food.",
-  feed: "You have enough Biomass. Feed your pet: it fills it up and helps it grow.",
-  basket: "Your pet gathers food into its basket. Collect it to get Biomass.",
+  touch: `Touch your pet to gather ${FOOD}.`,
+  feed: `You have enough ${FOOD}. Feed your pet: it fills it up and helps it grow.`,
+  basket: `Your pet gathers ${FOOD} into its basket. Collect it.`,
   minigames: "Minigames earn much more food. Open Minigames to play one.",
 };
 

@@ -13,6 +13,7 @@ import {
   type JuggleResult,
 } from "../minigames";
 import { rewardForResult } from "../rewards";
+import { FOOD } from "./terms";
 
 interface Props {
   config: GameConfig;
@@ -134,10 +135,10 @@ export function JuggleGame({ config, stage, onCollect, onQuit }: Props) {
           <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
           <p className="small mb-2">
             Bopped {result.bats}, shooed {result.shooed} {result.shooed === 1 ? "thief" : "thieves"}
-            {result.stolen > 0 && `, ${result.stolen} stolen`}. Reward: {outcome.biomass} Biomass.
+            {result.stolen > 0 && `, ${result.stolen} stolen`}. Reward: {outcome.biomass} {FOOD}.
           </p>
           <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-            Collect {outcome.biomass} Biomass
+            Collect {outcome.biomass} {FOOD}
           </button>
         </div>
       )}

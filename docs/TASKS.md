@@ -95,6 +95,8 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [ ] **C-06** Decide whether touching the pet keeps giving Biomass or shrinks as the basket and minigames take over
 - [ ] **C-07** Decide the final roles of Energy (minigame stamina) and Research (skills)
 - [ ] **C-08** Items and a small shop (treats, medicine) if wanted. The reference layout has them (open decision Q-05)
+- [~] **C-09** Rename "Biomass" to a simpler, friendlier word for players (added 2026-12-04 by the owner). Biomass is the pet's food, and the word is technical. Candidates: **Food**, Snacks, Nibbles, Morsels (the owner picks). Change only what the player reads: the resource pill, buttons ("Feed: 5 Food for 10 XP", "Medicine: 15 Food"), toasts, hints, minigame screens and result cards (about 30 strings in `src/presentation`, plus `src/progression/tutorial.ts` and selector text in `src/simulation/selectors.ts`), and the README and docs where they describe the game. Keep the internal name `biomass` in code, config and the save (`resources.biomass`), so existing saves load unchanged and no save migration (F-06) is needed. Put the display name in one place so it can change again later (groundwork for G-11 localization). Tests: update any test that checks displayed text; typecheck, tests and build clean; owner checks the wording in the browser
+  - Done 2026-12-04: the owner chose **Food**. Player-facing names now come from one table, `src/presentation/terms.ts` (`RESOURCE_NAME`, `FOOD`); the resource pill, the Feed and Medicine buttons, the minigame reward toast, the Catch and Juggle result cards, the minigame menu and the first-time hints say Food. Code, config, CSS variables and the save keep `biomass`, so saves load unchanged. README and VISION 0.3 note the name. **Tests pass (verified):** 33 files, 483 tests, typecheck clean (no test checks displayed text). Checked by Claude in the in-app preview: no "Biomass" left on the World or Minigames screens. **Owner check pending:** the wording reads well in play. Older notes in this file and in the VISION sections still say Biomass, as history.
 
 ## D. Minigames
 
@@ -266,7 +268,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Verification (V) | 2 | 0 | 5 |
 | Foundation (A) | 9 | 0 | 3 |
 | Pet and evolution (B) | 6 | 2 | 7 |
-| Economy (C) | 4 | 0 | 4 |
+| Economy (C) | 4 | 1 | 4 |
 | Minigames (D) | 4 | 0 | 8 |
 | Care needs (E) | 20 | 2 | 3 |
 | Saving (F) | 5 | 0 | 5 |
@@ -275,7 +277,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 0 | 3 |
 
-Open decisions use ids Q-01 and up. Total: 53 done, 6 written and awaiting a check, 60 pending (119 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 53 done, 7 written and awaiting a check, 60 pending (120 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 
