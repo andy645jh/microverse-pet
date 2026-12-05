@@ -150,7 +150,7 @@ used. Names, art and theming are original (aqua pet theme). This is a design not
 | Rhythm | **Pulse** | Original | Energy or mood, later |
 
 Rules shared by all:
-- Playing costs **Energy** (Catch: 10), which regenerates over time (provisional 0.2 per second, cap 100).
+- Playing costs **Energy** (Catch: 10), which regenerates over time (provisional since E-33: 60, refilling in 12 hours; see the README game rules).
 - A minigame only reports what happened. The game core validates the result and pays the reward
   **exactly once** (session id). Quitting early forfeits the spent Energy and gives no reward.
 - Connect Four is a solved game (the first player can win with perfect play), so the pet's AI is

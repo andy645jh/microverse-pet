@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState } from "../../src/game-core";
 import { createGameStore } from "../../src/integration/gameStore";
 
-const make = () => createGameStore(createInitialState(DEFAULT_CONFIG), DEFAULT_CONFIG);
+const make = () => createGameStore(createInitialState(MECHANICS_CONFIG), MECHANICS_CONFIG);
 
 describe("store.tick", () => {
   it("fills the basket and notifies once per tick", () => {

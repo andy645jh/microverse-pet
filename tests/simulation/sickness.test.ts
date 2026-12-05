@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, type GameConfig } from "../../src/config/gameConfig";
+import type { GameConfig } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
 import type { CatchResult } from "../../src/minigames";
 import { getPetView } from "../../src/progression";
@@ -13,7 +14,7 @@ import {
   secondsSatietyBelow,
 } from "../../src/simulation";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const S = cfg.needs.sickness;
 const make = (satiety: number, extra: { sick?: boolean; neglectSeconds?: number; biomass?: number } = {}): GameState => {
   const s = createInitialState(cfg);
@@ -329,7 +330,7 @@ describe("E-29 sickness never kills or removes progress", () => {
       ...s,
       resources: { ...s.resources, research: 3 },
       pet: { stage: 5, xp: 150 },
-      forage: { stored: 12, level: 2 },
+      forage: { stored: 12, level: 2, touchFood: 15 },
     };
   };
   const steps = [1, 60, 600, 3600, 86_400, 1e7, 1e10];

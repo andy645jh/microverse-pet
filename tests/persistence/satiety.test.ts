@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState } from "../../src/game-core";
 import { parseSave, restoreGame, serializeSave } from "../../src/persistence";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const T0 = 1_700_000_000_000;
 const hungry = (satiety: number): GameState => {
   const s = createInitialState(cfg);

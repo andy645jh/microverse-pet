@@ -29,9 +29,10 @@ section 0. The task list is `docs/TASKS.md`.
 | 8-E4 | Sickness and medicine: 10 minutes with Fullness under 20 makes the pet sick; a sick pet gets half the XP from feeding; a Medicine button (15 Biomass) cures it; never fatal, no progress lost | Tests passed 2026-12-03: 25 files, 356 tests. Sick pet shown with a green tint, a wobble and green bubbles; medicine clears it |
 | 8-E5 | Visual states: the pet looks sick (green, wobbling), hungry (pale, slow breathing), sad (dim) or happy (small hop), with short hints when it turns sad or happy | Tests passed 2026-12-03: 26 files, 361 tests (new: `look.test.ts`). Looks checked in the browser; reduced motion not yet checked |
 | B-14 | Pet reactions, step 1 (body language): wiggle, giggle, lean, droop, head-shake on tap; chomp, perk-up and cheer after feeding, medicine, skills and minigames; a small glyph above the pet; glyph only under reduced motion | Tests passed 2026-12-04: 30 files, 454 tests (new: `tests/world/reactions.test.ts`). Seen in the in-app preview; owner check pending. Blink, smile and pout still to do |
-| B-09 | Metamorphosis at the four phase boundaries: the old form glows and trembles, bursts into bubbles behind a flash, and the new form pops out and cheers; instant swap under reduced motion | Tests passed 2026-12-04: 31 files, 458 tests (new: `tests/progression/metamorphosis.test.ts`). Seen in the in-app preview; owner check pending |
+| B-09 | Metamorphosis at the four phase boundaries: the view closes in while the old form glows, trembles and draws in bubbles; a full-view flash, a jolt, two rings and a bubble burst; the new form pops out under a "Metamorphosis!" badge and cheers (about 3 s; instant swap under reduced motion) | Tests passed 2026-12-04: 33 files, 483 tests. Made stronger after the owner's first check ("almost didn't notice it"); seen in the in-app preview; owner check pending |
 | G-07 | First-time hints: touch, feed, collect and minigames, one at a time when they fit, with a ring on the control; "Got it" and "Skip tips"; progress saved, and pets that already know a step skip it | Tests passed 2026-12-04: 33 files, 483 tests (new: `tests/progression/tutorial.test.ts`, `tests/persistence/tutorial.test.ts`). Seen in the in-app preview; owner check pending |
-| B-15 | Stage-up effect: the old form glows and squashes, the new one grows in with an overshoot, a ring of light and sparkles, a "Stage N!" badge, then a cheer (about 1 s; instant under reduced motion) | Tests passed 2026-12-04: 33 files, 483 tests. Seen in the in-app preview; owner check pending |
+| B-15 | Stage-up effect: the old form glows and squashes, the new one grows in with an overshoot, a ring of light and sparkles, a "Stage N!" badge, then a cheer (about 1 s; instant under reduced motion) | Tests passed 2026-12-04: 33 files, 483 tests. Badge moved clear of the toast after the owner's check (the toast now waits for it); seen in the in-app preview; owner check pending |
+| E-33 | Balance pass for a once-a-day player: slower needs, basket and Energy (12 hours), feeding 10 Food, a touch pool of 15, away rules also for a hidden or idle tab, away time up to 48 hours, `?speed=60` for playtests | Tests passed 2026-12-04: 34 files, 501 tests (new: `tests/simulation/pacing.test.ts`; rules tests use `tests/support/mechanicsConfig.ts`). Seen in the preview; owner check pending |
 | 9 | More minigames: Juggle, Treasure Dive, Bubble Four, Hide and Seek (see docs/VISION_v2_PET_LIFE_CYCLE.md section 4b) | In progress: Juggle and Bubble Four done; Treasure Dive and Hide and Seek not started |
 | 9-D04 | Bubble Four: four in a row against the pet on a 7 x 6 board; the player moves first; pays Research (a win 6, +50% per Wits level; a draw 3; a loss 1); the game core replays the moves to decide the outcome. The pet plays at its Wits skill level | Done 2026-12-03: 28 files, 412 tests (`bubbleFour.test.ts`). A won game checked in the browser |
 | 9-B04 | Skills: a Skills screen where Research teaches the pet Foraging (faster, bigger basket) and Wits (stronger at Bubble Four), 5 levels each, +20 XP a level | Tests passed 2026-12-03: 29 files, 435 tests (new: `skills.test.ts`). Taught both skills in the browser |
@@ -133,13 +134,18 @@ teach skills; earned from Bubble Four).
 
 | Parameter | Value | Status |
 |---|---|---|
-| Starting Biomass / Energy / Research | 0 / 100 / 0 | Provisional |
-| Touching the pet | 1 Biomass and +1 mood per touch | Provisional |
-| Feeding | 5 Biomass for 10 XP and +25 Fullness | Provisional |
-| Foraging basket | 0.2 Biomass/second, holds 60 (more with the Foraging skill) | Provisional |
-| Energy | Refills 0.2/second up to 100; a minigame round costs 10 | Provisional |
-| Medicine | 15 Biomass, cures sickness | Provisional |
-| Away time counted | Up to 8 hours, with gentler decay and floors for needs | Provisional |
+| Pacing | Tuned for a player who may open the game once a day (E-33); adult in about two weeks | Provisional |
+| Starting Food / Energy / Research | 0 / 60 / 0 | Provisional |
+| Touching the pet | +1 mood per touch, and 1 Food from a pool of 15 that refills in 6 hours | Provisional |
+| Feeding | 10 Food for 10 XP and +25 Fullness | Provisional |
+| Fullness | Falls 7.2 an hour (hungry after about 11 hours) | Provisional |
+| Mood | Falls about 1.1 an hour, faster while hungry | Provisional |
+| Sickness | 2 hours of play with Fullness under 20; time away never causes it | Provisional |
+| Foraging basket | Fills in 12 hours: 5 Food an hour, holds 60 (more with the Foraging skill) | Provisional |
+| Energy | Refills in 12 hours up to 60; a minigame round costs 10 | Provisional |
+| Medicine | 20 Food, cures sickness | Provisional |
+| Away time counted | Up to 48 hours. Away rules (floors: Fullness 15, mood 20; no sickness) also apply with the game open while the page is hidden or after 5 minutes without input | Provisional |
+| Playtesting | Dev server only: add `?speed=60` to the address to make one minute count as an hour | Tool |
 
 Values live in `src/config/gameConfig.ts`, not in the logic. Do not treat them as final balance.
 

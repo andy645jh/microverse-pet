@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState } from "../../src/game-core";
 import { parseSave, sanitizeState, serializeSave } from "../../src/persistence";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const played = (): GameState => ({
   ...createInitialState(cfg),
   resources: { biomass: 42, energy: 70, research: 3 },
   pet: { stage: 5, xp: 150 },
-  forage: { stored: 12.5, level: 1 },
+  forage: { stored: 12.5, level: 1, touchFood: 15 },
   minigame: { active: null, nextSessionId: 7 },
 });
 /** A valid save with one field replaced, as parsed JSON. */

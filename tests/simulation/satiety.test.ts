@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
 import { advance, advanceSatiety, getSatietyView } from "../../src/simulation";
 import { createGameStore } from "../../src/integration/gameStore";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const withSatiety = (satiety: number, biomass = 0): GameState => {
   const s = createInitialState(cfg);
   return { ...s, resources: { ...s.resources, biomass }, needs: { ...s.needs, satiety } };

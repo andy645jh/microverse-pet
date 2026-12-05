@@ -25,6 +25,11 @@ export interface ForageConfig {
   readonly ratePerLevel: number;
   readonly baseCapacity: number;
   readonly capacityPerLevel: number;
+  /**
+   * Food the pet shares when touched (Q-02, C-06): each touch gives `clickReward` from a small pool that
+   * refills over time, so tapping helps a little but cannot out-earn the basket and minigames.
+   */
+  readonly touchPool: { readonly max: number; readonly refillPerSecond: number };
 }
 
 /** Energy: spent to play minigames, regenerates over time up to a capacity. */
@@ -35,8 +40,13 @@ export interface EnergyConfig {
 
 /** Time away from the game: progress is applied on return, up to this limit. */
 export interface AwayConfig {
-  /** Longest absence that counts (8 hours per the original design). Basket and Energy caps also apply. */
+  /** Longest absence that counts. Basket and Energy caps also apply. */
   readonly maxSeconds: number;
+  /**
+   * With the game open, the player counts as away (the gentler away rules apply) while the page is hidden
+   * or after this many seconds without input, so a tab left open never harms the pet (E-33).
+   */
+  readonly idleSeconds: number;
   /** Absences shorter than this get no "welcome back" summary. */
   readonly minSummarySeconds: number;
 }
@@ -218,7 +228,7 @@ export interface GameConfig {
     readonly energy: number;
     readonly research: number;
   };
-  /** Biomass granted per touch of the pet. */
+  /** Biomass granted per touch of the pet, while the touch pool (forage.touchPool) has some. */
   readonly clickReward: number;
   readonly energy: EnergyConfig;
   readonly away: AwayConfig;
@@ -245,53 +255,62 @@ const stage = (
 ): StageDef => ({ id, name, phase, xpRequired });
 
 export const DEFAULT_CONFIG: GameConfig = {
-  initialResources: { biomass: 0, energy: 100, research: 0 },
+  // E-33 pacing (2026-12-04): tuned for a busy player who may open the game ONCE A DAY. A daily player
+  // earns roughly 150 to 250 Food a day (basket 60, six minigame rounds, a few touches), about 15 to 25
+  // feedings, so the adult stage takes about two weeks. For quick playtests, run the dev server and add
+  // ?speed=60 to the address (one real minute counts as an hour; see main.tsx). PROVISIONAL.
+  initialResources: { biomass: 0, energy: 60, research: 0 },
   clickReward: 1,
-  // 0.2 food/s and 60 capacity: an empty basket fills in 5 minutes (12 feedings' worth).
+  // 60 food in 12 hours: the basket is full when a daily player comes back. Each Foraging level adds 50%
+  // to the rate and 30 to the capacity, so a full basket always takes about 12 hours.
   forage: {
-    baseRatePerSecond: 0.2,
-    ratePerLevel: 0.1,
+    baseRatePerSecond: 60 / (12 * 3600),
+    ratePerLevel: 30 / (12 * 3600),
     baseCapacity: 60,
     capacityPerLevel: 30,
+    // Touching shares up to 15 food, then the pool refills over 6 hours: enough for a first feeding.
+    touchPool: { max: 15, refillPerSecond: 15 / (6 * 3600) },
   },
-  // 100 Energy, 0.2/s: an empty tank refills in about 8 minutes. One Catch round costs 10.
-  energy: { capacity: 100, regenPerSecond: 0.2 },
-  away: { maxSeconds: 8 * 3600, minSummarySeconds: 60 },
-  // 0.05/s: a full pet is empty after about 33 minutes; one feeding (+25) buys about 8 minutes. PROVISIONAL.
-  // Away: a quarter of the rate, never below 30, so you are not punished for leaving. PROVISIONAL.
+  // 60 Energy refilling over 12 hours: six 10-Energy rounds a day (about 5 minutes of play).
+  energy: { capacity: 60, regenPerSecond: 60 / (12 * 3600) },
+  // Up to two days away count; idle for 5 minutes (or a hidden page) counts as away.
+  away: { maxSeconds: 48 * 3600, minSummarySeconds: 60, idleSeconds: 5 * 60 },
+  // Fullness: 7.2 per hour, so a full pet gets hungry (under 20) after about 11 hours. Away (or idle):
+  // the same rate, but never below 15, so a day away leaves the pet a little hungry, never in trouble.
   needs: {
     satiety: {
       max: 100,
-      decayPerSecond: 0.05,
+      decayPerSecond: 7.2 / 3600,
       feedRestore: 25,
-      awayDecayMultiplier: 0.25,
-      awayFloor: 30,
+      awayDecayMultiplier: 1,
+      awayFloor: 15,
     },
-    // Mood: -0.01/s (about 0.6 per minute), 4x faster while satiety is under 30. +1 per touch, +10 per feeding,
-    // +8 per minigame round. Away: a quarter of the rate, never below 40. PROVISIONAL.
+    // Mood: about 1.1 per hour (a day from 70 to about 45), 4x faster while the pet is hungry and the
+    // player is there. +1 per touch, +10 per feeding, +8 per minigame round. Away: the same rate, never
+    // below 20, so after two days away the pet looks sad (and cheers up with a little care). PROVISIONAL.
     mood: {
       max: 100,
       start: 70,
-      decayPerSecond: 0.01,
+      decayPerSecond: 1.1 / 3600,
       lowSatietyThreshold: 30,
       lowSatietyDecayMultiplier: 4,
       touchGain: 1,
       feedGain: 10,
       minigameGain: 8,
-      awayDecayMultiplier: 0.25,
-      awayFloor: 40,
+      awayDecayMultiplier: 1,
+      awayFloor: 20,
       // Display only: under 30 the pet looks sad, from 80 it looks happy. PROVISIONAL.
       sadBelow: 30,
       happyFrom: 80,
     },
-    // Sickness: 10 minutes with Fullness under 20 makes the pet sick (away time counts a quarter). A sick pet
-    // gets half the XP from feeding. Medicine costs 15 Biomass. PROVISIONAL.
+    // Sickness: 2 hours of play with Fullness under 20 makes the pet sick; time away never does. A sick pet
+    // gets half the XP from feeding. Medicine costs 20 Food (two feedings). PROVISIONAL.
     sickness: {
       lowSatietyThreshold: 20,
-      neglectSecondsToSick: 600,
-      awayNeglectMultiplier: 0.25,
+      neglectSecondsToSick: 2 * 3600,
+      awayNeglectMultiplier: 0,
       feedXpMultiplier: 0.5,
-      medicineCost: 15,
+      medicineCost: 20,
     },
   },
   minigames: {
@@ -366,7 +385,7 @@ export const DEFAULT_CONFIG: GameConfig = {
     stage(14, "Young Aqua", "juvenile", 1650),
     stage(15, "Adult Aqua", "juvenile", 2050),
   ],
-  feed: { biomassCost: 5, xp: 10 },
+  feed: { biomassCost: 10, xp: 10 },
   // First-time hints: suggest collecting the basket once it holds 10 food. PROVISIONAL.
   tutorial: { basketHintAt: 10 },
 };

@@ -44,15 +44,17 @@ export function applyCommand(state: GameState, command: Command, config: GameCon
 function applyRules(state: GameState, command: Command, config: GameConfig): CommandResult {
   switch (command.type) {
     case "CELL_CLICKED": {
-      const amount = config.clickReward;
+      // A touch always cheers the pet a little; it shares food only while its touch pool has some.
+      const amount = state.forage.touchFood >= config.clickReward ? config.clickReward : 0;
       return {
         ok: true,
         state: {
           ...state,
           resources: { ...state.resources, biomass: state.resources.biomass + amount },
+          forage: amount > 0 ? { ...state.forage, touchFood: state.forage.touchFood - amount } : state.forage,
           needs: { ...state.needs, mood: raiseMood(state.needs.mood, config.needs.mood.touchGain, config) },
         },
-        events: [{ type: "RESOURCE_GAINED", resource: "biomass", amount, source: "cell_click" }],
+        events: amount > 0 ? [{ type: "RESOURCE_GAINED", resource: "biomass", amount, source: "cell_click" }] : [],
       };
     }
     case "FEED": {

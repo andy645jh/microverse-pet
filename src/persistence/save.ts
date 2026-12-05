@@ -48,6 +48,7 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   const xp = nonNegative(pet.xp);
   const stored = nonNegative(forage.stored);
   const level = wholeAtLeast(forage.level, 0);
+  const touchFood = nonNegative(forage.touchFood);
   const satiety = nonNegative(needs.satiety);
   const mood = nonNegative(needs.mood);
   const sick = typeof needs.sick === "boolean" ? needs.sick : null;
@@ -56,7 +57,7 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   const wits = wholeAtLeast(skills.wits, 0);
   if (
     biomass === null || energy === null || research === null || stage === null || xp === null ||
-    stored === null || level === null || satiety === null || mood === null || sick === null ||
+    stored === null || level === null || touchFood === null || satiety === null || mood === null || sick === null ||
     neglectSeconds === null || nextSessionId === null || wits === null
   ) {
     return null;
@@ -72,7 +73,7 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
     schemaVersion: 1,
     resources: { biomass, energy: Math.min(energy, config.energy.capacity), research },
     pet: { stage, xp: Math.max(xp, stageDef.xpRequired) },
-    forage: { stored: Math.min(stored, basketCapacity), level: forageLevel },
+    forage: { stored: Math.min(stored, basketCapacity), level: forageLevel, touchFood: Math.min(touchFood, config.forage.touchPool.max) },
     needs: {
       satiety: Math.min(satiety, config.needs.satiety.max),
       mood: Math.min(mood, config.needs.mood.max),

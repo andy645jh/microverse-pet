@@ -20,6 +20,8 @@ export interface ForageState {
   readonly stored: number;
   /** Foraging skill level. Raises gathering rate and basket capacity. */
   readonly level: number;
+  /** Food the pet can still share when touched (fractional; refills over time, see config touchPool). */
+  readonly touchFood: number;
 }
 
 /** Care needs: satiety (fullness), mood and gentle sickness. */
@@ -72,7 +74,7 @@ export function createInitialState(config: GameConfig): GameState {
     schemaVersion: 1,
     resources: { ...config.initialResources },
     pet: { stage: 1, xp: 0 },
-    forage: { stored: 0, level: 0 },
+    forage: { stored: 0, level: 0, touchFood: config.forage.touchPool.max },
     needs: { satiety: config.needs.satiety.max, mood: config.needs.mood.start, sick: false, neglectSeconds: 0 },
     minigame: { active: null, nextSessionId: 1 },
     skills: { wits: 0 },

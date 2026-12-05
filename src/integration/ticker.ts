@@ -6,6 +6,11 @@ export interface TickerOptions {
   /** Longest single step applied, so a stalled tab or sleeping device cannot cause a huge jump.
    *  Offline progress is handled separately (with its own cap), not here. */
   readonly maxStepSeconds: number;
+  /**
+   * True while the player is not there although the game is open (page hidden, idle). Those steps use
+   * the store's tickAway, so a tab left open is treated like time away. Default: never away.
+   */
+  readonly isAway?: () => boolean;
 }
 
 export interface Ticker {
@@ -22,7 +27,10 @@ export function createTicker(store: GameStore, options: TickerOptions): Ticker {
       const t = options.now();
       const elapsedSeconds = (t - last) / 1000;
       last = t;
-      if (elapsedSeconds > 0) store.tick(Math.min(elapsedSeconds, options.maxStepSeconds));
+      if (elapsedSeconds <= 0) return;
+      const step = Math.min(elapsedSeconds, options.maxStepSeconds);
+      if (options.isAway?.()) store.tickAway(step);
+      else store.tick(step);
     },
     reset() {
       last = options.now();

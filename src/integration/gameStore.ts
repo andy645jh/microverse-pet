@@ -1,5 +1,5 @@
 import type { GameConfig } from "../config/gameConfig";
-import { advance } from "../simulation";
+import { advance, advanceAway } from "../simulation";
 import { applyCommand, type Command, type CommandResult, type GameEvent, type GameState } from "../game-core";
 
 type Listener = () => void;
@@ -16,6 +16,11 @@ export interface GameStore {
   dispatch(command: Command): CommandResult;
   /** Advance passive production by an explicit elapsed time in seconds. */
   tick(elapsedSeconds: number): void;
+  /**
+   * Like tick, for time the player is not there although the game is open (page hidden, or idle): the
+   * gentler away rules for needs, as when a save is restored.
+   */
+  tickAway(elapsedSeconds: number): void;
 }
 
 export function createGameStore(initial: GameState, config: GameConfig): GameStore {
@@ -44,6 +49,13 @@ export function createGameStore(initial: GameState, config: GameConfig): GameSto
     },
     tick(elapsedSeconds) {
       const next = advance(state, elapsedSeconds, config);
+      if (next !== state) {
+        state = next;
+        listeners.forEach((l) => l());
+      }
+    },
+    tickAway(elapsedSeconds) {
+      const next = advanceAway(state, elapsedSeconds, config);
       if (next !== state) {
         state = next;
         listeners.forEach((l) => l());

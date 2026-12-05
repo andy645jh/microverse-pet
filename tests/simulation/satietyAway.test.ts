@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState } from "../../src/game-core";
 import { restoreGame, serializeSave } from "../../src/persistence";
 import { advance, advanceAway, advanceSatietyAway } from "../../src/simulation";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const T0 = 1_700_000_000_000;
 const HOUR = 3600 * 1000;
 const FLOOR = cfg.needs.satiety.awayFloor;
@@ -83,7 +83,7 @@ describe("welcome-back summary mentions hunger (E-18)", () => {
     expect(r.welcomeBack?.satietyLost).toBeCloseTo(25, 8);
   });
   it("shows the card for hunger alone (basket and Energy already full)", () => {
-    const s: GameState = { ...withSatiety(100), resources: { biomass: 0, energy: 100, research: 0 }, forage: { stored: 60, level: 0 } };
+    const s: GameState = { ...withSatiety(100), resources: { biomass: 0, energy: 100, research: 0 }, forage: { stored: 60, level: 0, touchFood: 15 } };
     const r = restoreGame(serializeSave(s, T0), T0 + HOUR, cfg);
     expect(r.welcomeBack).not.toBe(null);
     expect(Math.floor(r.welcomeBack?.satietyLost ?? 0)).toBeGreaterThanOrEqual(1);

@@ -12,7 +12,7 @@ const SKILL_TEXT: Record<SkillId, { name: string; blurb: string }> = {
   wits: { name: "Wits", blurb: "Your pet plays Bubble Four better. Beating a wiser pet pays more Research." },
 };
 
-const fmtRate = (perSecond: number) => `${Math.round(perSecond * 60)} food a minute`;
+const fmtRate = (perSecond: number) => `${Math.round(perSecond * 3600)} food an hour`;
 
 function effectText(effect: SkillEffect): string {
   return effect.kind === "foraging"

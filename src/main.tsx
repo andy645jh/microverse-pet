@@ -19,9 +19,24 @@ const store = createGameStore(restored.state, DEFAULT_CONFIG);
 const autosaver = createAutosaver(store, storage, () => Date.now());
 autosaver.flush(true);
 
+// E-33: while the page is hidden, or after a few minutes without input, the player is not there, so
+// time passes under the gentler away rules (as when a save is restored): a tab left open all day
+// never leaves the pet in trouble.
+let lastInputAt = performance.now();
+const markInput = () => (lastInputAt = performance.now());
+const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
+INPUT_EVENTS.forEach((type) => window.addEventListener(type, markInput, { passive: true }));
+const isAway = () =>
+  document.visibilityState === "hidden" || performance.now() - lastInputAt > DEFAULT_CONFIG.away.idleSeconds * 1000;
+
+// Playtesting only: on the dev server, ?speed=60 makes one real minute count as an hour of game time
+// (the live clock only; time with the game closed still counts as it was).
+const speed = import.meta.env.DEV ? Math.max(1, Number(new URLSearchParams(location.search).get("speed")) || 1) : 1;
+if (speed > 1) document.title = `[x${speed}] ${document.title}`;
+
 // Passive progress: apply the real elapsed time a few times per second. A long step is safe because
 // the basket and Energy caps (and the away limit) bound what time can add.
-const ticker = createTicker(store, { now: () => performance.now(), maxStepSeconds: DEFAULT_CONFIG.away.maxSeconds });
+const ticker = createTicker(store, { now: () => performance.now() * speed, maxStepSeconds: DEFAULT_CONFIG.away.maxSeconds, isAway });
 const tickTimer = window.setInterval(() => ticker.tick(), 250);
 const saveTimer = window.setInterval(() => autosaver.flush(), 5000);
 
@@ -38,6 +53,7 @@ import.meta.hot?.dispose(() => {
   window.clearInterval(saveTimer);
   window.removeEventListener("pagehide", saveNow);
   document.removeEventListener("visibilitychange", onVisibility);
+  INPUT_EVENTS.forEach((type) => window.removeEventListener(type, markInput));
   autosaver.dispose();
 });
 

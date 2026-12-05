@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
 import type { CatchResult } from "../../src/minigames";
 import { advance, advanceMood, advanceMoodAway, getMoodView, raiseMood } from "../../src/simulation";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 /** A state with chosen satiety and mood; everything else is a new game. */
 const make = (mood: number, satiety = 100): GameState => {
   const s = createInitialState(cfg);

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState, type PetState } from "../../src/game-core";
 import { addXp, getPetView } from "../../src/progression";
 
-const stages = DEFAULT_CONFIG.stages;
+const stages = MECHANICS_CONFIG.stages;
 const pet = (stage: number, xp: number): PetState => ({ stage, xp });
 const stateWith = (p: PetState, biomass = 0): GameState => {
-  const s = createInitialState(DEFAULT_CONFIG);
+  const s = createInitialState(MECHANICS_CONFIG);
   return { ...s, pet: p, resources: { ...s.resources, biomass } };
 };
 
@@ -28,23 +28,23 @@ describe("stage table (config)", () => {
     expect([...counts.values()]).toEqual([3, 3, 3, 3, 3]);
   });
   it("starts a new pet at stage 1 with 0 XP", () => {
-    expect(createInitialState(DEFAULT_CONFIG).pet).toEqual({ stage: 1, xp: 0 });
+    expect(createInitialState(MECHANICS_CONFIG).pet).toEqual({ stage: 1, xp: 0 });
   });
 });
 
 describe("addXp", () => {
   it("adds XP without evolving below the next threshold", () => {
-    const r = addXp(pet(1, 0), 19, DEFAULT_CONFIG);
+    const r = addXp(pet(1, 0), 19, MECHANICS_CONFIG);
     expect(r.pet).toEqual({ stage: 1, xp: 19 });
     expect(r.events).toEqual([]);
   });
   it("evolves exactly at the threshold", () => {
-    const r = addXp(pet(1, 10), 10, DEFAULT_CONFIG);
+    const r = addXp(pet(1, 10), 10, MECHANICS_CONFIG);
     expect(r.pet).toEqual({ stage: 2, xp: 20 });
     expect(r.events).toEqual([{ type: "PET_EVOLVED", from: 1, to: 2 }]);
   });
   it("can evolve through several stages at once, one event per step", () => {
-    const r = addXp(pet(1, 0), 100, DEFAULT_CONFIG);
+    const r = addXp(pet(1, 0), 100, MECHANICS_CONFIG);
     expect(r.pet).toEqual({ stage: 4, xp: 100 });
     expect(r.events).toEqual([
       { type: "PET_EVOLVED", from: 1, to: 2 },
@@ -53,22 +53,22 @@ describe("addXp", () => {
     ]);
   });
   it("stops at the last stage but keeps accumulating XP", () => {
-    const r = addXp(pet(1, 0), 5000, DEFAULT_CONFIG);
+    const r = addXp(pet(1, 0), 5000, MECHANICS_CONFIG);
     expect(r.pet).toEqual({ stage: 15, xp: 5000 });
     expect(r.events.length).toBe(14);
-    expect(addXp(r.pet, 10, DEFAULT_CONFIG).pet).toEqual({ stage: 15, xp: 5010 });
+    expect(addXp(r.pet, 10, MECHANICS_CONFIG).pet).toEqual({ stage: 15, xp: 5010 });
   });
   it("is a no-op for zero, negative or invalid XP", () => {
     const p = pet(3, 60);
     for (const xp of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
-      const r = addXp(p, xp, DEFAULT_CONFIG);
+      const r = addXp(p, xp, MECHANICS_CONFIG);
       expect(r.pet).toBe(p);
       expect(r.events).toEqual([]);
     }
   });
   it("does not mutate the input pet", () => {
     const p = Object.freeze(pet(1, 0));
-    const r = addXp(p, 25, DEFAULT_CONFIG);
+    const r = addXp(p, 25, MECHANICS_CONFIG);
     expect(r.pet).not.toBe(p);
     expect(p).toEqual({ stage: 1, xp: 0 });
   });
@@ -76,7 +76,7 @@ describe("addXp", () => {
 
 describe("getPetView", () => {
   it("describes a new pet", () => {
-    const v = getPetView(stateWith(pet(1, 0)), DEFAULT_CONFIG);
+    const v = getPetView(stateWith(pet(1, 0)), MECHANICS_CONFIG);
     expect(v.name).toBe("Bubble Cell");
     expect(v.phase).toBe("cell");
     expect(v.xpIntoStage).toBe(0);
@@ -86,19 +86,19 @@ describe("getPetView", () => {
     expect(v.canFeed).toBe(false);
   });
   it("reports progress inside a stage", () => {
-    const v = getPetView(stateWith(pet(2, 35)), DEFAULT_CONFIG);
+    const v = getPetView(stateWith(pet(2, 35)), MECHANICS_CONFIG);
     expect(v.xpIntoStage).toBe(15);
     expect(v.xpForNextStage).toBe(30);
     expect(v.progress).toBe(0.5);
   });
   it("reports the last stage as maxed", () => {
-    const v = getPetView(stateWith(pet(15, 2100)), DEFAULT_CONFIG);
+    const v = getPetView(stateWith(pet(15, 2100)), MECHANICS_CONFIG);
     expect(v.isMaxStage).toBe(true);
     expect(v.xpForNextStage).toBe(null);
     expect(v.progress).toBe(1);
   });
   it("canFeed flips exactly at the feed cost", () => {
-    expect(getPetView(stateWith(pet(1, 0), 4), DEFAULT_CONFIG).canFeed).toBe(false);
-    expect(getPetView(stateWith(pet(1, 0), 5), DEFAULT_CONFIG).canFeed).toBe(true);
+    expect(getPetView(stateWith(pet(1, 0), 4), MECHANICS_CONFIG).canFeed).toBe(false);
+    expect(getPetView(stateWith(pet(1, 0), 5), MECHANICS_CONFIG).canFeed).toBe(true);
   });
 });

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
 
 const withBiomass = (biomass: number, pet = { stage: 1, xp: 0 }): GameState => {
-  const s = createInitialState(DEFAULT_CONFIG);
+  const s = createInitialState(MECHANICS_CONFIG);
   return { ...s, pet, resources: { ...s.resources, biomass } };
 };
-const feed = (s: GameState) => applyCommand(s, { type: "FEED" }, DEFAULT_CONFIG);
+const feed = (s: GameState) => applyCommand(s, { type: "FEED" }, MECHANICS_CONFIG);
 
 describe("FEED", () => {
   it("spends Biomass and gives XP (provisional: 5 Biomass -> 10 XP)", () => {

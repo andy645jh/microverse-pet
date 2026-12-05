@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState } from "../../src/game-core";
 import { getBasketView } from "../../src/simulation";
 
 const withForage = (stored: number, level = 0): GameState => ({
-  ...createInitialState(DEFAULT_CONFIG),
-  forage: { stored, level },
+  ...createInitialState(MECHANICS_CONFIG),
+  forage: { stored, level, touchFood: 15 },
 });
-const view = (stored: number, level = 0) => getBasketView(withForage(stored, level), DEFAULT_CONFIG);
+const view = (stored: number, level = 0) => getBasketView(withForage(stored, level), MECHANICS_CONFIG);
 
 describe("getBasketView", () => {
   it("describes an empty basket", () => {

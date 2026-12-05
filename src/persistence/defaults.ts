@@ -30,6 +30,8 @@ export const FIELD_DEFAULTS: readonly FieldDefault[] = [
   // First-time hints (G-07): saves written before hints existed start with none done. A pet that has
   // already been fed or has played a minigame skips those hints anyway (see isTutorialStepDone).
   { path: ["tutorial", "done"], value: () => [] },
+  // Balance pass (E-33): saves written before the touch pool existed load with a full pool.
+  { path: ["forage", "touchFood"], value: (c) => c.forage.touchPool.max },
 ];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

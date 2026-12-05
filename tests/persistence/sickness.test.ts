@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState } from "../../src/game-core";
 import { parseSave, restoreGame, serializeSave } from "../../src/persistence";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const T0 = 1_700_000_000_000;
 const HOUR = 3600 * 1000;
 const LIMIT = cfg.needs.sickness.neglectSecondsToSick;
@@ -98,7 +98,7 @@ describe("restoreGame and sickness after time away (E-25)", () => {
     const s: GameState = {
       ...pet({ satiety: 5, neglectSeconds: LIMIT - 20 }),
       resources: { biomass: 0, energy: 100, research: 0 },
-      forage: { stored: 60, level: 0 },
+      forage: { stored: 60, level: 0, touchFood: 15 },
     };
     const r = restore(s, 100 * 1000);
     expect(r.state.needs.sick).toBe(true);

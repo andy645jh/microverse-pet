@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { createInitialState, type GameState } from "../../src/game-core";
 import { restoreGame, serializeSave } from "../../src/persistence";
 
-const cfg = DEFAULT_CONFIG;
+const cfg = MECHANICS_CONFIG;
 const T0 = 1_700_000_000_000;
 const HOUR = 3600 * 1000;
 
@@ -73,7 +73,7 @@ describe("restoreGame: time away", () => {
   });
   it("shows no message when nothing was gained (everything was already full)", () => {
     // satiety and mood already below their away floors, so nothing changes there either
-    const full = savedGame({ resources: { biomass: 0, energy: 100, research: 0 }, forage: { stored: 60, level: 0 }, needs: { satiety: 0, mood: 0, sick: true, neglectSeconds: 0 } });
+    const full = savedGame({ resources: { biomass: 0, energy: 100, research: 0 }, forage: { stored: 60, level: 0, touchFood: 15 }, needs: { satiety: 0, mood: 0, sick: true, neglectSeconds: 0 } });
     expect(restoreGame(save(full), T0 + 5 * HOUR, cfg).welcomeBack).toBe(null);
   });
   it("does not change Biomass, Research or the pet", () => {

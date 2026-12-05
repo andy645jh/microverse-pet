@@ -1,78 +1,78 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG } from "../../src/config/gameConfig";
+import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
 import { advance, getForageCapacity, getForageRate } from "../../src/simulation";
 
 const withForage = (stored: number, level = 0, biomass = 0): GameState => {
-  const s = createInitialState(DEFAULT_CONFIG);
-  return { ...s, resources: { ...s.resources, biomass }, forage: { stored, level }, needs: { satiety: 0, mood: 0, sick: true, neglectSeconds: 0 } }; // needs settled so only the basket is under test
+  const s = createInitialState(MECHANICS_CONFIG);
+  return { ...s, resources: { ...s.resources, biomass }, forage: { stored, level, touchFood: 15 }, needs: { satiety: 0, mood: 0, sick: true, neglectSeconds: 0 } }; // needs settled so only the basket is under test
 };
 
 describe("initial state", () => {
   it("starts with an empty basket at Foraging level 0", () => {
-    expect(createInitialState(DEFAULT_CONFIG).forage).toEqual({ stored: 0, level: 0 });
+    expect(createInitialState(MECHANICS_CONFIG).forage).toEqual({ stored: 0, level: 0, touchFood: MECHANICS_CONFIG.forage.touchPool.max });
   });
 });
 
 describe("rate and capacity (provisional: 0.2/s and 60 at level 0)", () => {
   it("level 0 uses the base values", () => {
-    expect(getForageRate(withForage(0), DEFAULT_CONFIG)).toBeCloseTo(0.2, 10);
-    expect(getForageCapacity(withForage(0), DEFAULT_CONFIG)).toBe(60);
+    expect(getForageRate(withForage(0), MECHANICS_CONFIG)).toBeCloseTo(0.2, 10);
+    expect(getForageCapacity(withForage(0), MECHANICS_CONFIG)).toBe(60);
   });
   it("each Foraging level adds to both", () => {
-    expect(getForageRate(withForage(0, 2), DEFAULT_CONFIG)).toBeCloseTo(0.4, 10);
-    expect(getForageCapacity(withForage(0, 2), DEFAULT_CONFIG)).toBe(120);
+    expect(getForageRate(withForage(0, 2), MECHANICS_CONFIG)).toBeCloseTo(0.4, 10);
+    expect(getForageCapacity(withForage(0, 2), MECHANICS_CONFIG)).toBe(120);
   });
 });
 
 describe("advance (stored += rate x elapsed, capped)", () => {
   it("adds rate x time", () => {
-    expect(advance(withForage(0), 10, DEFAULT_CONFIG).forage.stored).toBeCloseTo(2, 10);
+    expect(advance(withForage(0), 10, MECHANICS_CONFIG).forage.stored).toBeCloseTo(2, 10);
   });
   it("keeps fractional precision instead of rounding", () => {
-    const v = advance(withForage(0), 0.016, DEFAULT_CONFIG).forage.stored;
+    const v = advance(withForage(0), 0.016, MECHANICS_CONFIG).forage.stored;
     expect(v).toBeCloseTo(0.0032, 10);
     expect(Number.isInteger(v)).toBe(false);
   });
   it("is independent of how time is sliced (1 x 10s equals 10 x 1s)", () => {
     let stepped = withForage(0);
-    for (let i = 0; i < 10; i++) stepped = advance(stepped, 1, DEFAULT_CONFIG);
-    expect(stepped.forage.stored).toBeCloseTo(advance(withForage(0), 10, DEFAULT_CONFIG).forage.stored, 9);
+    for (let i = 0; i < 10; i++) stepped = advance(stepped, 1, MECHANICS_CONFIG);
+    expect(stepped.forage.stored).toBeCloseTo(advance(withForage(0), 10, MECHANICS_CONFIG).forage.stored, 9);
   });
   it("never exceeds the capacity", () => {
-    expect(advance(withForage(0), 100000, DEFAULT_CONFIG).forage.stored).toBe(60);
-    expect(advance(withForage(59.9), 100, DEFAULT_CONFIG).forage.stored).toBe(60);
+    expect(advance(withForage(0), 100000, MECHANICS_CONFIG).forage.stored).toBe(60);
+    expect(advance(withForage(59.9), 100, MECHANICS_CONFIG).forage.stored).toBe(60);
   });
   it("a higher Foraging level raises the cap", () => {
-    expect(advance(withForage(0, 1), 100000, DEFAULT_CONFIG).forage.stored).toBe(90);
+    expect(advance(withForage(0, 1), 100000, MECHANICS_CONFIG).forage.stored).toBe(90);
   });
   it("is a no-op returning the same state when the basket is full", () => {
     const s = withForage(60);
-    expect(advance(s, 100, DEFAULT_CONFIG)).toBe(s);
+    expect(advance(s, 100, MECHANICS_CONFIG)).toBe(s);
   });
   it("is a no-op returning the same state for zero, negative or invalid time", () => {
     const s = withForage(5);
     for (const t of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(advance(s, t, DEFAULT_CONFIG)).toBe(s);
+      expect(advance(s, t, MECHANICS_CONFIG)).toBe(s);
     }
   });
   it("leaves Biomass, Energy, Research, the pet and the level unchanged", () => {
     const s = withForage(5, 1, 7);
-    const r = advance(s, 4, DEFAULT_CONFIG);
+    const r = advance(s, 4, MECHANICS_CONFIG);
     expect(r.resources).toEqual(s.resources);
     expect(r.pet).toEqual(s.pet);
     expect(r.forage.level).toBe(1);
   });
   it("does not mutate the input state", () => {
     const s = withForage(5);
-    const r = advance(s, 4, DEFAULT_CONFIG);
+    const r = advance(s, 4, MECHANICS_CONFIG);
     expect(r).not.toBe(s);
     expect(s.forage.stored).toBe(5);
   });
 });
 
 describe("COLLECT_BASKET", () => {
-  const collect = (s: GameState) => applyCommand(s, { type: "COLLECT_BASKET" }, DEFAULT_CONFIG);
+  const collect = (s: GameState) => applyCommand(s, { type: "COLLECT_BASKET" }, MECHANICS_CONFIG);
 
   it("moves whole units into Biomass and keeps the fractional remainder", () => {
     const r = collect(withForage(12.7, 0, 3));
@@ -91,7 +91,7 @@ describe("COLLECT_BASKET", () => {
     const r = collect(withForage(60));
     expect(r.state.resources.biomass).toBe(60);
     expect(r.state.forage.stored).toBe(0);
-    expect(advance(r.state, 10, DEFAULT_CONFIG).forage.stored).toBeCloseTo(2, 10);
+    expect(advance(r.state, 10, MECHANICS_CONFIG).forage.stored).toBeCloseTo(2, 10);
   });
   it("emits BASKET_COLLECTED with the amount", () => {
     const r = collect(withForage(12.7));

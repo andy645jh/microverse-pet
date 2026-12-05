@@ -142,7 +142,7 @@ describe("Wits in Bubble Four", () => {
 
 describe("skills in saves", () => {
   it("round-trips the Wits and Foraging levels", () => {
-    const s = withResearch(7, { skills: { wits: 3 }, forage: { stored: 0, level: 2 } });
+    const s = withResearch(7, { skills: { wits: 3 }, forage: { stored: 0, level: 2, touchFood: 15 } });
     const loaded = parseSave(serializeSave(s, 1000), config);
     expect(loaded.ok && loaded.state.skills).toEqual({ wits: 3 });
     expect(loaded.ok && loaded.state.forage.level).toBe(2);
@@ -153,7 +153,7 @@ describe("skills in saves", () => {
     expect(loaded.ok && loaded.state.skills).toEqual({ wits: 0 });
   });
   it("levels above today's maximum are held at the maximum", () => {
-    const s = withResearch(0, { skills: { wits: 99 }, forage: { stored: 0, level: 99 } });
+    const s = withResearch(0, { skills: { wits: 99 }, forage: { stored: 0, level: 99, touchFood: 15 } });
     const loaded = parseSave(serializeSave(s, 1000), config);
     expect(loaded.ok && loaded.state.skills.wits).toBe(S.wits.maxLevel);
     expect(loaded.ok && loaded.state.forage.level).toBe(S.foraging.maxLevel);

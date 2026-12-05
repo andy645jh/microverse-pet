@@ -66,7 +66,7 @@ const EMOTE: Record<PetReaction, { glyph: string; color: string }> = {
 /** Under reduced motion the glyph stays still for this long, then disappears. */
 const STILL_EMOTE_MS = 900;
 /** B-09: how long the old form glows and trembles before it bursts. */
-const METAMORPHOSIS_CHARGE_MS = 900;
+const METAMORPHOSIS_CHARGE_MS = 1300;
 /** B-15: how long the old form glows and squashes before the new one grows in (ordinary evolution). */
 const EVOLVE_GATHER_MS = 280;
 
@@ -352,7 +352,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * B-09 metamorphosis, for entering a new life-cycle phase (about 2 s). The old form glows and
+   * B-09 metamorphosis, for entering a new life-cycle phase (about 3 s). The old form glows and
    * trembles, bursts into bubbles behind a white flash, and the new form pops out, sparkles and
    * cheers. Under reduced motion it is the plain instant swap.
    */
@@ -368,28 +368,40 @@ export class WorldScene extends Phaser.Scene {
     const centre = () => ({ x: this.cell.x, y: this.cell.y + r * 0.1 });
 
     // 1. Charging: a growing glow (WebGL) and a soft aura, while the old form trembles harder and harder.
-    const glow = old.preFX?.addGlow(0xffffff, 0, 0, false, 0.1, 12);
-    if (glow) this.tweens.add({ targets: glow, outerStrength: 6, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
+    const glow = old.preFX?.addGlow(0xffffff, 0, 0, false, 0.1, 14);
+    if (glow) this.tweens.add({ targets: glow, outerStrength: 9, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
     const aura = this.add.circle(centre().x, centre().y, r * 0.9, 0xffffff, 0);
-    this.tweens.add({ targets: aura, fillAlpha: 0.45, scale: 1.25, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
+    this.tweens.add({ targets: aura, fillAlpha: 0.6, scale: 1.5, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
     this.tweens.addCounter({
       from: 0,
       to: 1,
       duration: METAMORPHOSIS_CHARGE_MS,
       onUpdate: (tween) => {
         const v = tween.getValue() ?? 0;
-        if (old.active) old.setX(r * 0.05 * v * Math.sin(v * Math.PI * 2 * 7));
+        if (old.active) old.setX(r * 0.08 * v * Math.sin(v * Math.PI * 2 * 9));
       },
     });
+    // Bubbles drawn in towards the pet while it charges, and the view slowly closes in on it.
+    for (let i = 0; i < 10; i++) this.time.delayedCall(i * (METAMORPHOSIS_CHARGE_MS / 12), () => token === this.morphToken && this.inwardBubble());
+    const camera = this.cameras.main;
+    this.tweens.add({ targets: camera, zoom: 1.1, duration: METAMORPHOSIS_CHARGE_MS, ease: "Sine.easeIn" });
 
-    // 2. Burst: a white flash hides the swap; the old form pops into bubbles.
+    // 2. Burst: a white flash over the whole view hides the swap; a jolt, two rings, and the old form
+    // pops into bubbles.
     this.time.delayedCall(METAMORPHOSIS_CHARGE_MS, () => {
       this.tweens.add({ targets: aura, alpha: 0, duration: 300, onComplete: () => aura.destroy() });
+      this.tweens.add({ targets: camera, zoom: 1, duration: 700, ease: "Back.easeOut" });
       if (token !== this.morphToken) return; // a resize or another evolution took over
       const { x, y } = centre();
-      const flash = this.add.circle(x, y, r * 1.1, 0xffffff, 0.95);
-      this.tweens.add({ targets: flash, alpha: 0, scale: 1.6, duration: 550, ease: "Quad.easeOut", onComplete: () => flash.destroy() });
-      this.bubbleBurst(x, y);
+      const { width, height } = this.scale;
+      const flash = this.add.rectangle(width / 2, height / 2, width * 2, height * 2, 0xffffff, 0.85).setScrollFactor(0);
+      this.tweens.add({ targets: flash, alpha: 0, duration: 650, ease: "Quad.easeOut", onComplete: () => flash.destroy() });
+      camera.shake(260, 0.008);
+      [0, 140].forEach((delay) => {
+        const ring = this.add.circle(x, y, r * 0.6).setStrokeStyle(7, 0xffffff, 0.95);
+        this.tweens.add({ targets: ring, scale: 2.4, alpha: 0, delay, duration: 800, ease: "Cubic.easeOut", onComplete: () => ring.destroy() });
+      });
+      this.bubbleBurst(x, y, 30);
       old.destroy();
 
       // 3. The new form pops out, then breathes, sparkles and cheers.
@@ -412,6 +424,7 @@ export class WorldScene extends Phaser.Scene {
           this.startBreathing(next);
           if (token !== this.morphToken) return;
           this.sparkle();
+          this.badge("Metamorphosis!", 1.25);
           this.react("cheer");
         },
       });
@@ -419,8 +432,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Bubbles of every size flying out from (x, y) and fading. */
-  private bubbleBurst(x: number, y: number): void {
-    const count = 18;
+  private bubbleBurst(x: number, y: number, count = 18): void {
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + Phaser.Math.FloatBetween(-0.15, 0.15);
       const dist = this.radius * Phaser.Math.FloatBetween(1.1, 1.8);
@@ -502,19 +514,32 @@ export class WorldScene extends Phaser.Scene {
       const ring = this.add.circle(x, y, r * 0.7).setStrokeStyle(6, 0xffffff, 0.9);
       this.tweens.add({ targets: ring, scale: 1.9, alpha: 0, duration: 600, ease: "Cubic.easeOut", onComplete: () => ring.destroy() });
       this.sparkle();
-      this.stageBadge();
+      this.badge(`Stage ${this.stage}!`);
     });
   }
 
-  /** "Stage N!" rising above the pet and fading. */
-  private stageBadge(): void {
-    const img = this.creature;
-    if (!img) return;
-    const top = img.getBounds().top;
+  /** A bubble that drifts in from around the pet and vanishes into it (metamorphosis charge). */
+  private inwardBubble(): void {
+    const { x, y } = { x: this.cell.x, y: this.cell.y + this.radius * 0.1 };
+    const a = Phaser.Math.FloatBetween(0, Math.PI * 2);
+    const dist = this.radius * Phaser.Math.FloatBetween(1.4, 1.9);
+    const b = this.add.circle(x + Math.cos(a) * dist, y + Math.sin(a) * dist, Phaser.Math.Between(4, 8), 0xffffff, 0.3).setStrokeStyle(2, 0xffffff, 0.9);
+    this.tweens.add({ targets: b, x, y, scale: 0.3, alpha: 0, duration: 520, ease: "Cubic.easeIn", onComplete: () => b.destroy() });
+  }
+
+  /**
+   * A short label ("Stage N!", "Metamorphosis!") popping up above the pet, rising and fading. The
+   * World screen's toast waits until it is gone (EVOLUTION_TOAST_DELAY_MS in App.tsx).
+   */
+  private badge(label: string, size = 1): void {
+    if (!this.creature) return;
+    // The sprite canvas has a lot of empty space above the body, so anchor to the pet, not its bounds:
+    // just above the head of the early stages, and over the brow of the tall late ones.
+    const top = this.cell.y - this.radius * 0.95;
     const text = this.add
-      .text(this.cell.x, top - this.radius * 0.05, `Stage ${this.stage}!`, {
+      .text(this.cell.x, top - this.radius * 0.05, label, {
         fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: `${Math.max(18, Math.round(this.radius * 0.24))}px`,
+        fontSize: `${Math.max(18, Math.round(this.radius * 0.24 * size))}px`,
         fontStyle: "bold",
         color: "#123747",
         stroke: "#ffffff",

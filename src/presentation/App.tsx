@@ -38,6 +38,10 @@ const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle"
 const destinationOf = (view: View): (typeof DESTINATIONS)[number] =>
   view === "world" ? "World" : view === "skills" ? "Skills" : "Minigames";
 const TOAST_MS = 3500;
+/** When an evolution's toast appears: after the scene's badge (WorldScene.badge) has gone. */
+const EVOLUTION_TOAST_DELAY_MS = 1500;
+const METAMORPHOSIS_TOAST_DELAY_MS = 3200;
+const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
 const MOOD_WORD: Partial<Record<string, string>> = { sad: "Feeling down", happy: "Happy" };
 
@@ -116,27 +120,36 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
 
   // Announce evolutions and minigame rewards. These news messages take priority: a mood hint that
   // arrives while one is still showing (a feeding that evolves the pet and also cheers it up) waits.
+  // An evolution's toast waits for the scene's own "Stage N!" or "Metamorphosis!" badge to float away,
+  // so the two do not overlap; under reduced motion there is no badge animation and no wait.
   const newsUntil = useRef(0);
-  useEffect(
-    () =>
-      store.onEvent((e) => {
-        const announce = (text: string) => {
-          newsUntil.current = Date.now() + TOAST_MS;
-          setToast(text);
-        };
-        if (e.type === "PET_EVOLVED") {
-          const name = config.stages[e.to - 1]?.name ?? "a new form";
-          announce(metamorphosisInto(e.from, e.to, config) ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`);
-        }
-        if (e.type === "MINIGAME_COMPLETED") {
-          const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} ${FOOD}` : "", e.research > 0 ? `+${e.research} ${RESOURCE_NAME.research}` : ""];
-          announce(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
-        }
-        if (e.type === "MEDICINE_GIVEN") announce("Your pet feels better!");
-        if (e.type === "SKILL_LEARNED") announce(`Your pet learned ${skillName(e.skill)} ${e.level}!`);
-      }),
-    [store, config],
-  );
+  const pendingNews = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const unsubscribe = store.onEvent((e) => {
+      const announce = (text: string, delay = 0) => {
+        window.clearTimeout(pendingNews.current);
+        newsUntil.current = Date.now() + delay + TOAST_MS;
+        if (delay === 0) setToast(text);
+        else pendingNews.current = window.setTimeout(() => setToast(text), delay);
+      };
+      if (e.type === "PET_EVOLVED") {
+        const name = config.stages[e.to - 1]?.name ?? "a new form";
+        const metamorphosis = metamorphosisInto(e.from, e.to, config) !== null;
+        const delay = prefersReducedMotion() ? 0 : metamorphosis ? METAMORPHOSIS_TOAST_DELAY_MS : EVOLUTION_TOAST_DELAY_MS;
+        announce(metamorphosis ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`, delay);
+      }
+      if (e.type === "MINIGAME_COMPLETED") {
+        const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} ${FOOD}` : "", e.research > 0 ? `+${e.research} ${RESOURCE_NAME.research}` : ""];
+        announce(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
+      }
+      if (e.type === "MEDICINE_GIVEN") announce("Your pet feels better!");
+      if (e.type === "SKILL_LEARNED") announce(`Your pet learned ${skillName(e.skill)} ${e.level}!`);
+    });
+    return () => {
+      unsubscribe();
+      window.clearTimeout(pendingNews.current);
+    };
+  }, [store, config]);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), TOAST_MS);
