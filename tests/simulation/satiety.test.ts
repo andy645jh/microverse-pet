@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
-import { advance, advanceSatiety, getSatietyView } from "../../src/simulation";
+import { advance, advanceSatiety, getHealthView, getSatietyView } from "../../src/simulation";
 import { createGameStore } from "../../src/integration/gameStore";
 
 const cfg = MECHANICS_CONFIG;
@@ -98,7 +98,7 @@ describe("E-14 feeding restores satiety", () => {
 describe("E-15 getSatietyView", () => {
   const view = (v: number) => getSatietyView(withSatiety(v), cfg);
   it("reports percent and fraction", () => {
-    expect(view(80)).toEqual({ value: 80, max: 100, percent: 80, fraction: 0.8 });
+    expect(view(80)).toEqual({ value: 80, max: 100, percent: 80, fraction: 0.8, low: false });
   });
   it("rounds the percent for the label", () => {
     expect(view(79.6).percent).toBe(80);
@@ -110,5 +110,11 @@ describe("E-15 getSatietyView", () => {
   it("never shows outside 0..max", () => {
     expect(view(250).percent).toBe(100);
     expect(view(-5).percent).toBe(0);
+  });
+  it("is low exactly while the pet counts as hungry (G-12 gauge)", () => {
+    const t = cfg.needs.sickness.lowSatietyThreshold;
+    expect(view(t - 0.1).low).toBe(true);
+    expect(view(t).low).toBe(false);
+    for (const v of [0, t - 1, t, 100]) expect(view(v).low).toBe(getHealthView(withSatiety(v), cfg).hungry);
   });
 });

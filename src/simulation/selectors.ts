@@ -39,13 +39,16 @@ export interface SatietyView {
   readonly percent: number;
   /** 0..1 fill. */
   readonly fraction: number;
+  /** True while the pet counts as hungry (below the neglect level), as in getHealthView. */
+  readonly low: boolean;
 }
 
 export function getSatietyView(state: GameState, config: GameConfig): SatietyView {
   const { max } = config.needs.satiety;
   const value = Math.min(max, Math.max(0, state.needs.satiety));
   const fraction = max > 0 ? value / max : 0;
-  return { value, max, percent: Math.round(fraction * 100), fraction };
+  const low = state.needs.satiety < config.needs.sickness.lowSatietyThreshold;
+  return { value, max, percent: Math.round(fraction * 100), fraction, low };
 }
 
 /** What the Mood value needs, derived from state. */
@@ -55,13 +58,16 @@ export interface MoodView {
   /** Whole percent, 0 to 100, for the label. */
   readonly percent: number;
   readonly fraction: number;
+  /** Sad below sadBelow, happy from happyFrom, otherwise content (the mood alone, whatever else the pet shows). */
+  readonly level: "sad" | "content" | "happy";
 }
 
 export function getMoodView(state: GameState, config: GameConfig): MoodView {
-  const { max } = config.needs.mood;
+  const { max, sadBelow, happyFrom } = config.needs.mood;
   const value = Math.min(max, Math.max(0, state.needs.mood));
   const fraction = max > 0 ? value / max : 0;
-  return { value, max, percent: Math.round(fraction * 100), fraction };
+  const level = state.needs.mood < sadBelow ? "sad" : state.needs.mood >= happyFrom ? "happy" : "content";
+  return { value, max, percent: Math.round(fraction * 100), fraction, level };
 }
 
 /** What the Medicine button and the unwell label need, derived from state. */

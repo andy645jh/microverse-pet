@@ -13,6 +13,7 @@ import { FOOD, RESOURCE_NAME } from "./terms";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
+import { NeedGauges } from "./NeedGauges";
 import { SkillsPanel, skillName } from "./SkillsPanel";
 import { TopBar } from "./TopBar";
 import { WorldView, type ReactionCue } from "./WorldView";
@@ -48,7 +49,6 @@ const EVOLUTION_TOAST_DELAY_MS = 1500;
 const METAMORPHOSIS_TOAST_DELAY_MS = 3200;
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
-const MOOD_WORD: Partial<Record<string, string>> = { sad: "Feeling down", happy: "Happy" };
 
 export function App({ store, config, welcomeBack }: { store: GameStore; config: GameConfig; welcomeBack: AwaySummary | null }) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -231,29 +231,8 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
       <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} />
 
       {view === "world" && (
-        // Fullness, mood and health. G-12 slice 2 turns these into round gauges.
         <div className="mv-overlay mv-needs" style={{ top: headerHeight }}>
-          <div className="mv-pet">
-            <div
-              className={`mv-xp mv-fullness${health.hungry ? " mv-fullness-low" : ""}`}
-              role="progressbar"
-              aria-label="Fullness"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={fullness.percent}
-            >
-              <div className="mv-xp-fill mv-fullness-fill" style={{ width: `${fullness.fraction * 100}%` }} />
-            </div>
-            <span className="mv-xp-text">Fullness {fullness.percent}%</span>
-            <span className="mv-xp-text">
-              Mood {mood.percent}%{MOOD_WORD[look] ? ` · ${MOOD_WORD[look]}` : ""}
-            </span>
-            {health.sick && (
-              <span className="mv-xp-text mv-unwell" role="status">
-                Feeling unwell
-              </span>
-            )}
-          </div>
+          <NeedGauges fullness={fullness} mood={mood} sick={health.sick} />
         </div>
       )}
 

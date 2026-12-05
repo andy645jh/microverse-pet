@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MECHANICS_CONFIG } from "../support/mechanicsConfig";
 import { applyCommand, createInitialState, type GameState } from "../../src/game-core";
 import type { CatchResult } from "../../src/minigames";
-import { advance, advanceMood, advanceMoodAway, getMoodView, raiseMood } from "../../src/simulation";
+import { advance, advanceMood, advanceMoodAway, getMoodView, getPetLook, raiseMood } from "../../src/simulation";
 
 const cfg = MECHANICS_CONFIG;
 /** A state with chosen satiety and mood; everything else is a new game. */
@@ -166,7 +166,7 @@ describe("E-21 mood rises", () => {
 describe("E-22 getMoodView", () => {
   const view = (v: number) => getMoodView(make(v), cfg);
   it("reports percent and fraction", () => {
-    expect(view(80)).toEqual({ value: 80, max: 100, percent: 80, fraction: 0.8 });
+    expect(view(80)).toEqual({ value: 80, max: 100, percent: 80, fraction: 0.8, level: "happy" });
   });
   it("rounds the percent for the label", () => {
     expect(view(79.6).percent).toBe(80);
@@ -174,6 +174,18 @@ describe("E-22 getMoodView", () => {
   it("never shows outside 0..max", () => {
     expect(view(250).percent).toBe(100);
     expect(view(-5).percent).toBe(0);
+  });
+  it("gives the mood level for the gauge (G-12): sad below sadBelow, happy from happyFrom", () => {
+    const { sadBelow, happyFrom } = cfg.needs.mood;
+    expect(view(sadBelow - 0.1).level).toBe("sad");
+    expect(view(sadBelow).level).toBe("content");
+    expect(view(happyFrom - 0.1).level).toBe("content");
+    expect(view(happyFrom).level).toBe("happy");
+  });
+  it("the level matches what the pet looks like when nothing else is going on", () => {
+    const { sadBelow, happyFrom } = cfg.needs.mood;
+    expect(getPetLook(make(sadBelow - 1), cfg)).toBe(view(sadBelow - 1).level);
+    expect(getPetLook(make(happyFrom), cfg)).toBe(view(happyFrom).level);
   });
 });
 
