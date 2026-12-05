@@ -5,7 +5,7 @@ import { getPetWits } from "../game-core";
 import { getEvolutionView, getPetView, getTutorialHint, metamorphosisInto } from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
-import { BasketPanel } from "./BasketPanel";
+import { CareBar } from "./CareBar";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
 import { EvolutionPanel } from "./EvolutionPanel";
@@ -268,27 +268,15 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
                 onSkipAll={() => store.dispatch({ type: "SKIP_TUTORIAL" })}
               />
             )}
-            <div className="mv-actions">
-              <BasketPanel view={basket} highlight={hint === "basket"} onCollect={() => store.dispatch({ type: "COLLECT_BASKET" })} />
-              <button
-                type="button"
-                className={`mv-buy${hint === "feed" ? " mv-coach-target" : ""}`}
-                disabled={!pet.canFeed}
-                onClick={() => store.dispatch({ type: "FEED" })}
-              >
-                Feed: {pet.feedCost} {FOOD} for {pet.feedXp} XP
-              </button>
-              {health.sick && (
-                <button
-                  type="button"
-                  className="mv-buy"
-                  disabled={!health.canGiveMedicine}
-                  onClick={() => store.dispatch({ type: "GIVE_MEDICINE" })}
-                >
-                  Medicine: {health.medicineCost} {FOOD}
-                </button>
-              )}
-            </div>
+            <CareBar
+              pet={pet}
+              basket={basket}
+              health={health}
+              hint={hint}
+              onCollect={() => store.dispatch({ type: "COLLECT_BASKET" })}
+              onFeed={() => store.dispatch({ type: "FEED" })}
+              onMedicine={() => store.dispatch({ type: "GIVE_MEDICINE" })}
+            />
           </>
         )}
         <nav className="mv-nav" aria-label="Destinations">

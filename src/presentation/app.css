@@ -13,12 +13,6 @@
 .mv-top { top: 0; padding-top: max(10px, env(safe-area-inset-top)); }
 .mv-bottom { bottom: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 
-.mv-pill {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
-  border-radius: 999px; background: rgba(255, 255, 255, 0.82); color: var(--mv-ink);
-  box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
-  font-weight: 600; font-variant-numeric: tabular-nums;
-}
 /* G-12 slice 1: the top bar, one row. Level badge on the left, resource chips on the right. */
 .mv-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mv-icon { flex: none; display: block; }
@@ -111,7 +105,37 @@
 @keyframes mv-pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mv-toast { animation: none; } }
 
-.mv-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+/* G-12 slice 3: the care bar on Home. Big square buttons with depth: icon, label, a detail line (what
+   it gives, or why it is disabled) and a cost badge in the corner. */
+.mv-care { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+.mv-care-btn {
+  position: relative; width: 88px; min-height: 92px; padding: 8px 4px 7px; border: 0; border-radius: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: #fff; color: var(--mv-ink);
+  box-shadow: inset 0 -5px 0 rgba(18, 55, 71, 0.12), 0 4px 12px rgba(18, 55, 71, 0.18);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.mv-care-btn:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.12), 0 2px 6px rgba(18, 55, 71, 0.18); }
+.mv-care-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
+.mv-care-btn:disabled { background: rgba(255, 255, 255, 0.7); }
+.mv-care-btn:disabled .mv-care-icon, .mv-care-btn:disabled .mv-care-label { opacity: 0.5; }
+.mv-care-icon {
+  position: relative; overflow: hidden; width: 42px; height: 42px; border-radius: 14px;
+  display: grid; place-items: center; background: #e6f4f7;
+}
+.mv-care-icon .mv-icon { position: relative; }
+.mv-care-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--mv-biomass); transition: height 0.4s ease; }
+.mv-care-label { font-weight: 800; font-size: 0.85rem; line-height: 1.1; }
+.mv-care-detail { font-size: 0.7rem; font-weight: 700; color: #3f6573; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mv-care-cost {
+  position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 7px 2px 5px; border-radius: 999px; background: var(--mv-biomass); color: var(--mv-ink);
+  font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(18, 55, 71, 0.2);
+}
+.mv-care-full .mv-care-icon { box-shadow: 0 0 0 3px var(--mv-biomass); }
+.mv-care-full .mv-care-detail { color: #22764a; }
+.mv-care-alert .mv-care-icon { background: #e3f3cf; color: #3b6d11; }
+@media (prefers-reduced-motion: reduce) { .mv-care-btn, .mv-care-fill { transition: none; } }
 
 .mv-screen { position: absolute; inset: 0; background: linear-gradient(#d6f1f8, #6fc3e0); }
 /* The screen's content scrolls between the top and bottom bars (measured in App.tsx), never under them.

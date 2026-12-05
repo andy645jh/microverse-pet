@@ -297,10 +297,16 @@ describe("getHealthView", () => {
       hungry: false,
       medicineCost: 15,
       canGiveMedicine: false,
+      medicineShortBy: 0,
     });
   });
   it("sick but short of Biomass", () => {
     expect(getHealthView(make(50, { sick: true, biomass: 14 }), cfg).canGiveMedicine).toBe(false);
+  });
+  it("medicineShortBy says how much whole Food is still missing", () => {
+    expect(getHealthView(make(50, { sick: true, biomass: 14 }), cfg).medicineShortBy).toBe(1);
+    expect(getHealthView(make(50, { sick: true, biomass: 9.5 }), cfg).medicineShortBy).toBe(6);
+    expect(getHealthView(make(50, { sick: true, biomass: 15 }), cfg).medicineShortBy).toBe(0);
   });
   it("sick with enough Biomass", () => {
     expect(getHealthView(make(50, { sick: true, biomass: 15 }), cfg)).toEqual({
@@ -308,6 +314,7 @@ describe("getHealthView", () => {
       hungry: false,
       medicineCost: 15,
       canGiveMedicine: true,
+      medicineShortBy: 0,
     });
   });
   it("hungry means Fullness is below the neglect level (strictly: exactly at the level is not hungry)", () => {

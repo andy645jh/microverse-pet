@@ -101,4 +101,10 @@ describe("getPetView", () => {
     expect(getPetView(stateWith(pet(1, 0), 4), MECHANICS_CONFIG).canFeed).toBe(false);
     expect(getPetView(stateWith(pet(1, 0), 5), MECHANICS_CONFIG).canFeed).toBe(true);
   });
+  it("feedShortBy says how much whole Food is still missing (rounded up, 0 once it can feed)", () => {
+    expect(getPetView(stateWith(pet(1, 0), 0), MECHANICS_CONFIG).feedShortBy).toBe(5);
+    expect(getPetView(stateWith(pet(1, 0), 4.2), MECHANICS_CONFIG).feedShortBy).toBe(1);
+    expect(getPetView(stateWith(pet(1, 0), 5), MECHANICS_CONFIG).feedShortBy).toBe(0);
+    expect(getPetView(stateWith(pet(1, 0), 50), MECHANICS_CONFIG).feedShortBy).toBe(0);
+  });
 });

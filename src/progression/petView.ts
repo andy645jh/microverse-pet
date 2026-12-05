@@ -18,6 +18,8 @@ export interface PetView {
   readonly feedCost: number;
   readonly feedXp: number;
   readonly canFeed: boolean;
+  /** Whole Food still missing for a feeding (0 when the pet can be fed). */
+  readonly feedShortBy: number;
 }
 
 export function getPetView(state: GameState, config: GameConfig): PetView {
@@ -39,5 +41,6 @@ export function getPetView(state: GameState, config: GameConfig): PetView {
     feedCost: config.feed.biomassCost,
     feedXp: feedXpFor(state, config), // what a feeding gives right now (less while sick)
     canFeed: state.resources.biomass >= config.feed.biomassCost,
+    feedShortBy: Math.max(0, Math.ceil(config.feed.biomassCost - state.resources.biomass)),
   };
 }

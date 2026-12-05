@@ -78,13 +78,16 @@ export interface HealthView {
   readonly medicineCost: number;
   /** True when the pet is sick and there is enough Biomass for medicine. */
   readonly canGiveMedicine: boolean;
+  /** Whole Food still missing for medicine (0 when there is enough). */
+  readonly medicineShortBy: number;
 }
 
 export function getHealthView(state: GameState, config: GameConfig): HealthView {
   const medicineCost = config.needs.sickness.medicineCost;
   const sick = state.needs.sick;
   const hungry = state.needs.satiety < config.needs.sickness.lowSatietyThreshold;
-  return { sick, hungry, medicineCost, canGiveMedicine: sick && state.resources.biomass >= medicineCost };
+  const medicineShortBy = Math.max(0, Math.ceil(medicineCost - state.resources.biomass));
+  return { sick, hungry, medicineCost, canGiveMedicine: sick && medicineShortBy === 0, medicineShortBy };
 }
 
 /**
