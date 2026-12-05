@@ -6,7 +6,7 @@ const TEXT: Record<TutorialStepId, string> = {
   touch: `Touch your pet to gather ${FOOD}.`,
   feed: `You have enough ${FOOD}. Feed your pet: it fills it up and helps it grow.`,
   basket: `Your pet gathers ${FOOD} into its basket. Collect it.`,
-  minigames: "Minigames earn much more food. Open Minigames to play one.",
+  minigames: "Games earn much more food. Open Games to play one.",
 };
 
 interface Props {

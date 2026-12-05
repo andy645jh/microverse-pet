@@ -26,8 +26,8 @@ export function MinigamesPanel({ menus, onPlay }: Props) {
   const anyStartable = GAMES.some((g) => menus[g.id].canStart);
   const someoneActive = GAMES.some((g) => menus[g.id].hasActiveSession);
   return (
-    <section className="mv-card" aria-label="Minigames">
-      <h2 className="h5 mb-3">Minigames</h2>
+    <section className="mv-card" aria-label="Games">
+      <h2 className="h5 mb-3">Games</h2>
       <div className="d-flex flex-column gap-3">
         {GAMES.map((g) => {
           const menu = menus[g.id];

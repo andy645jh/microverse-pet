@@ -10,6 +10,8 @@ import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { FOOD, RESOURCE_NAME } from "./terms";
+import { Icon } from "./icons/Icon";
+import type { IconName } from "./icons/tablerIcons";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
@@ -32,17 +34,18 @@ function formatAway(seconds: number): string {
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 
-// Statistics is listed but not yet available (G-05).
-const DESTINATIONS = ["World", "Skills", "Minigames", "Evolution", "Statistics"] as const;
+// G-12 slice 4 (G-06 decision): the tab bar. Pet is listed but not yet available (its screen is slice 5, G-05).
+const DESTINATIONS = ["Home", "Skills", "Games", "Evolution", "Pet"] as const;
 type Destination = (typeof DESTINATIONS)[number];
-const AVAILABLE = new Set<string>(["World", "Skills", "Minigames", "Evolution"]);
+const AVAILABLE = new Set<string>(["Home", "Skills", "Games", "Evolution"]);
+const TAB_ICON: Record<Destination, IconName> = { Home: "home", Skills: "skills", Games: "games", Evolution: "evolution", Pet: "pet" };
 type View = "world" | "skills" | "minigames" | "evolution" | MinigameId;
 /** The view each available destination opens. */
-const DESTINATION_VIEW: Partial<Record<Destination, View>> = { World: "world", Skills: "skills", Minigames: "minigames", Evolution: "evolution" };
+const DESTINATION_VIEW: Partial<Record<Destination, View>> = { Home: "world", Skills: "skills", Games: "minigames", Evolution: "evolution" };
 const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };
-/** The bottom-bar destination a view belongs to (a game belongs to Minigames). */
+/** The tab a view belongs to (a game belongs to Games). */
 const destinationOf = (view: View): Destination =>
-  view === "world" ? "World" : view === "skills" ? "Skills" : view === "evolution" ? "Evolution" : "Minigames";
+  view === "world" ? "Home" : view === "skills" ? "Skills" : view === "evolution" ? "Evolution" : "Games";
 const TOAST_MS = 3500;
 /** When an evolution's toast appears: after the scene's badge (WorldScene.badge) has gone. */
 const EVOLUTION_TOAST_DELAY_MS = 1500;
@@ -284,16 +287,17 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
             <button
               key={d}
               type="button"
-              className={`mv-nav-btn${hint === "minigames" && d === "Minigames" ? " mv-coach-target" : ""}`}
+              className={`mv-nav-btn${hint === "minigames" && d === "Games" ? " mv-coach-target" : ""}`}
               disabled={!AVAILABLE.has(d)}
               aria-current={destinationOf(view) === d ? "page" : undefined}
-              title={AVAILABLE.has(d) ? undefined : "Not available yet"}
+              title={AVAILABLE.has(d) ? undefined : "Coming soon"}
               onClick={() => {
                 const target = DESTINATION_VIEW[d];
                 if (target) goTo(target);
               }}
             >
-              {d}
+              <Icon name={TAB_ICON[d]} size={22} />
+              <span className="mv-nav-label">{d}</span>
             </button>
           ))}
         </nav>

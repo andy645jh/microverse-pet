@@ -75,18 +75,26 @@
 
 .mv-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
 
-.mv-nav { display: flex; gap: 8px; justify-content: center; }
-.mv-nav-btn {
-  min-width: 64px; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 16px;
-  background: rgba(255, 255, 255, 0.85); color: var(--mv-ink); font-size: 0.78rem; font-weight: 600;
-  box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.1), 0 3px 10px rgba(18, 55, 71, 0.14);
+/* G-12 slice 4: the tab bar. One rounded tray; each tab an icon over its label. The current tab's icon
+   sits in an accent pill and its label is bold. */
+.mv-nav {
+  display: flex; justify-content: space-between; gap: 2px; width: min(100%, 520px); margin: 0 auto; padding: 5px;
+  border-radius: 24px; background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.08), 0 4px 14px rgba(18, 55, 71, 0.18);
 }
-.mv-nav-btn[aria-current="page"] { background: #fff; box-shadow: inset 0 -3px 0 var(--mv-accent), 0 3px 10px rgba(18, 55, 71, 0.18); }
-.mv-nav-btn:disabled { opacity: 0.55; }
-.mv-nav-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
-
-
-@media (max-width: 400px) { .mv-nav-btn { min-width: 0; flex: 1; padding: 6px 4px; font-size: 0.7rem; } }
+.mv-nav-btn {
+  flex: 1; min-width: 0; min-height: 54px; padding: 4px 2px; border: 0; border-radius: 18px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: #3f6573; font-size: 0.72rem; font-weight: 700;
+}
+.mv-nav-btn .mv-icon { width: 44px; height: 26px; padding: 2px 11px; border-radius: 999px; box-sizing: border-box; transition: background 0.15s ease; }
+.mv-nav-btn[aria-current="page"] { color: var(--mv-ink); font-weight: 800; }
+.mv-nav-btn[aria-current="page"] .mv-icon { background: var(--mv-accent); }
+.mv-nav-btn:not(:disabled):not([aria-current="page"]):hover .mv-icon { background: #e6f4f7; }
+.mv-nav-btn:disabled { opacity: 0.45; }
+.mv-nav-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: -1px; }
+.mv-nav-label { line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .mv-nav-btn .mv-icon { transition: none; } }
 
 .mv-sheet {
   background: rgba(255, 255, 255, 0.92); color: var(--mv-ink); border-radius: 20px; padding: 12px 14px;
