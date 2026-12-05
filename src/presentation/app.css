@@ -20,7 +20,9 @@
   display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 260px; padding: 4px 12px 4px 4px;
   border-radius: 999px; background: rgba(255, 255, 255, 0.9);
   box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
+  border: 0; color: var(--mv-ink); font: inherit; text-align: left; cursor: pointer;
 }
+.mv-level:focus-visible, .mv-gauge:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
 .mv-level-num {
   flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
   background: var(--mv-accent); color: var(--mv-ink); font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums;
@@ -53,6 +55,7 @@
 .mv-gauge {
   position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, 0.9);
   box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
+  border: 0; padding: 0; color: var(--mv-ink); cursor: pointer;
 }
 .mv-gauge-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mv-gauge-ring circle { fill: none; stroke-width: 6; }
@@ -243,3 +246,28 @@
 .mv-coach-target { position: relative; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--mv-energy); animation: mv-coach-pulse 1.4s ease-in-out infinite; }
 @keyframes mv-coach-pulse { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgba(242, 198, 109, 0.55); } }
 @media (prefers-reduced-motion: reduce) { .mv-coach-target { animation: none; } }
+
+/* G-12 slice 5 (G-05): the Pet screen. The pet large on a soft disc, name, stage and XP, then one row
+   per value the game keeps. */
+.mv-pet-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 12px; }
+.mv-pet-img {
+  width: 148px; height: 148px; object-fit: contain; border-radius: 50%; padding: 10px;
+  background: radial-gradient(circle at 50% 40%, #e9f8fb, #c4e9f3); box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.08);
+}
+.mv-pet-name { font-size: 1.3rem; font-weight: 800; margin: 8px 0 0; }
+.mv-pet-stage { margin: 0 0 8px; color: #3f6573; font-weight: 700; font-size: 0.85rem; }
+.mv-pet-bar { width: min(100%, 280px); height: 12px; border-radius: 999px; background: #dcecf0; overflow: hidden; }
+.mv-pet-fill { display: block; height: 100%; border-radius: 999px; background: var(--mv-accent); transition: width 0.4s ease; }
+.mv-pet-xp { margin: 4px 0 0; font-size: 0.78rem; font-weight: 700; color: #3f6573; font-variant-numeric: tabular-nums; }
+.mv-pet-rows { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.mv-pet-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px 6px 6px;
+  border-radius: 14px; background: #f1f8fa;
+}
+.mv-pet-row dt { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+.mv-pet-row dd { margin: 0; font-weight: 700; font-size: 0.85rem; text-align: right; font-variant-numeric: tabular-nums; }
+.mv-pet-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08); }
+.mv-pet-low dd { color: #b4561b; }
+.mv-pet-low .mv-pet-icon { background: #fde7d4; color: #b4561b; }
+.mv-pet-happy .mv-pet-icon { background: #fbefcf; color: #8a6514; }
+@media (prefers-reduced-motion: reduce) { .mv-pet-fill { transition: none; } }

@@ -201,8 +201,9 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
     - **Testing:** on the dev server, add `?speed=60` to the address (one real minute counts as an hour; the tab title shows [x60]). Idle detection still uses real minutes: keep moving the mouse during a long test, or the away rules take over.
     - **Tests:** 34 files, 501 tests pass; typecheck and build clean. Rules tests now use a fixed `tests/support/mechanicsConfig.ts` (the old numbers), so retuning does not break them; the new `tests/simulation/pacing.test.ts` checks the once-a-day promises against the real config; new ticker and touch-pool tests. Seen in the preview at ?speed=60 (touch pool stops at 15 Food, Energy 60, Skills shows food an hour). **Owner check pending:** play for a few real days, and say whether two weeks to adult and six rounds a day feel right
 - [ ] **E-34** Decide whether cleanliness and the clean and play actions from the reference layout are added (open decision Q-04)
-- [ ] **E-35** Needs appear on the Statistics screen when that screen exists (G-05)
+- [~] **E-35** Needs appear on the Statistics screen when that screen exists (G-05)
   - 2026-12-04: covered by the Pet screen (G-12 slice 5)
+  - Written 2026-12-04 with G-12 slice 5: the Pet screen shows Fullness and Mood (percent, and "hungry", "sad" or "happy") and Health (Well or Unwell), from the same selectors as Home. Owner check pending
 
 ## F. Saving and persistence
 
@@ -224,8 +225,9 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-02** Review the whole screen against `docs/layout.PNG` and adjust: spacing, buttons, habitat details
 - [ ] **G-03** Desktop layout: compact low-emphasis navigation and an optional side or drawer panel, as in the handoff
 - [ ] **G-04** Settings screen: reset, sound, reduced motion, text size
-- [ ] **G-05** Statistics screen (only values that exist in state)
+- [~] **G-05** Statistics screen (only values that exist in state)
   - 2026-12-04: becomes the **Pet** profile screen of the G-12 plan (slice 5): sprite, name, stage, XP, Fullness, Mood, Health, skill levels, basket rate
+  - Written 2026-12-04 (G-12 slice 5): `getPetProfileView` in `src/progression/profileView.ts` (5 tests in `tests/progression/profileView.test.ts`) and `src/presentation/PetPanel.tsx`. Opened from the Pet tab, the level badge or either gauge. Owner check pending
 - [~] **G-06** Navigation: decide the final destinations (World, Care, Minigames, Skills, Evolution, Statistics) and remove the placeholder "Organisms"
   - 2026-12-03: "Organisms" replaced by Skills. Care, Evolution and Statistics still to decide.
   - Status 2026-12-03: kept `[~]` because it waits on an owner decision, not on a test or a browser check. Today the bottom navigation shows World, Skills and Minigames (working) and Evolution and Statistics (listed, not yet available; `App.tsx`). There is no Care destination: feeding and medicine are on the World screen. To close it, the owner decides the final list (for example: keep care on World, build Evolution as B-10 and Statistics as G-05).
@@ -244,6 +246,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
   - **Slice 2 written 2026-12-04 (need gauges):** on Home, down the left edge under the top bar: Fullness and Mood as round gauges (a ring filled to the value, an icon and the percentage). The ring turns orange when the pet is hungry (below the sickness threshold) or sad, gold when happy, and the mood icon turns into a sad face when sad. Screen readers hear "Fullness, 12%, hungry". An "Unwell" badge shows only while the pet is sick. New selector fields `SatietyView.low` and `MoodView.level` (sad, content, happy) with tests; new `src/presentation/NeedGauges.tsx`; the old bars and captions are gone. Also fixed the owner's report "many buttons in the bottom of the page, when it's a mobile screen, it overlaps a bit with evolution and skills popups": Skills, Evolution and the minigame screens now stop 12 px above the tab buttons, and their last 18 px fade out, so a cut-off card reads as "more below" instead of sitting on the buttons. Typecheck, 35 files and 513 tests pass, build clean. Seen in the in-app preview on a phone-sized window (normal; hungry, sad and sick) and on desktop; owner check pending
   - **Slice 3 written 2026-12-04 (care bar):** on Home the basket pill, Collect button and "Feed: 10 Food for 10 XP" became big square buttons with depth: **Basket** (the icon fills up green as food gathers, "27/60" under it, a green ring and "full" when full; tap to collect), **Feed** (a "10" cost badge in the corner, "+10 XP" under it) and **Medicine** (only while sick, cost badge, "Cure"). A disabled button says why on its own line ("Need 6 more"), and the screen reader hears the whole sentence ("Feed: 10 Food for 5 XP. Need 6 more Food"). The G-07 tip rings now sit on the Basket and Feed buttons. New selector fields `PetView.feedShortBy` and `HealthView.medicineShortBy` (whole Food still missing, rounded up) with tests; new `src/presentation/CareBar.tsx`; `BasketPanel.tsx` and the unused `.mv-pill` and `.mv-actions` styles removed. Typecheck, 35 files and 515 tests pass, build clean. Seen in the in-app preview on a phone-sized window (collect and feed work; full basket, not enough Food, sick with Medicine; the Basket and Feed tip rings) and on desktop; owner check pending
   - **Slice 4 written 2026-12-04 (tab bar and names):** the five loose buttons became one rounded tray of tabs, each an icon over its label: **Home, Skills, Games, Evolution, Pet** (were World, Skills, Minigames, Evolution, Statistics). The current tab's icon sits in a coloured pill and its label is bold. Pet is greyed out ("Coming soon") until its screen is built in slice 5. The Minigames screen title and the first-time tip now say "Games". Presentation only, no new tests. Typecheck, 35 files and 515 tests pass, build clean. Seen in the in-app preview on a phone-sized window (Home, Games and Evolution tabs) and on desktop; owner check pending. This settles the G-06 naming decision once the owner has checked it
+  - **Slice 5 written 2026-12-04 (Pet screen, G-05 and E-35):** the Pet tab now opens the pet's profile: the pet large on a soft disc, its name, "Stage 12 of 15 · Limbed larva" and the XP bar with "60 / 270 XP to the next stage", then one row each for Fullness, Mood, Health, Foraging and Wits levels, the basket ("5 food an hour, holds 60") and total XP. Hungry, sad and unwell rows turn orange. Tapping the level badge or either gauge on Home also opens it (they are buttons now; a screen reader hears "Fullness 60%. Open the Pet screen"). Rules in the new pure selector `getPetProfileView` with 5 tests; the phase names and the stage picture path moved to `terms.ts` and `stageImage.ts` so Evolution and Pet share them. Typecheck, 36 files and 521 tests pass, build clean. Seen in the in-app preview on a phone-sized window (normal; hungry, sad and sick with Foraging 2; opened from a gauge and from the level badge) and on desktop; owner check pending
 
 ## H. Windows desktop presence
 
@@ -296,14 +299,14 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Pet and evolution (B) | 6 | 4 | 5 |
 | Economy (C) | 5 | 1 | 3 |
 | Minigames (D) | 4 | 0 | 8 |
-| Care needs (E) | 20 | 3 | 2 |
+| Care needs (E) | 20 | 4 | 1 |
 | Saving (F) | 5 | 0 | 5 |
-| Visuals (G) | 1 | 2 | 10 |
+| Visuals (G) | 1 | 3 | 9 |
 | Desktop (H) | 0 | 0 | 8 |
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 55 done, 11 written and awaiting a check, 55 pending (121 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 55 done, 13 written and awaiting a check, 53 pending (121 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

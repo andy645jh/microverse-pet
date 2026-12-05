@@ -1,16 +1,7 @@
-import type { PhaseId } from "../config/gameConfig";
 import type { EvolutionStageView, EvolutionView } from "../progression";
+import { PHASE_NAME } from "./terms";
+import { stageImage } from "./stageImage";
 
-/** Player-facing names of the life-cycle phases. */
-const PHASE_NAME: Record<PhaseId, string> = {
-  cell: "Single cell",
-  colony: "Colony",
-  tadpole: "Tadpole",
-  larva: "Limbed larva",
-  juvenile: "Juvenile and adult",
-};
-
-const stageImage = (id: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(id).padStart(2, "0")}.png`;
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
 interface Props {

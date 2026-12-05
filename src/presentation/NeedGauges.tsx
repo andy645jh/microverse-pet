@@ -17,21 +17,20 @@ interface GaugeProps {
   fraction: number;
   tone: Tone;
   kind: "fullness" | "mood";
+  onClick: () => void;
 }
 
-/** A round gauge: a ring filled to the value, an icon and the percentage in the middle. */
-function Gauge({ label, word, icon, percent, fraction, tone, kind }: GaugeProps) {
+/** A round gauge: a ring filled to the value, an icon and the percentage in the middle. A button that
+ * opens the Pet screen; its name reads the value ("Fullness 12%, hungry"). */
+function Gauge({ label, word, icon, percent, fraction, tone, kind, onClick }: GaugeProps) {
   const filled = Math.max(0, Math.min(1, fraction)) * C;
   return (
-    <div
+    <button
+      type="button"
       className={`mv-gauge mv-gauge-${kind} mv-gauge-${tone}`}
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      aria-valuetext={word ? `${percent}%, ${word}` : `${percent}%`}
+      aria-label={`${label} ${percent}%${word ? `, ${word}` : ""}. Open the Pet screen`}
       title={word ? `${label} ${percent}% (${word})` : `${label} ${percent}%`}
+      onClick={onClick}
     >
       <svg className="mv-gauge-ring" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
         <circle className="mv-gauge-track" cx="28" cy="28" r={R} />
@@ -41,7 +40,7 @@ function Gauge({ label, word, icon, percent, fraction, tone, kind }: GaugeProps)
         <Icon name={icon} size={18} />
         <span className="mv-gauge-num">{percent}%</span>
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -49,13 +48,15 @@ interface Props {
   fullness: SatietyView;
   mood: MoodView;
   sick: boolean;
+  /** Tapping a gauge opens the Pet screen (G-12 slice 5). */
+  onOpenPet: () => void;
 }
 
 /**
  * G-12 slice 2: the pet's needs on Home, down the left edge. Fullness and Mood as round gauges (the
  * ring's colour and the mood face show the state), and an "Unwell" badge only while the pet is sick.
  */
-export function NeedGauges({ fullness, mood, sick }: Props) {
+export function NeedGauges({ fullness, mood, sick, onOpenPet }: Props) {
   return (
     <div className="mv-gauges">
       <Gauge
@@ -66,6 +67,7 @@ export function NeedGauges({ fullness, mood, sick }: Props) {
         percent={fullness.percent}
         fraction={fullness.fraction}
         tone={fullness.low ? "low" : "ok"}
+        onClick={onOpenPet}
       />
       <Gauge
         kind="mood"
@@ -75,6 +77,7 @@ export function NeedGauges({ fullness, mood, sick }: Props) {
         percent={mood.percent}
         fraction={mood.fraction}
         tone={mood.level === "sad" ? "low" : mood.level === "happy" ? "happy" : "ok"}
+        onClick={onOpenPet}
       />
       {sick && (
         <span className="mv-sick" role="status">

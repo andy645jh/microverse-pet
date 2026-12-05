@@ -17,46 +17,34 @@ interface Props {
   pet: PetView;
   stageCount: number;
   resources: Resources;
+  /** Tapping the level badge opens the Pet screen (G-12 slice 5). */
+  onOpenPet: () => void;
 }
 
 /**
  * G-12 slice 1: the top bar, always one row. Left, the level badge: the stage number, the pet's name
- * and the XP bar in one pill. Right, one chip per resource: an icon and the amount (the name is there
- * for screen readers and as a tooltip).
+ * and the XP bar in one pill; it is a button that opens the Pet screen. Right, one chip per resource:
+ * an icon and the amount (the name is there for screen readers and as a tooltip).
  */
-export const TopBar = forwardRef<HTMLElement, Props>(function TopBar({ pet, stageCount, resources }, ref) {
+export const TopBar = forwardRef<HTMLElement, Props>(function TopBar({ pet, stageCount, resources, onOpenPet }, ref) {
   const xpText = pet.isMaxStage ? "Max" : `${fmt(pet.xpIntoStage)}/${fmt(pet.xpForNextStage ?? 0)}`;
+  const label = `Stage ${pet.stage} of ${stageCount}: ${pet.name}, ${pet.isMaxStage ? "fully evolved" : `${xpText} XP`}. Open the Pet screen`;
   return (
     <header ref={ref} className="mv-overlay mv-top mv-topbar">
-      <div className="mv-level" title={`Stage ${pet.stage} of ${stageCount}: ${pet.name}`}>
+      <button type="button" className="mv-level" aria-label={label} title={`Stage ${pet.stage} of ${stageCount}: ${pet.name}`} onClick={onOpenPet}>
         <span className="mv-level-num" aria-hidden="true">
           {pet.stage}
         </span>
-        <span className="mv-level-body">
-          <span className="mv-level-name">
-            <span className="visually-hidden">
-              Stage {pet.stage} of {stageCount}:{" "}
-            </span>
-            {pet.name}
-          </span>
+        <span className="mv-level-body" aria-hidden="true">
+          <span className="mv-level-name">{pet.name}</span>
           <span className="mv-level-xp">
-            <span
-              className="mv-level-bar"
-              role="progressbar"
-              aria-label="Evolution progress"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(pet.progress * 100)}
-              aria-valuetext={pet.isMaxStage ? "Fully evolved" : `${xpText} XP`}
-            >
+            <span className="mv-level-bar">
               <span className="mv-level-fill" style={{ width: `${pet.progress * 100}%` }} />
             </span>
-            <span className="mv-level-text" aria-hidden="true">
-              {xpText}
-            </span>
+            <span className="mv-level-text">{xpText}</span>
           </span>
         </span>
-      </div>
+      </button>
       <div className="mv-chips" role="group" aria-label="Resources">
         {RESOURCES.map((r) => (
           <span className="mv-chip" key={r.id} title={RESOURCE_NAME[r.id]}>
