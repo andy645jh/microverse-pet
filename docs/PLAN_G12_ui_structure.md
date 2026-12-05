@@ -76,6 +76,8 @@ The welcome-back card stays a centred card over everything (restyled in slice 7)
 
 ## 6. Order of work (each slice is playable and checked on a phone-sized window and on desktop)
 
+Status 2026-12-04: all eight slices written (notes per slice under G-12 in `docs/TASKS.md`); owner check pending.
+
 1. **Top bar:** level badge and icon resource chips in one row; remove the loose XP caption. *Done
    when* the top bar is one row at 375 px wide and every value has an accessible name.
 2. **Need gauges:** Fullness, Mood and Sick as round gauges; remove the old bar and captions. *Done

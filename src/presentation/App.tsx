@@ -193,6 +193,9 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
     <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px`, "--mv-bottom-h": `${footerHeight}px` } as CSSProperties}>
       <WorldView stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
+      {/* The top bar comes before the screens so keyboard focus meets it first, as the eye does (G-08). */}
+      <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} onOpenPet={() => goTo("pet")} />
+
       {screen && (
         <div className="mv-screen">
           <div className="mv-screen-scroll">
@@ -222,8 +225,6 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
           </div>
         </div>
       )}
-
-      <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} onOpenPet={() => goTo("pet")} />
 
       {view === "world" && (
         <div className="mv-overlay mv-needs" style={{ top: headerHeight }}>

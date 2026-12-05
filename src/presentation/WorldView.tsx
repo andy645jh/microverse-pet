@@ -47,7 +47,17 @@ export function WorldView({ stage, phase, look, reaction, onCellClick }: Props) 
       scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
       scene: s,
     });
+    // G-12 slice 8: after the window shrank and grew again, Phaser had recorded the new host size but
+    // left the canvas at the old one (its own check saw "no change" and skipped the redraw). Watch the
+    // host, and redraw whenever the canvas size differs from it.
+    const observer = new ResizeObserver(() => {
+      const scale = game.scale;
+      scale.getParentBounds();
+      if (scale.displaySize.width !== scale.parentSize.width || scale.displaySize.height !== scale.parentSize.height) scale.refresh();
+    });
+    observer.observe(host.current);
     return () => {
+      observer.disconnect();
       scene.current = null;
       game.destroy(true);
     };

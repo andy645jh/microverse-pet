@@ -53,7 +53,8 @@ export function WelcomeCard({ summary, stage, onClose }: Props) {
             </ul>
           )}
         </div>
-        <button type="button" className="mv-buy" onClick={onClose}>
+        {/* Focus starts on the card, so keyboard and screen-reader users meet it first (G-08). */}
+        <button type="button" className="mv-buy" onClick={onClose} autoFocus>
           Nice!
         </button>
       </section>
