@@ -1,7 +1,7 @@
 import type { EvolutionStageView, EvolutionView } from "../progression";
 import { PHASE_NAME } from "./terms";
 import { ScreenHeader } from "./ScreenHeader";
-import { stageImage } from "./stageImage";
+import { stageIcon } from "./stageImage";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
@@ -11,7 +11,7 @@ interface Props {
   progress: number;
 }
 
-function StageCard({ stage, progress }: { stage: EvolutionStageView; progress: number }) {
+function StageCard({ stage, species, progress }: { stage: EvolutionStageView; species: string; progress: number }) {
   const label =
     stage.status === "locked"
       ? `Stage ${stage.id}: not discovered yet`
@@ -19,7 +19,7 @@ function StageCard({ stage, progress }: { stage: EvolutionStageView; progress: n
   return (
     <li className={`mv-evo-stage mv-evo-${stage.status}`} aria-label={label} aria-current={stage.status === "current" ? "step" : undefined}>
       <span className="mv-evo-num">{stage.id}</span>
-      <img className="mv-evo-img" src={stageImage(stage.id)} alt="" draggable={false} />
+      <img className="mv-evo-img" src={stageIcon(species, stage.id)} alt="" draggable={false} />
       <span className="mv-evo-name">{stage.name ?? "???"}</span>
       {stage.status === "current" && (
         <span className="mv-evo-bar" aria-hidden="true">
@@ -70,7 +70,7 @@ export function EvolutionPanel({ view, progress }: Props) {
             </h3>
             <ol className="mv-evo-grid">
               {phase.stages.map((s) => (
-                <StageCard key={s.id} stage={s} progress={progress} />
+                <StageCard key={s.id} stage={s} species={view.species} progress={progress} />
               ))}
             </ol>
           </div>

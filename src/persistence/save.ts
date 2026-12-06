@@ -39,6 +39,10 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   ) {
     return null;
   }
+  // The kind of pet: null (still an egg) or a kind id. A kind this version does not know (from a newer
+  // game, or one taken out) becomes the first kind, so the pet is kept rather than lost.
+  if (pet.species !== null && typeof pet.species !== "string") return null;
+  const species = pet.species === null ? null : config.species.some((s) => s.id === pet.species) ? pet.species : (config.species[0]?.id ?? null);
   const tutorialDone = sanitizeTutorialDone(tutorial.done);
   if (tutorialDone === null) return null;
   const dailyState = sanitizeDaily(daily, config);
@@ -75,7 +79,7 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   return {
     schemaVersion: 1,
     resources: { biomass, energy: Math.min(energy, config.energy.capacity), research },
-    pet: { stage, xp: Math.max(xp, stageDef.xpRequired) },
+    pet: { stage, xp: Math.max(xp, stageDef.xpRequired), species },
     forage: { stored: Math.min(stored, basketCapacity), level: forageLevel, touchFood: Math.min(touchFood, config.forage.touchPool.max) },
     needs: {
       satiety: Math.min(satiety, config.needs.satiety.max),

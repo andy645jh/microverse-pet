@@ -426,3 +426,56 @@ button { font-family: inherit; }
   .mv-level-text { display: none; }
 }
 .mv-gear[aria-current="page"] { background: var(--mv-accent); box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.18), 0 3px 10px rgba(18, 55, 71, 0.14); }
+
+/* The egg a new game starts with (more than one kind of pet). */
+.mv-egg-screen {
+  height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; color: var(--mv-ink);
+  background: radial-gradient(ellipse at 50% 30%, #d9f3f9 0%, #a9e0ee 45%, #6fc3dc 100%);
+}
+.mv-egg-card { width: min(100%, 360px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.mv-egg-title { margin: 0; font-size: 1.45rem; font-weight: 900; }
+.mv-egg-text { margin: 0 0 8px; font-weight: 700; color: var(--mv-muted); min-height: 2.6em; }
+.mv-egg {
+  position: relative; width: 150px; height: 190px; margin: 12px 0 4px; padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+}
+.mv-egg:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 6px; }
+.mv-egg:disabled { cursor: default; }
+.mv-egg-shell {
+  position: absolute; inset: 0; display: block; border-radius: inherit;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95) 0 10%, transparent 11%),
+    radial-gradient(circle at 68% 62%, rgba(117, 214, 208, 0.45) 0 7%, transparent 8%),
+    radial-gradient(circle at 34% 72%, rgba(131, 184, 244, 0.4) 0 6%, transparent 7%),
+    radial-gradient(circle at 62% 28%, rgba(131, 184, 244, 0.35) 0 5%, transparent 6%),
+    radial-gradient(ellipse at 40% 35%, #ffffff 0%, #eaf7fb 45%, #c4e6f0 100%);
+  box-shadow: inset -10px -14px 0 rgba(18, 55, 71, 0.08), 0 12px 0 -4px rgba(18, 55, 71, 0.12);
+  animation: mv-egg-idle 2.6s ease-in-out infinite; transform-origin: 50% 90%;
+}
+.mv-egg-shell.mv-egg-shake { animation: mv-egg-shake 0.45s ease-out, mv-egg-idle 2.6s ease-in-out 0.45s infinite; }
+.mv-egg-cracks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mv-egg-crack { fill: none; stroke: #2b7fb8; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.mv-egg-crack-1 .mv-egg-crack-a,
+.mv-egg-crack-2 .mv-egg-crack-a, .mv-egg-crack-2 .mv-egg-crack-b,
+.mv-egg-crack-3 .mv-egg-crack { opacity: 1; }
+.mv-egg-burst .mv-egg-shell { animation: mv-egg-burst 0.65s ease-in forwards; }
+.mv-egg-dots { display: flex; gap: 8px; margin: 6px 0 0; }
+.mv-egg-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(18, 55, 71, 0.18); }
+.mv-egg-dot-on { background: var(--mv-ink); }
+.mv-egg-reveal { animation: mv-pop 0.35s ease-out; }
+.mv-egg-pet {
+  width: 150px; height: 150px; object-fit: contain; border-radius: 50%; padding: 14px; margin-bottom: 6px;
+  background: radial-gradient(circle at 50% 40%, #e9f8fb, #c4e9f3); box-shadow: var(--mv-depth);
+}
+@keyframes mv-egg-idle { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-3deg); } 60% { transform: rotate(3deg); } }
+@keyframes mv-egg-shake {
+  0% { transform: rotate(0) scale(1); } 20% { transform: rotate(-9deg) scale(1.04, 0.96); } 45% { transform: rotate(8deg); }
+  70% { transform: rotate(-4deg); } 100% { transform: rotate(0) scale(1); }
+}
+@keyframes mv-egg-burst {
+  0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(1.12, 0.92); filter: brightness(1.15); }
+  100% { transform: scale(1.5); opacity: 0; filter: brightness(1.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-egg-shell, .mv-egg-shell.mv-egg-shake, .mv-egg-burst .mv-egg-shell, .mv-egg-reveal { animation: none; }
+}

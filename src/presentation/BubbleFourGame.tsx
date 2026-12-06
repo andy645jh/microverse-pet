@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { stageImage } from "./stageImage";
 import type { GameConfig } from "../config/gameConfig";
 import {
   COLUMNS,
@@ -19,6 +20,8 @@ interface Props {
   config: GameConfig;
   /** Current pet stage: the pet is the opponent. */
   stage: number;
+  /** The kind of pet, for its picture. */
+  species: string;
   /** The session this game belongs to: it seeds the pet's choices, so the game core can replay the game. */
   sessionId: number;
   /** The pet's Wits level, the same one the game core uses (getPetWits). */
@@ -28,13 +31,12 @@ interface Props {
 }
 
 const PET_THINK_MS = 650;
-const petUrl = (stage: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(stage).padStart(2, "0")}.png`;
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const OUTCOME_TEXT = { win: "You won!", loss: "Your pet won!", draw: "A draw!" } as const;
 
 /** Bubble Four: four in a row against the pet. All rules live in src/minigames; this only draws and sends input. */
-export function BubbleFourGame({ config, stage, sessionId, wits, onCollect, onQuit }: Props) {
+export function BubbleFourGame({ config, stage, species, sessionId, wits, onCollect, onQuit }: Props) {
   const [game, setGame] = useState(() => createBubbleFour(seedForSession(sessionId), wits));
   const [cursor, setCursor] = useState(Math.floor(COLUMNS / 2));
   const cursorRef = useRef(cursor);
@@ -98,7 +100,7 @@ export function BubbleFourGame({ config, stage, sessionId, wits, onCollect, onQu
       />
       <div className="mv-card">
         <div className="d-flex align-items-center gap-2 mb-2">
-          <img src={petUrl(stage)} alt="" aria-hidden="true" className="mv-b4-pet" />
+          <img src={stageImage(species, stage)} alt="" aria-hidden="true" className="mv-b4-pet" />
           <div className="flex-grow-1">
             <div className="fw-semibold">Against your pet</div>
             <div className="small">

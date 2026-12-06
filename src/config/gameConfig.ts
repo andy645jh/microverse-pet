@@ -6,10 +6,25 @@
 /** Life-cycle phases of the pet (frog-like: cell, colony, tadpole, limbed larva, juvenile/adult). */
 export type PhaseId = "cell" | "colony" | "tadpole" | "larva" | "juvenile";
 
+/**
+ * One kind of pet. Every kind grows along the same stages (config.stages: phases and XP), so balance is
+ * shared; a kind brings its own art and names. To add one: put its 15 sprites in
+ * public/assets/pets/<id>/ (stage-01.png to stage-15.png) and add an entry to config.species.
+ */
+export interface SpeciesDef {
+  /** Folder name under public/assets/pets/ and the value stored in the save. Never rename once shipped. */
+  readonly id: string;
+  /** What the player calls this kind of pet ("Aqua"). */
+  readonly name: string;
+  /** The name of each stage, in stage order (one per entry in config.stages). */
+  readonly stageNames: readonly string[];
+  /** How likely the egg is to hold this kind, relative to the others (1 = as likely as a weight-1 kind). */
+  readonly weight: number;
+}
+
 export interface StageDef {
   /** 1-based and sequential; matches the sprite stage-XX.png. */
   readonly id: number;
-  readonly name: string;
   readonly phase: PhaseId;
   /** TOTAL XP at which the pet reaches this stage (stage 1 is 0). Provisional. */
   readonly xpRequired: number;
@@ -273,16 +288,13 @@ export interface GameConfig {
   /** D-10 daily goals. */
   readonly daily: DailyGoalsConfig;
   readonly stages: readonly StageDef[];
+  /** The kinds of pet an egg can hold. The first is also the kind of saves made before kinds existed. */
+  readonly species: readonly SpeciesDef[];
   /** Feeding spends Biomass and gives XP. Provisional. */
   readonly feed: { readonly biomassCost: number; readonly xp: number };
 }
 
-const stage = (
-  id: number,
-  name: string,
-  phase: PhaseId,
-  xpRequired: number,
-): StageDef => ({ id, name, phase, xpRequired });
+const stage = (id: number, phase: PhaseId, xpRequired: number): StageDef => ({ id, phase, xpRequired });
 
 export const DEFAULT_CONFIG: GameConfig = {
   // E-33 pacing (2026-12-04): tuned for a busy player who may open the game ONCE A DAY. A daily player
@@ -399,21 +411,45 @@ export const DEFAULT_CONFIG: GameConfig = {
     wits: { maxLevel: 5, costs: [15, 30, 45, 60, 75] },
   },
   stages: [
-    stage(1, "Bubble Cell", "cell", 0),
-    stage(2, "Bumpy Cell", "cell", 20),
-    stage(3, "Wiggle Cell", "cell", 50),
-    stage(4, "Cell Cluster", "colony", 90),
-    stage(5, "Wispy Colony", "colony", 140),
-    stage(6, "Blob", "colony", 200),
-    stage(7, "Tadpole", "tadpole", 280),
-    stage(8, "Finny Tadpole", "tadpole", 380),
-    stage(9, "Big-Fin Tadpole", "tadpole", 500),
-    stage(10, "Horned Hatchling", "larva", 650),
-    stage(11, "Gilled Hatchling", "larva", 830),
-    stage(12, "Crowned Hatchling", "larva", 1050),
-    stage(13, "Little Aqua", "juvenile", 1320),
-    stage(14, "Young Aqua", "juvenile", 1650),
-    stage(15, "Adult Aqua", "juvenile", 2050),
+    stage(1, "cell", 0),
+    stage(2, "cell", 20),
+    stage(3, "cell", 50),
+    stage(4, "colony", 90),
+    stage(5, "colony", 140),
+    stage(6, "colony", 200),
+    stage(7, "tadpole", 280),
+    stage(8, "tadpole", 380),
+    stage(9, "tadpole", 500),
+    stage(10, "larva", 650),
+    stage(11, "larva", 830),
+    stage(12, "larva", 1050),
+    stage(13, "juvenile", 1320),
+    stage(14, "juvenile", 1650),
+    stage(15, "juvenile", 2050),
+  ],
+  species: [
+    {
+      id: "aqua",
+      name: "Aqua",
+      stageNames: [
+        "Bubble Cell",
+        "Bumpy Cell",
+        "Wiggle Cell",
+        "Cell Cluster",
+        "Wispy Colony",
+        "Blob",
+        "Tadpole",
+        "Finny Tadpole",
+        "Big-Fin Tadpole",
+        "Horned Hatchling",
+        "Gilled Hatchling",
+        "Crowned Hatchling",
+        "Little Aqua",
+        "Young Aqua",
+        "Adult Aqua",
+      ],
+      weight: 1,
+    },
   ],
   feed: { biomassCost: 10, xp: 10 },
   // First-time hints: suggest collecting the basket once it holds 10 food. PROVISIONAL.

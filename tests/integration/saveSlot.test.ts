@@ -80,7 +80,7 @@ describe("export, import and start over (F-07, F-08)", () => {
   });
   it("imports a checked save", () => {
     const { disk, slot } = setup();
-    const text = serializeSave({ ...createInitialState(C), pet: { stage: 3, xp: 80 } }, 500);
+    const text = serializeSave({ ...createInitialState(C), pet: { stage: 3, xp: 80, species: "aqua" } }, 500);
     expect(slot.checkImport(text).ok).toBe(true);
     expect(slot.replaceWith({ kind: "import", text })).toBe(true);
     expect(disk.save).toBe(text);

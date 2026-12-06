@@ -17,7 +17,7 @@ export function addXp(pet: PetState, xpGain: number, config: GameConfig): { pet:
     events.push({ type: "PET_EVOLVED", from: stage, to: stage + 1 });
     stage += 1;
   }
-  return { pet: { stage, xp }, events };
+  return { pet: { ...pet, stage, xp }, events };
 }
 
 /**

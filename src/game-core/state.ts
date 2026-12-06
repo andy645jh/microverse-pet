@@ -13,6 +13,11 @@ export interface PetState {
   readonly stage: number;
   /** Total XP earned. */
   readonly xp: number;
+  /**
+   * The kind of pet (an id in config.species), or null while it is still in its egg: a new game starts
+   * with an egg, and HATCH picks the kind.
+   */
+  readonly species: string | null;
 }
 
 export interface ForageState {
@@ -91,7 +96,7 @@ export function createInitialState(config: GameConfig): GameState {
   return {
     schemaVersion: 1,
     resources: { ...config.initialResources },
-    pet: { stage: 1, xp: 0 },
+    pet: { stage: 1, xp: 0, species: null },
     forage: { stored: 0, level: 0, touchFood: config.forage.touchPool.max },
     needs: { satiety: config.needs.satiety.max, mood: config.needs.mood.start, sick: false, neglectSeconds: 0 },
     minigame: { active: null, nextSessionId: 1 },

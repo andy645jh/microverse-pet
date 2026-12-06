@@ -8,6 +8,7 @@
     {
       "stage": 1,
       "file": "stage-01.png",
+      "icon": "icon-01.png",
       "creature": {
         "width": 141,
         "height": 137
@@ -16,6 +17,7 @@
     {
       "stage": 2,
       "file": "stage-02.png",
+      "icon": "icon-02.png",
       "creature": {
         "width": 205,
         "height": 148
@@ -24,6 +26,7 @@
     {
       "stage": 3,
       "file": "stage-03.png",
+      "icon": "icon-03.png",
       "creature": {
         "width": 256,
         "height": 154
@@ -32,6 +35,7 @@
     {
       "stage": 4,
       "file": "stage-04.png",
+      "icon": "icon-04.png",
       "creature": {
         "width": 294,
         "height": 202
@@ -40,6 +44,7 @@
     {
       "stage": 5,
       "file": "stage-05.png",
+      "icon": "icon-05.png",
       "creature": {
         "width": 320,
         "height": 216
@@ -48,6 +53,7 @@
     {
       "stage": 6,
       "file": "stage-06.png",
+      "icon": "icon-06.png",
       "creature": {
         "width": 320,
         "height": 242
@@ -56,6 +62,7 @@
     {
       "stage": 7,
       "file": "stage-07.png",
+      "icon": "icon-07.png",
       "creature": {
         "width": 410,
         "height": 169
@@ -64,6 +71,7 @@
     {
       "stage": 8,
       "file": "stage-08.png",
+      "icon": "icon-08.png",
       "creature": {
         "width": 422,
         "height": 195
@@ -72,6 +80,7 @@
     {
       "stage": 9,
       "file": "stage-09.png",
+      "icon": "icon-09.png",
       "creature": {
         "width": 435,
         "height": 215
@@ -80,6 +89,7 @@
     {
       "stage": 10,
       "file": "stage-10.png",
+      "icon": "icon-10.png",
       "creature": {
         "width": 448,
         "height": 201
@@ -88,6 +98,7 @@
     {
       "stage": 11,
       "file": "stage-11.png",
+      "icon": "icon-11.png",
       "creature": {
         "width": 461,
         "height": 221
@@ -96,6 +107,7 @@
     {
       "stage": 12,
       "file": "stage-12.png",
+      "icon": "icon-12.png",
       "creature": {
         "width": 474,
         "height": 274
@@ -104,6 +116,7 @@
     {
       "stage": 13,
       "file": "stage-13.png",
+      "icon": "icon-13.png",
       "creature": {
         "width": 396,
         "height": 342
@@ -112,6 +125,7 @@
     {
       "stage": 14,
       "file": "stage-14.png",
+      "icon": "icon-14.png",
       "creature": {
         "width": 422,
         "height": 438
@@ -120,6 +134,7 @@
     {
       "stage": 15,
       "file": "stage-15.png",
+      "icon": "icon-15.png",
       "creature": {
         "width": 525,
         "height": 461

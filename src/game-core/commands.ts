@@ -23,4 +23,10 @@ export type Command =
    */
   | { readonly type: "START_DAY"; readonly day: string }
   /** D-10: pay a finished daily goal's reward. */
-  | { readonly type: "CLAIM_DAILY_GOAL"; readonly id: string };
+  | { readonly type: "CLAIM_DAILY_GOAL"; readonly id: string }
+  /**
+   * Open the egg. `roll` is a random number from 0 up to (not including) 1, drawn by the caller; the
+   * game turns it into a kind of pet by the kinds' weights (see pickSpecies), so the rules stay
+   * free of randomness and testable.
+   */
+  | { readonly type: "HATCH"; readonly roll: number };

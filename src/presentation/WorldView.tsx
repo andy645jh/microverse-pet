@@ -12,6 +12,8 @@ export interface ReactionCue {
 }
 
 interface Props {
+  /** The kind of pet, whose sprites the scene draws. Fixed for the life of the view (remount to change it). */
+  species: string;
   /** Authoritative pet stage from game state; the scene only draws it. */
   stage: number;
   /** The life-cycle phase of that stage; entering a new phase plays a metamorphosis (B-09). */
@@ -23,7 +25,7 @@ interface Props {
   onCellClick: () => void;
 }
 
-export function WorldView({ stage, phase, look, reaction, onCellClick }: Props) {
+export function WorldView({ species, stage, phase, look, reaction, onCellClick }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<WorldScene | null>(null);
   const callback = useRef(onCellClick);
@@ -37,7 +39,7 @@ export function WorldView({ stage, phase, look, reaction, onCellClick }: Props) 
 
   useEffect(() => {
     if (!host.current) return;
-    const s = new WorldScene({ onCellClick: () => callback.current() });
+    const s = new WorldScene({ onCellClick: () => callback.current() }, species);
     s.setStage(latestStage.current, latestPhase.current);
     s.setLook(latestLook.current);
     scene.current = s;

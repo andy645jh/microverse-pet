@@ -77,11 +77,11 @@ describe("restoreGame: time away", () => {
     expect(restoreGame(save(full), T0 + 5 * HOUR, cfg).welcomeBack).toBe(null);
   });
   it("does not change Biomass, Research or the pet", () => {
-    const s = savedGame({ pet: { stage: 3, xp: 60 } });
+    const s = savedGame({ pet: { stage: 3, xp: 60, species: "aqua" } });
     const r = restoreGame(save(s), T0 + HOUR, cfg);
     expect(r.state.resources.biomass).toBe(10);
     expect(r.state.resources.research).toBe(0);
-    expect(r.state.pet).toEqual({ stage: 3, xp: 60 });
+    expect(r.state.pet).toEqual({ stage: 3, xp: 60, species: "aqua" });
   });
 });
 

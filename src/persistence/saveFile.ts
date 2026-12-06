@@ -17,6 +17,8 @@ export const exportFileName = (day: string): string => `microverse-pet-${day}.js
 export interface ImportPreview {
   readonly stage: number;
   readonly xp: number;
+  /** The kind of pet, or null for a pet still in its egg. */
+  readonly species: string | null;
   readonly savedAt: number;
 }
 
@@ -33,7 +35,7 @@ export function checkImport(text: string, config: GameConfig): ImportCheck {
   if (text.length > MAX_SAVE_FILE_BYTES) return { ok: false, reason: "too_large" };
   const parsed: ParseResult = parseSave(text, config);
   if (!parsed.ok) return { ok: false, reason: parsed.reason === "unsupported_version" && isNewer(text) ? "newer_version" : "not_a_save" };
-  return { ok: true, text, preview: { stage: parsed.state.pet.stage, xp: parsed.state.pet.xp, savedAt: parsed.savedAt } };
+  return { ok: true, text, preview: { stage: parsed.state.pet.stage, xp: parsed.state.pet.xp, species: parsed.state.pet.species, savedAt: parsed.savedAt } };
 }
 
 function isNewer(text: string): boolean {

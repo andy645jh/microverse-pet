@@ -105,10 +105,10 @@ describe("restoreGame and sickness after time away (E-25)", () => {
     expect(r.welcomeBack?.becameSick).toBe(true);
   });
   it("coming back to a pet that fell sick loses no progress", () => {
-    const s: GameState = { ...pet({ satiety: 5 }), pet: { stage: 5, xp: 150 }, resources: { biomass: 77, energy: 100, research: 4 } };
+    const s: GameState = { ...pet({ satiety: 5 }), pet: { stage: 5, xp: 150, species: "aqua" }, resources: { biomass: 77, energy: 100, research: 4 } };
     const r = restore(s, 8 * HOUR);
     expect(r.state.needs.sick).toBe(true);
-    expect(r.state.pet).toEqual({ stage: 5, xp: 150 });
+    expect(r.state.pet).toEqual({ stage: 5, xp: 150, species: "aqua" });
     expect(r.state.resources.biomass).toBe(77);
     expect(r.state.resources.research).toBe(4);
   });

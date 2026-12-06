@@ -4,7 +4,7 @@ import { createInitialState } from "../../src/game-core";
 import { checkImport, exportFileName, freshSave, MAX_SAVE_FILE_BYTES, parseSave, serializeSave } from "../../src/persistence";
 
 const C = DEFAULT_CONFIG;
-const grown = { ...createInitialState(C), pet: { stage: 4, xp: 120 } };
+const grown = { ...createInitialState(C), pet: { stage: 4, xp: 120, species: "aqua" } };
 
 describe("save files (F-07, F-08)", () => {
   it("names an export by the local day", () => {
@@ -13,7 +13,7 @@ describe("save files (F-07, F-08)", () => {
   it("accepts an exported save and previews the pet in it, keeping the text as it is", () => {
     const text = serializeSave(grown, 5000);
     const r = checkImport(text, C);
-    expect(r).toEqual({ ok: true, text, preview: { stage: 4, xp: 120, savedAt: 5000 } });
+    expect(r).toEqual({ ok: true, text, preview: { stage: 4, xp: 120, species: "aqua", savedAt: 5000 } });
   });
   it("refuses anything that is not a readable save", () => {
     for (const text of ["", "hello", "{}", "[1]", JSON.stringify({ version: 1, savedAt: 1, state: { pet: 3 } })]) {

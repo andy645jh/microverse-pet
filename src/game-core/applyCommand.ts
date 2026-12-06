@@ -1,5 +1,6 @@
 import type { GameConfig } from "../config/gameConfig";
 import { addXp, markTutorialFromEvents, markTutorialSteps } from "../progression";
+import { pickSpecies } from "../progression/species";
 import { DAY_PATTERN, addReward, findGoalDef, startDay, trackDailyGoals } from "../progression/dailyGoals";
 import { rewardForResult } from "../rewards";
 import { raiseMood } from "../simulation/mood";
@@ -23,6 +24,8 @@ export type CommandError =
   | { readonly code: "UNKNOWN_GOAL" }
   | { readonly code: "GOAL_NOT_DONE" }
   | { readonly code: "GOAL_ALREADY_CLAIMED" }
+  | { readonly code: "ALREADY_HATCHED" }
+  | { readonly code: "INVALID_ROLL" }
   | { readonly code: "SKILL_MAXED" }
   /** Wits cannot change in the middle of a Bubble Four game: the game is replayed at the Wits it started with. */
   | { readonly code: "MINIGAME_IN_PROGRESS" }
@@ -225,6 +228,12 @@ function applyRules(state: GameState, command: Command, config: GameConfig): Com
         state: { ...state, resources: addReward(state.resources, def.reward, config), daily: { ...state.daily, goals } },
         events: [{ type: "DAILY_GOAL_CLAIMED", id: goal.id, reward: def.reward, automatic: false }],
       };
+    }
+    case "HATCH": {
+      if (state.pet.species !== null) return { ok: false, state, error: { code: "ALREADY_HATCHED" } };
+      if (!Number.isFinite(command.roll) || command.roll < 0 || command.roll >= 1) return { ok: false, state, error: { code: "INVALID_ROLL" } };
+      const kind = pickSpecies(command.roll, config);
+      return { ok: true, state: { ...state, pet: { ...state.pet, species: kind.id } }, events: [{ type: "PET_HATCHED", species: kind.id }] };
     }
     default:
       return { ok: false, state, error: { code: "UNKNOWN_COMMAND" } };

@@ -280,7 +280,9 @@ Stage 15 of 15, "Aqua Drake": the final form, an original amphibious water creat
 
 1. Put the picked images in `docs/aqua-v2/` and list each stage's file in `tools/build-aqua-sheet.mjs`.
 2. `node tools/build-aqua-sheet.mjs` cuts each creature out, sizes it and arranges the 15 into a sheet of
-   3 columns by 5 rows; `npm run assets:aqua -- docs/aqua-v2/aqua-sheet.png --remove-bg` slices it.
+   3 columns by 5 rows; `npm run assets:aqua -- docs/aqua-v2/aqua-sheet.png --remove-bg` slices it into `public/assets/pets/aqua/`.
+   A new kind of pet goes in its own folder (`--out public/assets/pets/<id>`) and gets one entry in `species` in
+   `src/config/gameConfig.ts` (B-16).
 3. The script trims, aligns and scales every stage onto the same canvas, so the evolution animations do
    not jump. Check the output on the game's background, then look at all 15 on a phone.
 4. If the owner picks the new names (section 2), they change in `src/config/gameConfig.ts` (B-11).

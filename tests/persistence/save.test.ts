@@ -7,7 +7,7 @@ const cfg = MECHANICS_CONFIG;
 const played = (): GameState => ({
   ...createInitialState(cfg),
   resources: { biomass: 42, energy: 70, research: 3 },
-  pet: { stage: 5, xp: 150 },
+  pet: { stage: 5, xp: 150, species: "aqua" },
   forage: { stored: 12.5, level: 1, touchFood: 15 },
   minigame: { active: null, nextSessionId: 7 },
 });

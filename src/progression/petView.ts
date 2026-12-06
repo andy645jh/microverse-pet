@@ -1,10 +1,17 @@
 import type { GameConfig, PhaseId } from "../config/gameConfig";
 import type { GameState } from "../game-core/state";
 import { feedXpFor } from "../simulation/sickness";
+import { getSpecies, stageName } from "./species";
 
 /** Everything a UI needs to show the pet's growth, derived from state. */
 export interface PetView {
   readonly stage: number;
+  /** The kind of pet (its id in config.species), whose art and names are shown. While the pet is still an egg, the first kind. */
+  readonly species: string;
+  /** False while the pet is still in its egg. */
+  readonly hatched: boolean;
+  /** What the kind is called ("Aqua"). */
+  readonly speciesName: string;
   readonly name: string;
   readonly phase: PhaseId;
   readonly xp: number;
@@ -31,7 +38,10 @@ export function getPetView(state: GameState, config: GameConfig): PetView {
   const progress = span ? Math.min(1, Math.max(0, xpIntoStage / span)) : 1;
   return {
     stage: current.id,
-    name: current.name,
+    species: getSpecies(state, config).id,
+    hatched: state.pet.species !== null,
+    speciesName: getSpecies(state, config).name,
+    name: stageName(getSpecies(state, config), current.id),
     phase: current.phase,
     xp: state.pet.xp,
     isMaxStage: !next,

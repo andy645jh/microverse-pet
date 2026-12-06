@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { stageImage } from "./stageImage";
 import type { GameConfig } from "../config/gameConfig";
 import {
   bubbleHeight,
@@ -21,6 +22,8 @@ interface Props {
   config: GameConfig;
   /** Current pet stage: the pet itself bats the food back up. */
   stage: number;
+  /** The kind of pet, for its picture. */
+  species: string;
   onCollect: (result: JuggleResult) => void;
   onQuit: () => void;
 }
@@ -29,11 +32,10 @@ const PET_HEIGHT_PX = 80;
 const BUBBLE_PX = 34;
 const FLASH_SECONDS = 0.5;
 const FLASH_TEXT: Record<JuggleEventKind, string> = { bat: "Bop!", drop: "Dropped!", shoo: "Shoo!", steal: "Stolen!" };
-const petUrl = (stage: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(stage).padStart(2, "0")}.png`;
 const pct = (x: number) => `${x * 100}%`;
 
 /** Juggle: keep food bubbles in the air and shoo the thief. All rules live in src/minigames; this only draws and sends input. */
-export function JuggleGame({ config, stage, onCollect, onQuit }: Props) {
+export function JuggleGame({ config, stage, species, onCollect, onQuit }: Props) {
   const cfg = config.minigames.juggle;
   const [game, setGame] = useState(() => createJuggle(Math.floor(Math.random() * 4294967296), cfg));
 
@@ -134,7 +136,7 @@ export function JuggleGame({ config, stage, onCollect, onQuit }: Props) {
             </span>
           )}
 
-          <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: pct(spotX(game.spot, cfg.spots)), height: PET_HEIGHT_PX }} />
+          <img className="mv-catcher" alt="Your pet" src={stageImage(species, stage)} style={{ left: pct(spotX(game.spot, cfg.spots)), height: PET_HEIGHT_PX }} />
         </div>
 
         {!result && (

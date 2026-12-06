@@ -36,6 +36,9 @@ export const FIELD_DEFAULTS: readonly FieldDefault[] = [
   // that day's goals.
   { path: ["daily", "day"], value: () => null },
   { path: ["daily", "goals"], value: () => [] },
+  // More than one kind of pet: every pet saved before kinds existed is an aqua (the first kind), and
+  // has long hatched.
+  { path: ["pet", "species"], value: (c) => c.species[0]?.id ?? null },
 ];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

@@ -4,7 +4,7 @@ import { createInitialState, type GameState, type PetState } from "../../src/gam
 import { addXp, getPetView } from "../../src/progression";
 
 const stages = MECHANICS_CONFIG.stages;
-const pet = (stage: number, xp: number): PetState => ({ stage, xp });
+const pet = (stage: number, xp: number): PetState => ({ stage, xp, species: "aqua" });
 const stateWith = (p: PetState, biomass = 0): GameState => {
   const s = createInitialState(MECHANICS_CONFIG);
   return { ...s, pet: p, resources: { ...s.resources, biomass } };
@@ -28,24 +28,24 @@ describe("stage table (config)", () => {
     expect([...counts.values()]).toEqual([3, 3, 3, 3, 3]);
   });
   it("starts a new pet at stage 1 with 0 XP", () => {
-    expect(createInitialState(MECHANICS_CONFIG).pet).toEqual({ stage: 1, xp: 0 });
+    expect(createInitialState(MECHANICS_CONFIG).pet).toEqual({ stage: 1, xp: 0, species: null }) // still in its egg;
   });
 });
 
 describe("addXp", () => {
   it("adds XP without evolving below the next threshold", () => {
     const r = addXp(pet(1, 0), 19, MECHANICS_CONFIG);
-    expect(r.pet).toEqual({ stage: 1, xp: 19 });
+    expect(r.pet).toEqual({ stage: 1, xp: 19, species: "aqua" });
     expect(r.events).toEqual([]);
   });
   it("evolves exactly at the threshold", () => {
     const r = addXp(pet(1, 10), 10, MECHANICS_CONFIG);
-    expect(r.pet).toEqual({ stage: 2, xp: 20 });
+    expect(r.pet).toEqual({ stage: 2, xp: 20, species: "aqua" });
     expect(r.events).toEqual([{ type: "PET_EVOLVED", from: 1, to: 2 }]);
   });
   it("can evolve through several stages at once, one event per step", () => {
     const r = addXp(pet(1, 0), 100, MECHANICS_CONFIG);
-    expect(r.pet).toEqual({ stage: 4, xp: 100 });
+    expect(r.pet).toEqual({ stage: 4, xp: 100, species: "aqua" });
     expect(r.events).toEqual([
       { type: "PET_EVOLVED", from: 1, to: 2 },
       { type: "PET_EVOLVED", from: 2, to: 3 },
@@ -54,9 +54,9 @@ describe("addXp", () => {
   });
   it("stops at the last stage but keeps accumulating XP", () => {
     const r = addXp(pet(1, 0), 5000, MECHANICS_CONFIG);
-    expect(r.pet).toEqual({ stage: 15, xp: 5000 });
+    expect(r.pet).toEqual({ stage: 15, xp: 5000, species: "aqua" });
     expect(r.events.length).toBe(14);
-    expect(addXp(r.pet, 10, MECHANICS_CONFIG).pet).toEqual({ stage: 15, xp: 5010 });
+    expect(addXp(r.pet, 10, MECHANICS_CONFIG).pet).toEqual({ stage: 15, xp: 5010, species: "aqua" });
   });
   it("is a no-op for zero, negative or invalid XP", () => {
     const p = pet(3, 60);
@@ -70,7 +70,7 @@ describe("addXp", () => {
     const p = Object.freeze(pet(1, 0));
     const r = addXp(p, 25, MECHANICS_CONFIG);
     expect(r.pet).not.toBe(p);
-    expect(p).toEqual({ stage: 1, xp: 0 });
+    expect(p).toEqual({ stage: 1, xp: 0, species: "aqua" });
   });
 });
 

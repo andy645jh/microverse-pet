@@ -2,14 +2,15 @@
 //
 // Usage:
 //   npm run assets:aqua -- "docs/75fb670c-13b8-4441-8e3e-3773c617180e.png"
-//   npm run assets:aqua -- docs/aqua-sheet.png --anchor center --out public/assets/aqua
+//   npm run assets:aqua -- docs/aqua-sheet.png --anchor center --out public/assets/pets/leafy
 //   npm run assets:aqua -- "docs/75fb670c-13b8-4441-8e3e-3773c617180e.png" --remove-bg
 //
 // --remove-bg   the sheet has a solid flat background (black or white) instead of real
 //               transparency: remove it first. Refuses checkerboards. --tolerance N (default 40)
 //               sets how close to the background color counts as background.
 //
-// Output: stage-01.png ... stage-15.png (all the same canvas size) and manifest.json.
+// Output: stage-01.png ... stage-15.png (all the same canvas size), icon-01.png ... icon-15.png
+// (each creature trimmed and centred on its own ICON x ICON square, for the screens) and manifest.json.
 // Each creature is trimmed to its visible pixels, then placed on a shared canvas, centered
 // horizontally and anchored to the bottom (default) or the center, so stages do not jump
 // when the pet evolves.
@@ -29,12 +30,14 @@ const flag = (name, fallback) => {
 };
 const src = args[0] && !args[0].startsWith("--") ? args[0] : "docs/aqua-sheet.png";
 const anchor = flag("anchor", "bottom");
-const outDir = flag("out", "public/assets/aqua");
+const outDir = flag("out", "public/assets/pets/aqua"); // one folder per kind of pet
 
 const COLS = 3;
 const ROWS = 5;
 const ALPHA_MIN = 16; // pixels with alpha at or below this count as empty
 const PAD = 8; // empty margin around the largest creature, in pixels
+const ICON = 256; // icon size; the creature fills it up to ICON_PAD on each side
+const ICON_PAD = 12;
 
 function fail(message) {
   console.error(`ERROR: ${message}`);
@@ -114,9 +117,15 @@ for (const f of frames) {
     .composite([{ input: crop, left, top }])
     .png()
     .toFile(path.join(outDir, name));
-  manifest.frames.push({ stage: f.index, file: name, creature: { width: f.width, height: f.height } });
+  const icon = `icon-${String(f.index).padStart(2, "0")}.png`;
+  await sharp(crop)
+    .resize(ICON - ICON_PAD * 2, ICON - ICON_PAD * 2, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .extend({ top: ICON_PAD, bottom: ICON_PAD, left: ICON_PAD, right: ICON_PAD, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toFile(path.join(outDir, icon));
+  manifest.frames.push({ stage: f.index, file: name, icon, creature: { width: f.width, height: f.height } });
   console.log(`${name}: creature ${f.width} x ${f.height}`);
 }
 
 await writeFile(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(`Done: 15 files, canvas ${canvasW} x ${canvasH}, written to ${outDir}`);
+console.log(`Done: 15 stages and 15 icons, canvas ${canvasW} x ${canvasH}, written to ${outDir}`);

@@ -10,6 +10,8 @@ export type GameEvent =
     }
   | { readonly type: "PET_FED"; readonly biomassSpent: number; readonly xpGained: number }
   | { readonly type: "PET_EVOLVED"; readonly from: number; readonly to: number }
+  /** The egg opened and this kind of pet came out. */
+  | { readonly type: "PET_HATCHED"; readonly species: string }
   | { readonly type: "BASKET_COLLECTED"; readonly amount: number }
   | { readonly type: "MEDICINE_GIVEN"; readonly biomassSpent: number }
   | { readonly type: "MINIGAME_STARTED"; readonly game: MinigameId; readonly sessionId: number; readonly energySpent: number }

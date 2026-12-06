@@ -1,7 +1,7 @@
 import type { AwaySummary } from "../persistence";
 import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
-import { stageImage } from "./stageImage";
+import { stageIcon } from "./stageImage";
 import { FOOD, POD } from "./terms";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
@@ -18,6 +18,7 @@ export function formatAway(seconds: number): string {
 interface Props {
   summary: AwaySummary;
   stage: number;
+  species: string;
   onClose: () => void;
 }
 
@@ -25,7 +26,7 @@ interface Props {
  * The welcome-back card (E-23), restyled in G-12 slice 7: the pet, how long the player was away, then
  * one row with an icon for each thing that happened meanwhile.
  */
-export function WelcomeCard({ summary, stage, onClose }: Props) {
+export function WelcomeCard({ summary, stage, species, onClose }: Props) {
   const rows: { icon: IconName; text: string; warn?: boolean }[] = [];
   if (Math.floor(summary.basketGained) >= 1) rows.push({ icon: "basket", text: `Your ${POD} gathered ${fmt(summary.basketGained)} ${FOOD.toLowerCase()}.` });
   if (Math.floor(summary.energyGained) >= 1) rows.push({ icon: "energy", text: `You regained ${fmt(summary.energyGained)} Energy.` });
@@ -34,7 +35,7 @@ export function WelcomeCard({ summary, stage, onClose }: Props) {
   return (
     <div className="mv-welcome">
       <section className="mv-card mv-welcome-card" role="dialog" aria-labelledby="mv-welcome-title" aria-describedby="mv-welcome-body">
-        <img className="mv-welcome-pet" src={stageImage(stage)} alt="" draggable={false} />
+        <img className="mv-welcome-pet" src={stageIcon(species, stage)} alt="" draggable={false} />
         <h2 className="mv-welcome-title" id="mv-welcome-title">
           Welcome back!
         </h2>

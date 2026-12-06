@@ -88,6 +88,9 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [ ] **B-11** Finalise the 15 stage names (currently placeholders) and the XP thresholds after playtesting
   - 2026-12-05: `docs/CREATURE_BRIEF.md` (section 2) proposes names that follow the new real-biology path: Spark Cell, Reach Cell, Tail Cell, Crest Cell, Big-Crest Cell, Fold, Swimmer, Fin Swimmer, Big-Fin Swimmer, Horned / Gilled / Crowned Hatchling, Little Aqua, Young Aqua, Aqua Drake. The game keeps its current names until the owner picks
 - [ ] **B-12** Decide what the leafy species in `para.webp` is: a second species, a specialization branch, or only a style example (open decision Q-01)
+- [~] **B-16** More than one kind of pet, and an egg on first start (added 2026-12-06 by the owner)
+  - Written 2026-12-06. A new game opens on an egg: three taps crack it, the game picks a kind of pet at random (by weight) and shows it ("It's an Aqua!", then "Say hello"). Start over in Settings gives a new egg. **Adding a kind:** put its 15 sprites and icons in `public/assets/pets/<id>/` (`stage-01.png` to `stage-15.png` and `icon-01.png` to `icon-15.png`, both made with `npm run assets:aqua -- <sheet> --out public/assets/pets/<id>`) and add one entry to `species` in `src/config/gameConfig.ts` (id, name, 15 stage names, weight). All kinds share the stages' phases and XP, so balance is the same for every kind. Today the list holds only Aqua, so every egg gives an Aqua until a second kind is added.
+  - How: the save has `pet.species` (null while still an egg); saves made before kinds existed load as Aqua, and a kind this version does not know loads as the first kind. Command `HATCH { roll }` (the screen draws the random number; `pickSpecies` in `src/progression/species.ts` turns it into a kind), event `PET_HATCHED`. Stage names moved from `config.stages` into each kind. Sprites moved from `public/assets/aqua/` to `public/assets/pets/aqua/`; every picture of the pet (world, Pet and Evolution screens, the three games, welcome-back) uses the pet's kind. The asset script now also writes the icons: each stage trimmed onto a square, so the Pet, Evolution, welcome-back and egg screens show early stages at a good size (the full sprites keep empty space so the pet does not jump in the world). Screen: `src/presentation/EggScreen.tsx`; reduced motion skips the shake and burst. Tests: new `tests/progression/species.test.ts` (a check that every kind has all 15 pictures and names, the weighted pick, HATCH, saving); owner check pending
 - [ ] **B-13** Optional gates: a stage can require a learned skill or a mutation as well as XP
 - [~] **B-15** Improve the evolution effect (added 2026-12-04 by the owner). The ordinary evolution inside a phase is still the plain crossfade with 12 white sparkles; make it feel like a reward too, smaller than a metamorphosis (B-09). Ideas: a short glow and squash on the old form, the new form growing in with a slight overshoot, a ring of light or bubbles, a stage-up badge or the new stage name floating above the pet, and the cheer reaction. Keep it short (about 1 s), keep the instant swap under reduced motion, and review the B-09 metamorphosis at the same time (flash brightness, length) once the owner has seen it. Written 2026-12-04: the old form glows and squashes for about 0.3 s, then fades out; the new form grows in with a slight overshoot; a ring of light spreads with the sparkles; a "Stage N!" badge pops up above the pet and floats away; then the pet cheers. About 1.1 s in all; reduced motion keeps the instant swap. Metamorphosis (B-09) unchanged; its flash still waits for the owner's review. Tests passed: 33 files, 483 tests. Seen in the in-app preview (stage 4 to 5: the pet stays visible throughout, ring and badge show, no console errors); owner check pending. Fixed the same day: a feeding that both evolved the pet and made it happy showed "Your pet is happy!" over "Evolved into ...". News messages (evolution, minigame reward, medicine, new skill) now take priority, and a mood hint that comes while one is showing is skipped (`src/presentation/App.tsx`); seen in the preview. Owner check 2026-12-04: "stage-up appears behind text message" (the "Stage N!" badge sat under the toast). Fixed the same day: the badge is now anchored just above the pet's head instead of the top of the sprite canvas, and the "Evolved into ..." toast waits until the badge is gone (1.5 s; no wait under reduced motion). Seen in the preview; owner check pending
 - [~] **B-14** Pet reactions: blink, smile, pout, shake on tap, so the face on the sprites is used
@@ -308,7 +311,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 
 | Id | Question | Recommendation | Status |
 |---|---|---|---|
-| Q-01 | Is aqua the only species, or is the leafy `para.webp` creature a second species or a branch? | Aqua only for the MVP; keep para as a later branch | Decided 2026-12-03: aqua only for the MVP; `para.webp` deferred (post-MVP) |
+| Q-01 | Is aqua the only species, or is the leafy `para.webp` creature a second species or a branch? | Aqua only for the MVP; keep para as a later branch | Decided 2026-12-03: aqua only for the MVP; `para.webp` deferred (post-MVP). **Changed 2026-12-06 by the owner:** the game supports more than one kind of pet, picked at random from an egg (B-16); the leafy creature can become a second kind once it has 15 stages of art |
 | Q-02 | Do touching the pet and the basket keep giving Biomass once minigames exist? | Yes, but smaller | Proposed in E-33 and C-06 (touch pool of 15, basket 60 a day); owner to confirm |
 | Q-03 | What does "Windows service" mean: a tray app that starts with Windows and shows the pet on demand? | Yes, tray app | Open |
 | Q-04 | Which care needs exist (satiety, mood, health, cleanliness)? | Satiety, mood, health first | Decided 2026-12-03: satiety, mood and sickness are implemented (sickness is a `sick` flag, not a health number); cleanliness deferred (E-34) |
@@ -325,7 +328,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 |---|---|---|---|
 | Verification (V) | 3 | 0 | 4 |
 | Foundation (A) | 9 | 0 | 3 |
-| Pet and evolution (B) | 6 | 4 | 5 |
+| Pet and evolution (B) | 6 | 5 | 5 |
 | Economy (C) | 5 | 1 | 3 |
 | Minigames (D) | 4 | 0 | 8 |
 | Care needs (E) | 20 | 4 | 1 |
@@ -335,13 +338,13 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 57 done, 18 written and awaiting a check, 46 pending (121 tasks), counted from the boxes on 2026-12-05. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 57 done, 19 written and awaiting a check, 46 pending (122 tasks), counted from the boxes on 2026-12-06. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 
 The owner chose Path B (a pet life-cycle / care game). These open decisions were closed because the code already answers them:
 
-- **Q-01** Decided: aqua is the only species for the MVP. Evidence: `src/` has no other species, and `public/assets/` holds only `aqua/`. `para.webp` is deferred, not rejected.
+- **Q-01** Decided: aqua is the only species for the MVP (changed 2026-12-06: more than one kind, from an egg; see B-16). Evidence: `src/` has no other species, and `public/assets/` holds only `aqua/`. `para.webp` is deferred, not rejected.
 - **Q-04** Decided: satiety, mood and sickness. Evidence: `needs.satiety`, `needs.mood`, `needs.sick` and `needs.neglectSeconds` in the game state, with `src/simulation/satiety.ts`, `mood.ts` and `sickness.ts`. Cleanliness is deferred (E-34).
 - **Q-05** Decided: medicine now, as a direct care action. Evidence: the `GIVE_MEDICINE` command, costing `needs.sickness.medicineCost` (15 Biomass) in `src/config/gameConfig.ts`. There are no items, no inventory and no shop; a broader shop is deferred (C-08).
 - **Q-08** Already decided; confirmed in code. Evidence from `src/config/gameConfig.ts` and `src/rewards/minigameRewards.ts`:

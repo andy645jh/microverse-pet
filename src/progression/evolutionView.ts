@@ -1,6 +1,7 @@
 import type { GameConfig, PhaseId } from "../config/gameConfig";
 import type { GameState } from "../game-core/state";
 import { feedXpFor } from "../simulation/sickness";
+import { getSpecies, stageName } from "./species";
 
 /**
  * Where a stage stands for the player: already reached, the current one, the next one (its name and
@@ -28,6 +29,8 @@ export interface EvolutionView {
   readonly xp: number;
   readonly stage: number;
   readonly stageCount: number;
+  /** The kind of pet whose stages these are (its id in config.species). */
+  readonly species: string;
   /** The stages grouped by life-cycle phase, in order. A metamorphosis lies between two groups. */
   readonly phases: readonly EvolutionPhaseView[];
   /** The next stage and what it takes, or null when the pet is fully evolved. */
@@ -49,12 +52,13 @@ export function getEvolutionView(state: GameState, config: GameConfig): Evolutio
   const statusOf = (id: number): StageStatus =>
     id < current ? "reached" : id === current ? "current" : id === current + 1 ? "next" : "locked";
 
+  const kind = getSpecies(state, config);
   const phases: EvolutionPhaseView[] = [];
   for (const def of config.stages) {
     const status = statusOf(def.id);
     const view: EvolutionStageView = {
       id: def.id,
-      name: status === "locked" ? null : def.name,
+      name: status === "locked" ? null : stageName(kind, def.id),
       phase: def.phase,
       xpRequired: def.xpRequired,
       status,
@@ -72,7 +76,7 @@ export function getEvolutionView(state: GameState, config: GameConfig): Evolutio
         const xpToGo = Math.max(0, nextDef.xpRequired - state.pet.xp);
         return {
           id: nextDef.id,
-          name: nextDef.name,
+          name: stageName(kind, nextDef.id),
           xpRequired: nextDef.xpRequired,
           xpToGo,
           feedingsToGo: perFeeding > 0 ? Math.ceil(xpToGo / perFeeding) : 0,
@@ -81,5 +85,5 @@ export function getEvolutionView(state: GameState, config: GameConfig): Evolutio
       })()
     : null;
 
-  return { xp: state.pet.xp, stage: current, stageCount: config.stages.length, phases, next };
+  return { xp: state.pet.xp, stage: current, stageCount: config.stages.length, species: kind.id, phases, next };
 }

@@ -188,7 +188,7 @@ describe("E-26 a sick pet gains less XP from feeding", () => {
   });
   it("a sick pet can still evolve by feeding", () => {
     const need = cfg.stages[1]!.xpRequired;
-    const s: GameState = { ...make(50, { biomass: 5, sick: true }), pet: { stage: 1, xp: Math.max(0, need - 5) } };
+    const s: GameState = { ...make(50, { biomass: 5, sick: true }), pet: { stage: 1, xp: Math.max(0, need - 5), species: "aqua" } };
     const r = feed(s);
     expect(r.state.pet.stage).toBeGreaterThanOrEqual(2);
   });
@@ -336,7 +336,7 @@ describe("E-29 sickness never kills or removes progress", () => {
     return {
       ...s,
       resources: { ...s.resources, research: 3 },
-      pet: { stage: 5, xp: 150 },
+      pet: { stage: 5, xp: 150, species: "aqua" },
       forage: { stored: 12, level: 2, touchFood: 15 },
     };
   };
@@ -364,7 +364,7 @@ describe("E-29 sickness never kills or removes progress", () => {
       expect(typeof s.needs.sick).toBe("boolean");
     }
     expect(s.needs.sick).toBe(true); // very long neglect ends sick...
-    expect(s.pet).toEqual({ stage: 5, xp: 150 }); // ...and nothing else is lost
+    expect(s.pet).toEqual({ stage: 5, xp: 150, species: "aqua" }); // ...and nothing else is lost
   });
   it("the pet is always still alive and playable: Feed, touch and minigames keep working", () => {
     const sickAndEmpty: GameState = { ...progressed(), needs: { satiety: 0, mood: 0, sick: true, neglectSeconds: 0 } };

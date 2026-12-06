@@ -3,12 +3,23 @@ import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
 import type { SaveSlot } from "../integration/saveSlot";
 import { getPetWits } from "../game-core";
-import { getDailyGoalsView, getEvolutionView, getPetProfileView, getPetView, getTutorialHint, metamorphosisInto } from "../progression";
+import {
+  findSpecies,
+  getDailyGoalsView,
+  getEvolutionView,
+  getPetProfileView,
+  getPetView,
+  getSpecies,
+  getTutorialHint,
+  metamorphosisInto,
+  stageName,
+} from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { CareBar } from "./CareBar";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
+import { EggScreen } from "./EggScreen";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { FOOD, GAME_NAME, RESOURCE_NAME } from "./terms";
 import { GoalsPanel, rewardText } from "./GoalsPanel";
@@ -23,6 +34,7 @@ import { SettingsPanel } from "./SettingsPanel";
 import { SkillsPanel, skillName } from "./SkillsPanel";
 import { TopBar } from "./TopBar";
 import { WelcomeCard } from "./WelcomeCard";
+import { stageIcon } from "./stageImage";
 import { WorldView, type ReactionCue } from "./WorldView";
 import type { MinigameResult } from "../rewards";
 import { heldReaction, pickEventReaction, type PetReaction } from "../world/reactions";
@@ -68,6 +80,8 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>("world");
   const [welcome, setWelcome] = useState(welcomeBack);
+  // A new game opens on the egg. It stays up after hatching until the player has met the pet.
+  const [eggOpen, setEggOpen] = useState(state.pet.species === null);
   // The top bar wraps onto more rows on narrow windows, and the bottom bar changes with the view.
   // Screens (Skills, Evolution, minigames) scroll only in the space between the two, never under them.
   const header = useRef<HTMLElement>(null);
@@ -102,7 +116,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
   const goals = getDailyGoalsView(state, config);
   const skills = getSkillsView(state, config);
   // G-07: one first-time hint at a time, on the World screen only, and not over the welcome-back card.
-  const hint = view === "world" && !welcome ? getTutorialHint(state, config) : null;
+  const hint = view === "world" && !welcome && !eggOpen ? getTutorialHint(state, config) : null;
 
   /** Leave the current view. Walking out of a round forfeits it. */
   const goTo = (next: View) => {
@@ -166,7 +180,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
         else pendingNews.current = window.setTimeout(() => setToast(text), delay);
       };
       if (e.type === "PET_EVOLVED") {
-        const name = config.stages[e.to - 1]?.name ?? "a new form";
+        const name = stageName(getSpecies(store.getSnapshot(), config), e.to);
         const metamorphosis = metamorphosisInto(e.from, e.to, config) !== null;
         const delay = prefersReducedMotion() ? 0 : metamorphosis ? METAMORPHOSIS_TOAST_DELAY_MS : EVOLUTION_TOAST_DELAY_MS;
         announce(metamorphosis ? `Metamorphosis! Your pet became a ${name}!` : `Evolved into ${name}!`, delay);
@@ -228,9 +242,14 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
     setToast(look === "sad" ? "Your pet is feeling down. Touch it or play a game." : "Your pet is happy!");
   }, [look]);
 
+  if (eggOpen) {
+    const hatched = state.pet.species === null ? null : { name: pet.speciesName, stageName: pet.name, image: stageIcon(pet.species, pet.stage) };
+    return <EggScreen hatched={hatched} onHatch={() => store.dispatch({ type: "HATCH", roll: Math.random() })} onDone={() => setEggOpen(false)} />;
+  }
+
   return (
     <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px`, "--mv-bottom-h": `${footerHeight}px` } as CSSProperties}>
-      <WorldView stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
+      <WorldView key={pet.species} species={pet.species} stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
       {/* The top bar comes before the screens so keyboard focus meets it first, as the eye does (G-08). */}
       <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} onOpenPet={() => goTo("pet")} onOpenSettings={() => goTo("settings")} settingsOpen={view === "settings"} />
@@ -239,14 +258,15 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
         <div className="mv-screen">
           <div className="mv-screen-scroll">
             {screen === "catch" && activeSession ? (
-              <CatchGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
+              <CatchGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
             ) : screen === "juggle" && activeSession ? (
-              <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} onCollect={collect} onQuit={quit} />
+              <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
             ) : screen === "bubbleFour" && activeSession ? (
               <BubbleFourGame
                 key={activeSession.sessionId}
                 config={config}
                 stage={pet.stage}
+                species={pet.species}
                 sessionId={activeSession.sessionId}
                 wits={getPetWits(state)}
                 onCollect={collect}
@@ -260,7 +280,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
               <SettingsPanel
                 saves={saves}
                 status={saveStatus}
-                stageLabel={(stage) => `stage ${stage}, ${config.stages[stage - 1]?.name ?? "a pet"}`}
+                stageLabel={(stage, species) => (species === null ? "the egg" : `stage ${stage}, ${stageName(findSpecies(species, config), stage)}`)}
               />
             ) : screen === "evolution" ? (
               <EvolutionPanel view={getEvolutionView(state, config)} progress={pet.progress} />
@@ -300,7 +320,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
         {toast && <span className="mv-toast">{toast}</span>}
       </div>
 
-      {welcome && <WelcomeCard summary={welcome} stage={pet.stage} onClose={() => setWelcome(null)} />}
+      {welcome && <WelcomeCard summary={welcome} stage={pet.stage} species={pet.species} onClose={() => setWelcome(null)} />}
 
       <footer ref={footer} className="mv-overlay mv-bottom">
         {view === "world" && (

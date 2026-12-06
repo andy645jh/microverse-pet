@@ -5,7 +5,7 @@ import { getEvolutionView } from "../../src/progression";
 
 const at = (stage: number, xp: number, sick = false): GameState => {
   const s = createInitialState(C);
-  return { ...s, pet: { stage, xp }, needs: { ...s.needs, sick } };
+  return { ...s, pet: { stage, xp, species: "aqua" }, needs: { ...s.needs, sick } };
 };
 
 describe("getEvolutionView (B-10)", () => {
@@ -23,9 +23,9 @@ describe("getEvolutionView (B-10)", () => {
   });
   it("keeps the names of locked stages hidden, but shows the next one", () => {
     const stages = getEvolutionView(at(5, 150), C).phases.flatMap((p) => p.stages);
-    expect(stages[5]!.name).toBe(C.stages[5]!.name);
+    expect(stages[5]!.name).toBe(C.species[0]!.stageNames[5]);
     expect(stages[6]!.name).toBeNull();
-    expect(stages[0]!.name).toBe(C.stages[0]!.name);
+    expect(stages[0]!.name).toBe(C.species[0]!.stageNames[0]);
   });
   it("a phase counts as reached once any of its stages is", () => {
     const v = getEvolutionView(at(4, 90), C);

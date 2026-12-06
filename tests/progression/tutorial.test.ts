@@ -40,13 +40,13 @@ describe("G-07 getTutorialHint: order and timing", () => {
 
 describe("G-07 hints a player already knows are skipped (older saves)", () => {
   it("a pet with XP has been fed, so neither touch nor feed is taught", () => {
-    const s = { ...fresh(), pet: { stage: 1, xp: 10 } };
+    const s = { ...fresh(), pet: { stage: 1, xp: 10, species: "aqua" } };
     expect(isTutorialStepDone(s, "touch")).toBe(true);
     expect(isTutorialStepDone(s, "feed")).toBe(true);
     expect(getTutorialHint(s, cfg)).toBe("minigames");
   });
   it("a minigame played before skips the minigames hint", () => {
-    const s = { ...fresh(), pet: { stage: 1, xp: 10 }, minigame: { active: null, nextSessionId: 4 } };
+    const s = { ...fresh(), pet: { stage: 1, xp: 10, species: "aqua" }, minigame: { active: null, nextSessionId: 4 } };
     expect(getTutorialHint(s, cfg)).toBeNull();
   });
 });

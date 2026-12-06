@@ -5,20 +5,22 @@ import { rewardForResult } from "../rewards";
 import { FOOD } from "./terms";
 import { GameHud } from "./GameHud";
 import { ScreenHeader } from "./ScreenHeader";
+import { stageImage } from "./stageImage";
 
 interface Props {
   config: GameConfig;
   /** Current pet stage: the pet itself is the one catching the food. */
   stage: number;
+  /** The kind of pet, for its picture. */
+  species: string;
   onCollect: (result: CatchResult) => void;
   onQuit: () => void;
 }
 
 const PET_HEIGHT_PX = 90;
-const petUrl = (stage: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(stage).padStart(2, "0")}.png`;
 
 /** Catch: slide the pet under falling food. All rules live in src/minigames; this only draws and sends input. */
-export function CatchGame({ config, stage, onCollect, onQuit }: Props) {
+export function CatchGame({ config, stage, species, onCollect, onQuit }: Props) {
   const cfg = config.minigames.catch;
   const [game, setGame] = useState(() => createCatch(Math.floor(Math.random() * 4294967296), cfg));
 
@@ -93,7 +95,7 @@ export function CatchGame({ config, stage, onCollect, onQuit }: Props) {
               style={{ left: laneCenter(item.lane), top: `calc(${itemProgress(item, game.time)} * (100% - ${PET_HEIGHT_PX}px))` }}
             />
           ))}
-          <img className="mv-catcher" alt="Your pet" src={petUrl(stage)} style={{ left: laneCenter(game.lane), height: PET_HEIGHT_PX }} />
+          <img className="mv-catcher" alt="Your pet" src={stageImage(species, stage)} style={{ left: laneCenter(game.lane), height: PET_HEIGHT_PX }} />
         </div>
 
         {!result && (

@@ -18,7 +18,7 @@ const CELL_RADIUS_FRACTION = 0.25; // of the shorter viewport side; sizes the wh
 const WATER_TOP = 0xd6f1f8;
 const WATER_BOTTOM = 0x6fc3e0;
 const INK = 0x123747;
-// Multiplied over the sprite's colours: lowers red and blue most, so the aqua pet takes on a green, unwell cast.
+// Multiplied over the sprite's colours: lowers red and blue most, so a blue pet takes on a green, unwell cast.
 const SICK_TINT = 0xa6e3a0;
 // While sick (and motion is allowed) the tint slowly pulses towards this deeper, queasier green.
 const SICK_TINT_DEEP = 0x8fcf86;
@@ -71,7 +71,7 @@ const METAMORPHOSIS_CHARGE_MS = 1300;
 const EVOLVE_GATHER_MS = 280;
 
 const stageKey = (n: number) => `stage-${n}`;
-const stageUrl = (n: number) => `${import.meta.env.BASE_URL}assets/aqua/stage-${String(n).padStart(2, "0")}.png`;
+const stageUrl = (species: string, n: number) => `${import.meta.env.BASE_URL}assets/pets/${species}/stage-${String(n).padStart(2, "0")}.png`;
 
 /**
  * Procedural habitat with the pet drawn from per-stage sprites.
@@ -99,12 +99,16 @@ export class WorldScene extends Phaser.Scene {
   private readonly reducedMotion =
     typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-  constructor(private readonly callbacks: WorldCallbacks) {
+  /** `species`: the kind of pet, whose sprites (public/assets/pets/<species>/) the scene loads. */
+  constructor(
+    private readonly callbacks: WorldCallbacks,
+    private readonly species: string,
+  ) {
     super("world");
   }
 
   preload(): void {
-    for (let i = 1; i <= STAGE_COUNT; i++) this.load.image(stageKey(i), stageUrl(i));
+    for (let i = 1; i <= STAGE_COUNT; i++) this.load.image(stageKey(i), stageUrl(this.species, i));
   }
 
   create(): void {

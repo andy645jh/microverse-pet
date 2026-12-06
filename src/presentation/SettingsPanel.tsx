@@ -16,7 +16,7 @@ interface Props {
   saves: Pick<SaveSlot, "exportSave" | "checkImport" | "replaceWith">;
   status: SaveStatus;
   /** "Stage 4, Bubble Colony" for an import preview. */
-  stageLabel: (stage: number) => string;
+  stageLabel: (stage: number, species: string | null) => string;
 }
 
 /** Starts a download of a text file. */
@@ -138,8 +138,8 @@ export function SettingsPanel({ saves, status, stageLabel }: Props) {
             </h3>
             <p className="mv-confirm-text">
               {confirm.kind === "new"
-                ? "Your pet is replaced by a new single cell. This cannot be undone here, so save a backup first if you might want it back."
-                : `It holds a pet at ${stageLabel(confirm.preview.stage)}, saved ${new Date(confirm.preview.savedAt).toLocaleString()}. It replaces your current pet.`}
+                ? "Your pet is replaced by a new egg. This cannot be undone here, so save a backup first if you might want it back."
+                : `It holds a pet at ${stageLabel(confirm.preview.stage, confirm.preview.species)}, saved ${new Date(confirm.preview.savedAt).toLocaleString()}. It replaces your current pet.`}
             </p>
             <div className="mv-confirm-actions">
               <button type="button" className="mv-buy mv-buy-quiet" onClick={() => setConfirm(null)} autoFocus>

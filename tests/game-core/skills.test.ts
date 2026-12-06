@@ -112,7 +112,7 @@ describe("LEARN_SKILL", () => {
   });
   it("the XP from learning can make the pet evolve", () => {
     const nextAt = config.stages[1]!.xpRequired;
-    const s = withResearch(100, { pet: { stage: 1, xp: nextAt - 1 } });
+    const s = withResearch(100, { pet: { stage: 1, xp: nextAt - 1, species: "aqua" } });
     const r = learn(s, "foraging");
     expect(r.state.pet.stage).toBe(2);
     expect(r.ok && r.events).toContainEqual({ type: "PET_EVOLVED", from: 1, to: 2 });

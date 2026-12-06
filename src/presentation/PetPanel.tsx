@@ -3,7 +3,7 @@ import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
 import { ScreenHeader } from "./ScreenHeader";
 import { skillName } from "./SkillsPanel";
-import { stageImage } from "./stageImage";
+import { stageIcon } from "./stageImage";
 import { FOOD, PHASE_NAME, POD } from "./terms";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
@@ -53,7 +53,7 @@ export function PetPanel({ view }: Props) {
       />
       <div className="mv-card mv-pet">
         <div className="mv-pet-hero">
-          <img className="mv-pet-img" src={stageImage(pet.stage)} alt="" draggable={false} />
+          <img className="mv-pet-img" src={stageIcon(pet.species, pet.stage)} alt="" draggable={false} />
           <h3 className="mv-pet-name">{pet.name}</h3>
           <p className="mv-pet-stage">{PHASE_NAME[pet.phase]}</p>
           <div

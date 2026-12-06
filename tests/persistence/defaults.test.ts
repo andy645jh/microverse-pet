@@ -47,7 +47,8 @@ describe("guard: every state field has a default or is in the original v1 set (E
     }
     const loaded = sanitizeState(stripped, cfg);
     expect(loaded).not.toBeNull();
-    expect(loaded).toEqual(sanitizeState(fresh, cfg));
+    // A new game's pet is still in its egg, but a pet saved before kinds existed has long hatched.
+    expect(loaded).toEqual(sanitizeState({ ...fresh, pet: { ...fresh.pet, species: cfg.species[0]!.id } }, cfg));
   });
 });
 
@@ -73,13 +74,13 @@ describe("applyFieldDefaults", () => {
     }
   });
   it("does not touch a section of the wrong shape (validation rejects it)", () => {
-    const input = { needs: 7, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] } };
+    const input = { needs: 7, pet: { species: "aqua" }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] } };
     expect(applyFieldDefaults(input, cfg)).toBe(input);
-    const arr = { needs: [1, 2], skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] } };
+    const arr = { needs: [1, 2], pet: { species: "aqua" }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] } };
     expect(applyFieldDefaults(arr, cfg)).toBe(arr);
   });
   it("returns the same object when nothing is missing", () => {
-    const input = { needs: { satiety: 1, mood: 2, sick: false, neglectSeconds: 0 }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: "2026-12-05", goals: [] } };
+    const input = { needs: { satiety: 1, mood: 2, sick: false, neglectSeconds: 0 }, pet: { species: null }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: "2026-12-05", goals: [] } };
     expect(applyFieldDefaults(input, cfg)).toBe(input);
   });
   it("never mutates its input", () => {
@@ -110,7 +111,7 @@ describe("a save written by the original v1 game (slice 7, before needs existed)
     state: {
       schemaVersion: 1,
       resources: { biomass: 123, energy: 54.5, research: 4 },
-      pet: { stage: 5, xp: 150 },
+      pet: { stage: 5, xp: 150, species: "aqua" },
       forage: { stored: 20.5, level: 1 },
       minigame: { active: null, nextSessionId: 9 },
     },
@@ -121,7 +122,7 @@ describe("a save written by the original v1 game (slice 7, before needs existed)
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.state.resources).toEqual({ biomass: 123, energy: 54.5, research: 4 });
-    expect(r.state.pet).toEqual({ stage: 5, xp: 150 });
+    expect(r.state.pet).toEqual({ stage: 5, xp: 150, species: "aqua" });
     expect(r.state.forage).toEqual({ stored: 20.5, level: 1, touchFood: cfg.forage.touchPool.max }); // the touch pool (E-33) starts full
     expect(r.state.minigame).toEqual({ active: null, nextSessionId: 9 });
   });
