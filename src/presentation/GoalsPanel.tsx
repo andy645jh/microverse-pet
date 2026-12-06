@@ -2,7 +2,7 @@ import type { DailyGoalView, DailyGoalsView } from "../progression";
 import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
 import { ScreenHeader } from "./ScreenHeader";
-import { FOOD, GAME_NAME, RESOURCE_NAME } from "./terms";
+import { FOOD, GAME_NAME, POD, RESOURCE_NAME } from "./terms";
 
 const KIND_ICON: Record<DailyGoalView["kind"], IconName> = {
   feed: "food",
@@ -19,7 +19,7 @@ export function goalText(goal: Pick<DailyGoalView, "kind" | "count" | "game">): 
     case "feed":
       return `Feed your pet ${times(goal.count)}`;
     case "collectBasket":
-      return goal.count === 1 ? "Collect the basket" : `Collect the basket ${times(goal.count)}`;
+      return goal.count === 1 ? `Collect the ${POD}` : `Collect the ${POD} ${times(goal.count)}`;
     case "playRounds":
       return `Play ${goal.count} ${goal.count === 1 ? "game" : "games"}`;
     case "playGame":

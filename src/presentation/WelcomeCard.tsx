@@ -2,7 +2,7 @@ import type { AwaySummary } from "../persistence";
 import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
 import { stageImage } from "./stageImage";
-import { FOOD } from "./terms";
+import { FOOD, POD } from "./terms";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
@@ -27,7 +27,7 @@ interface Props {
  */
 export function WelcomeCard({ summary, stage, onClose }: Props) {
   const rows: { icon: IconName; text: string; warn?: boolean }[] = [];
-  if (Math.floor(summary.basketGained) >= 1) rows.push({ icon: "basket", text: `Your basket gathered ${fmt(summary.basketGained)} ${FOOD.toLowerCase()}.` });
+  if (Math.floor(summary.basketGained) >= 1) rows.push({ icon: "basket", text: `Your ${POD} gathered ${fmt(summary.basketGained)} ${FOOD.toLowerCase()}.` });
   if (Math.floor(summary.energyGained) >= 1) rows.push({ icon: "energy", text: `You regained ${fmt(summary.energyGained)} Energy.` });
   if (Math.floor(summary.satietyLost) >= 1) rows.push({ icon: "fullness", text: "Your pet got a little hungry.", warn: true });
   if (summary.becameSick) rows.push({ icon: "sick", text: "Your pet isn't feeling well. Medicine will help.", warn: true });

@@ -3,7 +3,7 @@ import type { BasketView } from "../simulation";
 import type { PetView } from "../progression";
 import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
-import { FOOD } from "./terms";
+import { FOOD, POD } from "./terms";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
@@ -72,7 +72,7 @@ export function CareBar({ pet, basket, health, hint, onCollect, onFeed, onMedici
     <div className="mv-care" role="group" aria-label="Care">
       <CareButton
         icon="basket"
-        label="Basket"
+        label={POD}
         detail={basket.isFull ? `${basketText} full` : basketText}
         fill={basket.fraction}
         disabled={!basket.canCollect}
@@ -80,8 +80,8 @@ export function CareBar({ pet, basket, health, hint, onCollect, onFeed, onMedici
         tone={basket.isFull ? "full" : undefined}
         ariaLabel={
           basket.canCollect
-            ? `Collect basket, ${basketText} ${FOOD}${basket.isFull ? ", full" : ""}`
-            : `Basket, ${basketText} ${FOOD}, nothing to collect yet`
+            ? `Collect the ${POD}, ${basketText} ${FOOD}${basket.isFull ? ", full" : ""}`
+            : `${POD}, ${basketText} ${FOOD}, nothing to collect yet`
         }
         onClick={onCollect}
       />

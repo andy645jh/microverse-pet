@@ -26,7 +26,7 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 3. **G-07** Tutorial / first-time hints.
 4. **E-33** Balance pass (include the sad-hint finding under E-32 and the uncapped touch Biomass under Q-02).
 5. **E-34** Cleanliness decision (currently out of MVP scope; decide whether to keep it deferred).
-6. Run the pending verifications **V-03, V-04, V-05, V-07** before adding features (V-05 is the same check as E-31; do the E-32 steps in the same session).
+6. Run the pending verifications **V-04, V-05** before adding features (V-03 and V-07 done 2026-12-05) (V-05 is the same check as E-31; do the E-32 steps in the same session).
 7. **G-12** New UI structure and game-styled look, in eight slices (`docs/PLAN_G12_ui_structure.md`; includes G-05 and the G-06 decision). Next after B-10 (done 2026-12-04). All eight slices written 2026-12-04; owner check pending.
 8. Then the **D-series** minigames and the **C-08** shop, as post-MVP-adjacent work.
 
@@ -37,11 +37,13 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [x] **V-01** Run `npm run typecheck`, `npm test`, `npm run dev` after slice 7 and paste the output.
   Expected: 17 test files, 176 tests. Browser: refresh keeps progress; closing the tab for a minute or more shows the welcome-back card.
 - [x] **V-02** Record the real results in the README status table (slice 6 and slice 7 rows).
-- [ ] **V-03** Playtest Catch and report whether it is too easy. Tune the numbers in `src/config/gameConfig.ts` (fall speed, spawn gap, reward) if so. A perfect round currently pays about 42 Biomass.
+- [x] **V-03** Playtest Catch and report whether it is too easy. Tune the numbers in `src/config/gameConfig.ts` (fall speed, spawn gap, reward) if so. A perfect round currently pays about 42 Biomass.
+  - Done 2026-12-05: the owner played it: "Catch is ok by now". No change
 - [x] **V-04** Check the layout on a phone-sized window: no horizontal scroll, the pet not covered, the Catch lanes usable by touch.
   - Checked by the owner 2026-12-04: "looks good". The owner would like a more game-styled look; that is G-12.
 - [ ] **V-05** Check reduced-motion behaviour (system setting "reduce motion"): no pulse, ripple, sparkle or bubble drift; evolution swaps instantly.
-- [ ] **V-07** Playtest Juggle: is the 1.6 s thief warning long enough, and are three bubbles at once fair on a phone? Tune `minigames.juggle` in `src/config/gameConfig.ts` (hop times, `minGapBase`, `minGapPerSpot`, thief timing, reward).
+- [x] **V-07** Playtest Juggle: is the 1.6 s thief warning long enough, and are three bubbles at once fair on a phone? Tune `minigames.juggle` in `src/config/gameConfig.ts` (hop times, `minGapBase`, `minGapPerSpot`, thief timing, reward).
+  - Done 2026-12-05: the owner played it: "same Juggle" (ok as it is). No change
 - [ ] **V-06** Run `npm run assets:aqua` against a better source sheet if one is made (see G-01), and check the edges on a bright background.
 
 ## A. Foundation and process
@@ -104,6 +106,7 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [x] **C-09** Rename "Biomass" to a simpler, friendlier word for players (added 2026-12-04 by the owner). Biomass is the pet's food, and the word is technical. Candidates: **Food**, Snacks, Nibbles, Morsels (the owner picks). Change only what the player reads: the resource pill, buttons ("Feed: 5 Food for 10 XP", "Medicine: 15 Food"), toasts, hints, minigame screens and result cards (about 30 strings in `src/presentation`, plus `src/progression/tutorial.ts` and selector text in `src/simulation/selectors.ts`), and the README and docs where they describe the game. Keep the internal name `biomass` in code, config and the save (`resources.biomass`), so existing saves load unchanged and no save migration (F-06) is needed. Put the display name in one place so it can change again later (groundwork for G-11 localization). Tests: update any test that checks displayed text; typecheck, tests and build clean; owner checks the wording in the browser
   - Checked by the owner 2026-12-04 ("It's ok").
   - Done 2026-12-04: the owner chose **Food**. Player-facing names now come from one table, `src/presentation/terms.ts` (`RESOURCE_NAME`, `FOOD`); the resource pill, the Feed and Medicine buttons, the minigame reward toast, the Catch and Juggle result cards, the minigame menu and the first-time hints say Food. Code, config, CSS variables and the save keep `biomass`, so saves load unchanged. README and VISION 0.3 note the name. **Tests pass (verified):** 33 files, 483 tests, typecheck clean (no test checks displayed text). Checked by Claude in the in-app preview: no "Biomass" left on the World or Minigames screens. **Owner check pending:** the wording reads well in play. Older notes in this file and in the VISION sections still say Biomass, as history.
+  - 2026-12-05: the owner asked for a better name for the basket too and picked **Food Pod**. Only what the player reads changed (Home button, Skills text, Pet screen, the first-time hint, the welcome-back card and the daily goal), from one name `POD` in `src/presentation/terms.ts`; code, config and saves keep `basket` / `forage`. The icon is still a basket. Seen in the in-app preview on a phone; owner check pending
 
 ## D. Minigames
 
@@ -116,6 +119,7 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
   - Step 1 of 3 done 2026-12-03 (see `docs/PLAN_D04_bubble_four_and_skills.md`): rules and the pet's play in `src/minigames/bubbleFour.ts`; the pet's strength by Wits 0 to 5, tuned against bots; the result is only the player's moves, and the game core replays them (seed from the session id) to decide the outcome, so a made-up result cannot pay. Research rewards (win 6 +50% per Wits, draw 3, loss 1), 10 Energy; "bond" is mood (+8, as for every minigame). Minigame payouts now carry Research as well as Biomass (event `MINIGAME_COMPLETED` has `research`). The pet plays at Wits 0 until the skills step. New tests: `tests/minigames/bubbleFour.test.ts` (26); 28 files, 412 tests pass. Not yet playable: the screen is step 2.
   - Step 2 of 3 done 2026-12-03: playable from the Minigames menu (`BubbleFourGame.tsx`). Tap a column, or arrows and Enter, or 1 to 7; the pet thinks for 0.65 s (none under reduced motion); bubbles drop with a short fall; the winning four glow; the result card pays Research through the game core's replay. The pet's Wits comes from one helper, `getPetWits` (0 until step 3), used by both the screen and the core. Also fixed for every minigame: on narrow windows the top bar wraps and covered the top of the game card; minigame screens now start just below the measured top bar. Browser-checked: menu, a won game (6 Research paid, toast, mood up), the board on a 375 px wide window.
   - Step 3 of 3 done 2026-12-03: the pet now plays at its Wits skill level (see B-04 to B-06).
+  - 2026-12-05: the owner found Bubble Four too easy. The pet now plays stronger at every Wits level: it always blocks your four, never drops under your winning spot, and looks ahead (Wits 0 and 1: 2 moves, Wits 0 slipping 30% of the time; Wits 2: 3; Wits 3 and 4: 4, Wits 3 slipping 10%; Wits 5: 5, as before). Before, Wits 0 and 1 played almost at random. Looking more than 5 moves ahead made the pet no stronger, so the top level is unchanged. Against a strong test bot moving first, the bot now wins 25, 16, 15, 12, 4 and 2 of 30 games at Wits 0 to 5. Rewards unchanged. Checked by the owner 2026-12-05: "competitive for me"
 - [ ] **D-05** Hide and Seek (Battleship-style grid search for a hidden treat). Earns rare treats
 - [ ] **D-06** Pulse (rhythm). Earns Energy or mood
 - [ ] **D-07** Synapse (the connection puzzle from the original handoff). Earns Research. Reframed 2026-12-03 (Path B): one minigame among several, not a pillar
@@ -320,7 +324,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 55 done, 15 written and awaiting a check, 51 pending (121 tasks), counted from the boxes on 2026-12-05. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 57 done, 15 written and awaiting a check, 49 pending (121 tasks), counted from the boxes on 2026-12-05. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

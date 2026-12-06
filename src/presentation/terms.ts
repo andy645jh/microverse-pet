@@ -27,3 +27,9 @@ export const PHASE_NAME: Record<PhaseId, string> = {
 
 /** Player-facing names of the minigames. */
 export const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };
+
+/**
+ * What the player calls the place the pet forages Food into over time (code, config and saves keep
+ * "basket" / "forage"). Renamed from "Basket" by the owner, 2026-12-05.
+ */
+export const POD = "Food Pod";

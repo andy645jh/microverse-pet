@@ -1,3 +1,4 @@
+import { POD } from "./terms";
 import type { SkillId } from "../config/gameConfig";
 import type { SkillEffect, SkillView } from "../simulation";
 import { Icon } from "./icons/Icon";
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const SKILL_TEXT: Record<SkillId, { name: string; blurb: string }> = {
-  foraging: { name: "Foraging", blurb: "Your pet gathers food into the basket faster, and the basket holds more." },
+  foraging: { name: "Foraging", blurb: `Your pet gathers food into the ${POD} faster, and the ${POD} holds more.` },
   wits: { name: "Wits", blurb: "Your pet plays Bubble Four better. Beating a wiser pet pays more Research." },
 };
 
@@ -19,7 +20,7 @@ const fmtRate = (perSecond: number) => `${Math.round(perSecond * 3600)} food an 
 
 function effectText(effect: SkillEffect): string {
   return effect.kind === "foraging"
-    ? `${fmtRate(effect.ratePerSecond)}, basket ${effect.capacity}`
+    ? `${fmtRate(effect.ratePerSecond)}, ${POD} holds ${effect.capacity}`
     : `a win pays ${effect.winResearch} Research`;
 }
 

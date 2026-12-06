@@ -4,7 +4,7 @@ import type { IconName } from "./icons/tablerIcons";
 import { ScreenHeader } from "./ScreenHeader";
 import { skillName } from "./SkillsPanel";
 import { stageImage } from "./stageImage";
-import { FOOD, PHASE_NAME } from "./terms";
+import { FOOD, PHASE_NAME, POD } from "./terms";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
@@ -36,7 +36,7 @@ export function PetPanel({ view }: Props) {
     },
     { icon: sick ? "sick" : "medicine", label: "Health", value: sick ? "Unwell" : "Well", tone: sick ? "low" : undefined },
     ...view.skills.map((s): Row => ({ icon: s.id === "foraging" ? "basket" : "skills", label: skillName(s.id), value: `Level ${s.level} of ${s.maxLevel}` })),
-    { icon: "food", label: "Basket", value: `${Math.round(view.basketPerHour)} ${FOOD.toLowerCase()} an hour, holds ${fmt(view.basketCapacity)}` },
+    { icon: "food", label: POD, value: `${Math.round(view.basketPerHour)} ${FOOD.toLowerCase()} an hour, holds ${fmt(view.basketCapacity)}` },
     { icon: "star", label: "Total XP", value: fmt(pet.xp) },
   ];
   return (
