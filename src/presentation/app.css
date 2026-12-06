@@ -59,6 +59,16 @@ button { font-family: inherit; }
   background: rgba(255, 255, 255, 0.9); font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums;
   box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
 }
+/* F-07 / F-08: the Settings gear at the right end of the top bar. */
+.mv-gear {
+  flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  background: rgba(255, 255, 255, 0.9); color: var(--mv-ink); cursor: pointer;
+  box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
+}
+/* A 48 px touch area around the 44 px disc. */
+.mv-gear { position: relative; }
+.mv-gear::after { content: ""; position: absolute; inset: -2px; }
+.mv-gear:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
 .mv-chip-icon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--mv-ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
 @media (max-width: 400px) {
   .mv-topbar { gap: 6px; }
@@ -66,6 +76,8 @@ button { font-family: inherit; }
   .mv-chip { gap: 4px; padding: 3px 8px 3px 3px; font-size: 0.8rem; }
   .mv-level { padding-right: 10px; }
   .mv-level-num { width: 32px; height: 32px; font-size: 0.9rem; }
+  .mv-gear { width: 40px; height: 40px; }
+  .mv-gear::after { inset: -4px; }
 }
 @media (prefers-reduced-motion: reduce) { .mv-level-fill { transition: none; } }
 /* G-12 slice 2: the need gauges on Home, down the left edge under the top bar. */
@@ -400,6 +412,17 @@ button { font-family: inherit; }
 .mv-confirm { width: min(100%, 380px); text-align: center; }
 .mv-confirm-text { margin: 0 0 14px; font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
 .mv-confirm-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.mv-pet-settings { align-self: center; }
 .mv-toast-wrap { flex-direction: column; align-items: center; gap: 6px; }
 .mv-toast-wrap .mv-save-warn { pointer-events: auto; max-width: 460px; }
+/* The narrowest phones (about 320 px): smaller chips and gear, and the XP numbers give way to the bar
+   (the badge's name for screen readers still reads them) so the pet's name keeps its room. */
+@media (max-width: 360px) {
+  .mv-topbar { gap: 4px; }
+  .mv-chip { padding: 2px 6px 2px 2px; gap: 3px; }
+  .mv-chip-icon { width: 20px; height: 20px; }
+  .mv-gear { width: 36px; height: 36px; }
+  .mv-gear::after { inset: -6px; }
+  .mv-level { padding-right: 8px; }
+  .mv-level-text { display: none; }
+}
+.mv-gear[aria-current="page"] { background: var(--mv-accent); box-shadow: inset 0 -3px 0 rgba(18, 55, 71, 0.18), 0 3px 10px rgba(18, 55, 71, 0.14); }

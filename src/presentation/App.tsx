@@ -35,15 +35,16 @@ const TAB_ICON: Record<Destination, IconName> = { Home: "home", Skills: "skills"
 type View = "world" | "skills" | "minigames" | "evolution" | "pet" | "goals" | "settings" | MinigameId;
 /** The view each available destination opens. */
 const DESTINATION_VIEW: Record<Destination, View> = { Home: "world", Skills: "skills", Games: "minigames", Evolution: "evolution", Pet: "pet" };
-/** The tab a view belongs to (a game belongs to Games; Goals, opened from Home, to Home; Settings to Pet). */
-const destinationOf = (view: View): Destination =>
+/** The tab a view belongs to (a game belongs to Games; Goals, opened from Home, to Home; Settings, from the top bar's gear, to none). */
+const destinationOf = (view: View): Destination | null =>
+  view === "settings" ? null :
   view === "world" || view === "goals"
     ? "Home"
     : view === "skills"
       ? "Skills"
       : view === "evolution"
         ? "Evolution"
-        : view === "pet" || view === "settings"
+        : view === "pet"
           ? "Pet"
           : "Games";
 const TOAST_MS = 3500;
@@ -232,7 +233,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
       <WorldView stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
 
       {/* The top bar comes before the screens so keyboard focus meets it first, as the eye does (G-08). */}
-      <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} onOpenPet={() => goTo("pet")} />
+      <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} onOpenPet={() => goTo("pet")} onOpenSettings={() => goTo("settings")} settingsOpen={view === "settings"} />
 
       {screen && (
         <div className="mv-screen">
@@ -254,7 +255,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
             ) : screen === "goals" ? (
               <GoalsPanel view={goals} onClaim={(id) => store.dispatch({ type: "CLAIM_DAILY_GOAL", id })} />
             ) : screen === "pet" ? (
-              <PetPanel view={getPetProfileView(state, config)} onOpenSettings={() => goTo("settings")} />
+              <PetPanel view={getPetProfileView(state, config)} />
             ) : screen === "settings" ? (
               <SettingsPanel
                 saves={saves}

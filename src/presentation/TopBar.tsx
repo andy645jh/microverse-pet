@@ -19,14 +19,18 @@ interface Props {
   resources: Resources;
   /** Tapping the level badge opens the Pet screen (G-12 slice 5). */
   onOpenPet: () => void;
+  /** The gear at the right end opens Settings (backups, start over). */
+  onOpenSettings: () => void;
+  /** Settings is the open screen: the gear is lit, as the current tab is. */
+  settingsOpen: boolean;
 }
 
 /**
  * G-12 slice 1: the top bar, always one row. Left, the level badge: the stage number, the pet's name
  * and the XP bar in one pill; it is a button that opens the Pet screen. Right, one chip per resource:
- * an icon and the amount (the name is there for screen readers and as a tooltip).
+ * an icon and the amount (the name is there for screen readers and as a tooltip). Last, a gear for Settings.
  */
-export const TopBar = forwardRef<HTMLElement, Props>(function TopBar({ pet, stageCount, resources, onOpenPet }, ref) {
+export const TopBar = forwardRef<HTMLElement, Props>(function TopBar({ pet, stageCount, resources, onOpenPet, onOpenSettings, settingsOpen }, ref) {
   const xpText = pet.isMaxStage ? "Max" : `${fmt(pet.xpIntoStage)}/${fmt(pet.xpForNextStage ?? 0)}`;
   const label = `Stage ${pet.stage} of ${stageCount}: ${pet.name}, ${pet.isMaxStage ? "fully evolved" : `${xpText} XP`}. Open the Pet screen`;
   return (
@@ -56,6 +60,16 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar({ pet, stag
           </span>
         ))}
       </div>
+      <button
+        type="button"
+        className="mv-gear"
+        aria-label="Settings"
+        aria-current={settingsOpen ? "page" : undefined}
+        title="Settings"
+        onClick={onOpenSettings}
+      >
+        <Icon name="settings" size={20} />
+      </button>
     </header>
   );
 });
