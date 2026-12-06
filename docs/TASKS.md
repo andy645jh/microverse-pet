@@ -231,12 +231,14 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 
 - [x] **G-00** Bright aqua habitat, pet resting on the floor, bubbles and light shafts, resource pills, bottom navigation, after the style reference
 - [ ] **G-01** Higher-resolution aqua sprites (currently about 190 px at best, a little blurry). Upscale the source sheet or regenerate it, then re-run `npm run assets:aqua`
+  - 2026-12-05: `docs/CREATURE_BRIEF.md` written: what stays the same in all 15 stages (jelly body, colours, face, a glowing core that becomes the belly), features that carry forward once added, view, size and file rules, one prompt per stage for an image model, a checklist, and how to bring the images in. The owner makes the images
 - [ ] **G-02** Review the whole screen against `docs/layout.PNG` and adjust: spacing, buttons, habitat details
 - [ ] **G-03** Desktop layout: compact low-emphasis navigation and an optional side or drawer panel, as in the handoff
   - 2026-12-04 (G-12 slice 8): on wide windows the top bar, gauges and care bar keep to a centred 760 px frame and the tab bar and screens to 520 px. No side or drawer panel yet
 - [ ] **G-04** Settings screen: reset, sound, reduced motion, text size
   - 2026-12-05: the screen exists (F-07, F-08: backups and start over). Sound, reduced motion and text size still to add
-  - 2026-12-05: opened from a gear at the right end of the top bar (the owner found it too hidden at the bottom of the Pet screen); the gear is lit while Settings is open. On the narrowest phones (360 px and less) the chips and gear shrink and the XP numbers give way to the bar. Seen in the in-app preview at 320, 375 px and desktop; owner check pending
+  - 2026-12-05: opened from a gear at the right end of the top bar (the owner found it too hidden at the bottom of the Pet screen); the gear is lit while Settings is open. On the narrowest phones (360 px and less) the chips and gear shrink and the XP numbers give way to the bar. Seen in the in-app preview at 320, 375 px and desktop. Checked by the owner 2026-12-05: "that works now"
+  - 2026-12-05, owner: later iterations add more here, such as sound settings (with D-11 sound effects and music) and notifications ("your pet is hungry", "Food Pod is full"; see H-04 for the desktop app; browser notifications would need the player's permission)
 - [~] **G-05** Statistics screen (only values that exist in state)
   - 2026-12-04: becomes the **Pet** profile screen of the G-12 plan (slice 5): sprite, name, stage, XP, Fullness, Mood, Health, skill levels, basket rate
   - Written 2026-12-04 (G-12 slice 5): `getPetProfileView` in `src/progression/profileView.ts` (5 tests in `tests/progression/profileView.test.ts`) and `src/presentation/PetPanel.tsx`. Opened from the Pet tab, the level badge or either gauge. Owner check pending
