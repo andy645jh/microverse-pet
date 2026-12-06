@@ -134,22 +134,17 @@ describe("the pet's play", () => {
       for (const seed of SEEDS.slice(0, 5)) expect(choosePetMove(cells, wits, seed)[0]).toBe(3);
     }
   });
-  it("from Wits 2 always blocks your four", () => {
+  it("always blocks your four, at every Wits level", () => {
     const cells = board(".......", ".......", ".......", ".......", ".......", "xxx..o.");
     expect(winningColumn(cells, PLAYER)).toBe(3);
-    for (let wits = 2; wits <= 5; wits++) {
+    for (let wits = 0; wits <= 5; wits++) {
       for (const seed of SEEDS) expect(choosePetMove(cells, wits, seed)[0]).toBe(3);
     }
   });
-  it("at Wits 0 it often misses a block (deliberately imperfect)", () => {
-    const cells = board(".......", ".......", ".......", ".......", ".......", "xxx..o.");
-    const blocks = SEEDS.filter((seed) => choosePetMove(cells, 0, seed)[0] === 3).length;
-    expect(blocks).toBeLessThan(SEEDS.length / 2);
-  });
-  it("from Wits 2 it does not hand you a win by playing under your winning spot", () => {
+  it("does not hand you a win by playing under your winning spot, at every Wits level", () => {
     // Dropping in column 3 would let the player win on top of it (row 1).
     const cells = board(".......", ".......", ".......", ".......", "xxx.o..", "oox.xo.");
-    for (let wits = 2; wits <= 5; wits++) {
+    for (let wits = 0; wits <= 5; wits++) {
       for (const seed of SEEDS) expect(choosePetMove(cells, wits, seed)[0]).not.toBe(3);
     }
   });
@@ -160,15 +155,16 @@ describe("the pet's play", () => {
   it("gets clearly harder to beat as Wits rises", () => {
     const winsAgainst = (wits: number) =>
       SEEDS.filter((seed, i) => playGame(seed, wits, 3, i * 31 + 7).outcome === "win").length;
-    const w0 = winsAgainst(0);
-    const w2 = winsAgainst(2);
-    const w3 = winsAgainst(3);
-    const w5 = winsAgainst(5);
-    // A strong bot (plays like Wits 3) beats a Wits 0 pet almost always and a Wits 5 pet rarely.
-    expect(w0).toBeGreaterThanOrEqual(27);
-    expect(w2).toBeGreaterThan(w3);
-    expect(w3).toBeGreaterThan(w5);
-    expect(w5).toBeLessThanOrEqual(6);
+    const w = [0, 1, 2, 3, 4, 5].map(winsAgainst);
+    expect(w[0]).toBeGreaterThan(w[1]!);
+    expect(w[1]).toBeGreaterThan(w[4]!);
+    expect(w[3]).toBeGreaterThan(w[5]!);
+    expect(w[5]).toBeLessThanOrEqual(6);
+  });
+  it("puts up a fight even at Wits 0 (owner, 2026-12-05: it was too easy)", () => {
+    // A bot playing like a Wits 1 pet (it blocks, plays safe and looks two moves ahead) moves first.
+    const wins = SEEDS.filter((seed, i) => playGame(seed, 0, 1, i * 31 + 7).outcome === "win").length;
+    expect(wins).toBeLessThan(SEEDS.length * 0.75);
   });
 });
 

@@ -248,20 +248,23 @@ function bestColumns(cells: Board, columns: readonly number[], depth: number): n
  * How the pet plays at each Wits level. Tuned against bots so each level is a real step up (see the
  * strength test): block = chance it blocks your four; safe = avoids handing you a win; depth = moves it
  * looks ahead (0: none); slip = chance it plays a plain safe move instead of its best one.
+ * 2026-12-05 (owner: "too easy"): every level now blocks, plays safe and looks ahead; before, Wits 0 and 1
+ * played almost at random. Looking more than 5 moves ahead made it no stronger (the board score is the
+ * limit), so Wits 5 stays at 5.
  */
 const WITS_PLAY: readonly { block: number; safe: boolean; depth: number; slip: number }[] = [
-  { block: 0, safe: false, depth: 0, slip: 0 },
-  { block: 0.75, safe: false, depth: 0, slip: 0 },
-  { block: 1, safe: true, depth: 0, slip: 0 },
-  { block: 1, safe: true, depth: 2, slip: 0.2 },
+  { block: 1, safe: true, depth: 2, slip: 0.3 },
+  { block: 1, safe: true, depth: 2, slip: 0 },
+  { block: 1, safe: true, depth: 3, slip: 0 },
   { block: 1, safe: true, depth: 4, slip: 0.1 },
+  { block: 1, safe: true, depth: 4, slip: 0 },
   { block: 1, safe: true, depth: 5, slip: 0 },
 ];
 
 /**
- * The pet's column for a board, by Wits level. Every level takes a win it can see. Wits 0 otherwise plays
- * mostly at random, leaning to the centre; 1 also blocks your four three times in four; 2 always blocks
- * and avoids handing you a win; 3 to 5 look 2, 4 and 5 moves ahead, slipping 20%, 10% and 0% of the time.
+ * The pet's column for a board, by Wits level. Every level takes a win it can see, blocks your four and
+ * avoids handing you a win. Wits 0 and 1 look 2 moves ahead (Wits 0 slips 30% of the time), 2 looks 3,
+ * 3 and 4 look 4 (Wits 3 slips 10%), and 5 looks 5.
  */
 export function choosePetMove(cells: Board, wits: number, seed: number): [number, number] {
   const play = WITS_PLAY[Math.min(MAX_WITS, Math.max(0, Math.floor(wits)))]!;
