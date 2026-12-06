@@ -17,13 +17,15 @@ interface Row {
 
 interface Props {
   view: PetProfileView;
+  /** F-07 / F-08: Settings (backups, start over) opens from here. */
+  onOpenSettings: () => void;
 }
 
 /**
  * G-05 / G-12 slice 5: the Pet screen. The pet large, its name, stage and XP, then one row per value
  * the game keeps: needs, health, skill levels, total XP and the basket. Nothing that isn't in state.
  */
-export function PetPanel({ view }: Props) {
+export function PetPanel({ view, onOpenSettings }: Props) {
   const { pet, fullness, mood, sick } = view;
   const xpText = pet.isMaxStage ? "Fully evolved" : `${fmt(pet.xpIntoStage)} / ${fmt(pet.xpForNextStage ?? 0)} XP to the next stage`;
   const rows: Row[] = [
@@ -85,6 +87,10 @@ export function PetPanel({ view }: Props) {
           ))}
         </dl>
       </div>
+      <button type="button" className="mv-buy mv-buy-quiet mv-pet-settings" onClick={onOpenSettings}>
+        <Icon name="settings" size={18} />
+        Settings: backups and start over
+      </button>
     </section>
   );
 }

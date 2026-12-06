@@ -26,7 +26,7 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 3. **G-07** Tutorial / first-time hints.
 4. **E-33** Balance pass (include the sad-hint finding under E-32 and the uncapped touch Biomass under Q-02).
 5. **E-34** Cleanliness decision (currently out of MVP scope; decide whether to keep it deferred).
-6. Run the pending verifications **V-04, V-05** before adding features (V-03 and V-07 done 2026-12-05) (V-05 is the same check as E-31; do the E-32 steps in the same session).
+6. Run the pending verification **V-05** before adding features (V-03, V-04 and V-07 done) (V-05 is the same check as E-31; do the E-32 steps in the same session).
 7. **G-12** New UI structure and game-styled look, in eight slices (`docs/PLAN_G12_ui_structure.md`; includes G-05 and the G-06 decision). Next after B-10 (done 2026-12-04). All eight slices written 2026-12-04; owner check pending.
 8. Then the **D-series** minigames and the **C-08** shop, as post-MVP-adjacent work.
 
@@ -219,10 +219,13 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [x] **F-04** Unreadable or other-version saves are kept as a backup instead of being destroyed
 - [x] **F-05** Welcome-back card after an absence
 - [ ] **F-06** Migration mechanism for the next save-format change (version 1 to 2), with a test
-- [ ] **F-07** Export and import a save as a file (also a safety net for browser data being cleared)
-- [ ] **F-08** "Start over" button with a confirmation, in a settings screen
+- [~] **F-07** Export and import a save as a file (also a safety net for browser data being cleared)
+  - Written 2026-12-05: Settings > "Save backup" downloads `microverse-pet-YYYY-MM-DD.json`; "Load backup" picks a file, checks it with the same rules as loading a save (wrong, damaged, too large or newer-version files are refused with a plain message), shows the pet's stage and when it was saved, and asks before replacing the pet. Time since the backup counts as time away, within the usual 48-hour limit. Code: `src/persistence/saveFile.ts`, `src/integration/saveSlot.ts`, `src/presentation/SettingsPanel.tsx`. Seen in the in-app preview on phone and desktop; owner check pending
+- [~] **F-08** "Start over" button with a confirmation, in a settings screen
+  - Written 2026-12-05: Settings (opened from the Pet screen) > "Start over" asks first (Cancel has focus; Escape cancels) and suggests a backup. The replaced pet is also kept in the browser's backup slot (`microverse.save.backup`), though there is no button to bring that back yet. Replacing the pet writes the new save, stops autosave and reloads. Seen in the in-app preview on phone and desktop; owner check pending
 - [ ] **F-09** Handle the game open in two tabs (last-write-wins warning or a lock)
-- [ ] **F-10** Show a gentle notice if saving fails (storage full or blocked)
+- [~] **F-10** Show a gentle notice if saving fails (storage full or blocked)
+  - Written 2026-12-05: when the browser refuses a save, a notice above the bottom controls says progress is not being saved, with a "Back up" button to Settings (which repeats the warning). It goes away by itself once a save works again. Checked in the preview by making storage refuse writes. Seen in the in-app preview on phone and desktop; owner check pending
 
 ## G. Visuals, screens and accessibility
 
@@ -232,6 +235,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [ ] **G-03** Desktop layout: compact low-emphasis navigation and an optional side or drawer panel, as in the handoff
   - 2026-12-04 (G-12 slice 8): on wide windows the top bar, gauges and care bar keep to a centred 760 px frame and the tab bar and screens to 520 px. No side or drawer panel yet
 - [ ] **G-04** Settings screen: reset, sound, reduced motion, text size
+  - 2026-12-05: the screen exists (F-07, F-08: backups and start over). Sound, reduced motion and text size still to add
 - [~] **G-05** Statistics screen (only values that exist in state)
   - 2026-12-04: becomes the **Pet** profile screen of the G-12 plan (slice 5): sprite, name, stage, XP, Fullness, Mood, Health, skill levels, basket rate
   - Written 2026-12-04 (G-12 slice 5): `getPetProfileView` in `src/progression/profileView.ts` (5 tests in `tests/progression/profileView.test.ts`) and `src/presentation/PetPanel.tsx`. Opened from the Pet tab, the level badge or either gauge. Owner check pending
@@ -324,7 +328,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 57 done, 15 written and awaiting a check, 49 pending (121 tasks), counted from the boxes on 2026-12-05. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 57 done, 18 written and awaiting a check, 46 pending (121 tasks), counted from the boxes on 2026-12-05. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

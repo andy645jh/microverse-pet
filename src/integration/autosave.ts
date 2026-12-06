@@ -11,7 +11,12 @@ export interface Autosaver {
   dispose(): void;
 }
 
-export function createAutosaver(store: GameStore, storage: SaveStorage, now: () => number): Autosaver {
+/**
+ * F-10: `onResult` hears every write attempt (true: saved, false: storage refused it, for example full
+ * or blocked), so the screen can warn that progress is not being kept and clear the warning once a
+ * write works again.
+ */
+export function createAutosaver(store: GameStore, storage: SaveStorage, now: () => number, onResult?: (saved: boolean) => void): Autosaver {
   let dirty = false;
   let disposed = false;
   const unsubscribe = store.subscribe(() => {
@@ -22,6 +27,7 @@ export function createAutosaver(store: GameStore, storage: SaveStorage, now: () 
       if (disposed || (!dirty && !force)) return false;
       const written = storage.save(serializeSave(store.getSnapshot(), now()));
       if (written) dirty = false;
+      onResult?.(written);
       return written;
     },
     dispose() {

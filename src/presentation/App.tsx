@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
+import type { SaveSlot } from "../integration/saveSlot";
 import { getPetWits } from "../game-core";
 import { getDailyGoalsView, getEvolutionView, getPetProfileView, getPetView, getTutorialHint, metamorphosisInto } from "../progression";
 import type { AwaySummary } from "../persistence";
@@ -18,6 +19,7 @@ import { JuggleGame } from "./JuggleGame";
 import { MinigamesPanel } from "./MinigamesPanel";
 import { NeedGauges } from "./NeedGauges";
 import { PetPanel } from "./PetPanel";
+import { SettingsPanel } from "./SettingsPanel";
 import { SkillsPanel, skillName } from "./SkillsPanel";
 import { TopBar } from "./TopBar";
 import { WelcomeCard } from "./WelcomeCard";
@@ -30,12 +32,20 @@ import "./app.css";
 const DESTINATIONS = ["Home", "Skills", "Games", "Evolution", "Pet"] as const;
 type Destination = (typeof DESTINATIONS)[number];
 const TAB_ICON: Record<Destination, IconName> = { Home: "home", Skills: "skills", Games: "games", Evolution: "evolution", Pet: "pet" };
-type View = "world" | "skills" | "minigames" | "evolution" | "pet" | "goals" | MinigameId;
+type View = "world" | "skills" | "minigames" | "evolution" | "pet" | "goals" | "settings" | MinigameId;
 /** The view each available destination opens. */
 const DESTINATION_VIEW: Record<Destination, View> = { Home: "world", Skills: "skills", Games: "minigames", Evolution: "evolution", Pet: "pet" };
-/** The tab a view belongs to (a game belongs to Games; Goals, opened from Home, to Home). */
+/** The tab a view belongs to (a game belongs to Games; Goals, opened from Home, to Home; Settings to Pet). */
 const destinationOf = (view: View): Destination =>
-  view === "world" || view === "goals" ? "Home" : view === "skills" ? "Skills" : view === "evolution" ? "Evolution" : view === "pet" ? "Pet" : "Games";
+  view === "world" || view === "goals"
+    ? "Home"
+    : view === "skills"
+      ? "Skills"
+      : view === "evolution"
+        ? "Evolution"
+        : view === "pet" || view === "settings"
+          ? "Pet"
+          : "Games";
 const TOAST_MS = 3500;
 /** When an evolution's toast appears: after the scene's badge (WorldScene.badge) has gone. */
 const EVOLUTION_TOAST_DELAY_MS = 1500;
@@ -43,8 +53,17 @@ const METAMORPHOSIS_TOAST_DELAY_MS = 3200;
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
 
-export function App({ store, config, welcomeBack }: { store: GameStore; config: GameConfig; welcomeBack: AwaySummary | null }) {
+interface AppProps {
+  store: GameStore;
+  config: GameConfig;
+  welcomeBack: AwaySummary | null;
+  /** F-07, F-08, F-10: export, import, start over, and whether saving works. */
+  saves: SaveSlot;
+}
+
+export function App({ store, config, welcomeBack, saves }: AppProps) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const saveStatus = useSyncExternalStore(saves.subscribeStatus, saves.getStatus);
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>("world");
   const [welcome, setWelcome] = useState(welcomeBack);
@@ -78,7 +97,7 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour") };
   const activeSession = state.minigame.active;
   const playing = view === "catch" || view === "juggle" || view === "bubbleFour" ? (activeSession?.game === view ? view : null) : null;
-  const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" || view === "goals" ? view : (playing ?? "menu");
+  const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" || view === "goals" || view === "settings" ? view : (playing ?? "menu");
   const goals = getDailyGoalsView(state, config);
   const skills = getSkillsView(state, config);
   // G-07: one first-time hint at a time, on the World screen only, and not over the welcome-back card.
@@ -235,7 +254,13 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
             ) : screen === "goals" ? (
               <GoalsPanel view={goals} onClaim={(id) => store.dispatch({ type: "CLAIM_DAILY_GOAL", id })} />
             ) : screen === "pet" ? (
-              <PetPanel view={getPetProfileView(state, config)} />
+              <PetPanel view={getPetProfileView(state, config)} onOpenSettings={() => goTo("settings")} />
+            ) : screen === "settings" ? (
+              <SettingsPanel
+                saves={saves}
+                status={saveStatus}
+                stageLabel={(stage) => `stage ${stage}, ${config.stages[stage - 1]?.name ?? "a pet"}`}
+              />
             ) : screen === "evolution" ? (
               <EvolutionPanel view={getEvolutionView(state, config)} progress={pet.progress} />
             ) : screen === "skills" ? (
@@ -261,6 +286,16 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
       )}
 
       <div className="mv-toast-wrap" role="status" aria-live="polite">
+        {/* F-10: while saving fails, say so (except on Settings, which shows it with the backup button). */}
+        {saveStatus === "failing" && view !== "settings" && (
+          <p className="mv-save-warn">
+            <Icon name="alert" size={18} />
+            Your progress is not being saved.
+            <button type="button" className="mv-save-warn-btn" onClick={() => goTo("settings")}>
+              Back up
+            </button>
+          </p>
+        )}
         {toast && <span className="mv-toast">{toast}</span>}
       </div>
 

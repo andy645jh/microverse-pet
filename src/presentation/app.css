@@ -383,3 +383,23 @@ button { font-family: inherit; }
 .mv-goal-reward, .mv-goal-claimed { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.85rem; }
 .mv-goal-claimed { color: #1f6b45; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { .mv-goal-bar > span { transition: none; } }
+
+/* F-07, F-08, F-10: Settings, the save warning and the confirm card. */
+.mv-buy-quiet { background: var(--mv-soft); box-shadow: inset 0 -4px 0 rgba(18, 55, 71, 0.12), 0 3px 8px rgba(18, 55, 71, 0.12); }
+.mv-buy-danger { background: var(--mv-warn-ink); color: #fff; } /* white on it: 6.0:1 */
+.mv-settings-actions { justify-content: flex-start; flex-wrap: wrap; }
+.mv-settings-note { margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--mv-surface); font-size: 0.85rem; font-weight: 700; box-shadow: var(--mv-shadow); }
+.mv-settings-note-warn { color: var(--mv-warn-ink); }
+.mv-save-warn {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 16px;
+  background: #fde7d4; color: var(--mv-warn-ink); font-size: 0.85rem; font-weight: 800; box-shadow: var(--mv-shadow);
+}
+.mv-save-warn svg { flex: none; }
+.mv-save-warn-btn { margin-left: auto; flex: none; min-height: 48px; border: 0; border-radius: 999px; padding: 4px 14px; background: #fff; color: var(--mv-warn-ink); font-weight: 800; }
+.mv-save-warn-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
+.mv-confirm { width: min(100%, 380px); text-align: center; }
+.mv-confirm-text { margin: 0 0 14px; font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
+.mv-confirm-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.mv-pet-settings { align-self: center; }
+.mv-toast-wrap { flex-direction: column; align-items: center; gap: 6px; }
+.mv-toast-wrap .mv-save-warn { pointer-events: auto; max-width: 460px; }

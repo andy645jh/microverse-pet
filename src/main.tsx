@@ -8,6 +8,7 @@ import { createAutosaver } from "./integration/autosave";
 import { createDayClock } from "./integration/dayClock";
 import { createGameStore } from "./integration/gameStore";
 import { createLocalStorageAdapter, getBrowserStorage } from "./integration/localStorageAdapter";
+import { createSaveSlot } from "./integration/saveSlot";
 import { createTicker } from "./integration/ticker";
 import { restoreGame } from "./persistence";
 import { App } from "./presentation/App";
@@ -19,7 +20,18 @@ const restored = restoreGame(storage.load(), Date.now(), DEFAULT_CONFIG);
 if (restored.backupRaw !== null) storage.saveBackup(restored.backupRaw); // never destroy an unreadable save
 
 const store = createGameStore(restored.state, DEFAULT_CONFIG);
-const autosaver = createAutosaver(store, storage, () => Date.now());
+// F-07, F-08, F-10: export, import and start over, and whether saving works.
+let stopAutosave = () => {};
+const saveSlot = createSaveSlot({
+  store,
+  storage,
+  config: DEFAULT_CONFIG,
+  now: () => new Date(),
+  reload: () => location.reload(),
+  stopAutosave: () => stopAutosave(),
+});
+const autosaver = createAutosaver(store, storage, () => Date.now(), saveSlot.report);
+stopAutosave = () => autosaver.dispose();
 autosaver.flush(true);
 
 // E-33: while the page is hidden, or after a few minutes without input, the player is not there, so
@@ -67,6 +79,6 @@ import.meta.hot?.dispose(() => {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App store={store} config={DEFAULT_CONFIG} welcomeBack={restored.welcomeBack} />
+    <App store={store} config={DEFAULT_CONFIG} welcomeBack={restored.welcomeBack} saves={saveSlot} />
   </StrictMode>,
 );
