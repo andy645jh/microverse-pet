@@ -201,3 +201,5 @@ Stage 15 of 15, "Adult Aqua": the fully grown creature, sitting upright on its t
 - Stage names (B-11) are still placeholders. The prompts follow the current names; change both together.
 - The leafy species in `docs/para.webp` (B-12, Q-01): if it becomes a second species or a branch, it
   needs its own brief built the same way, sharing the face and material so both feel like one world.
+- Elemental types (Q-10 in `docs/TASKS.md`): if they come, each element changes only the colours and adds one
+  signature feature on these same 15 stages, so this brief stays the base for all of them.
