@@ -2,14 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import type { GameConfig, MinigameId } from "../config/gameConfig";
 import type { GameStore } from "../integration/gameStore";
 import { getPetWits } from "../game-core";
-import { getEvolutionView, getPetProfileView, getPetView, getTutorialHint, metamorphosisInto } from "../progression";
+import { getDailyGoalsView, getEvolutionView, getPetProfileView, getPetView, getTutorialHint, metamorphosisInto } from "../progression";
 import type { AwaySummary } from "../persistence";
 import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { CareBar } from "./CareBar";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
 import { EvolutionPanel } from "./EvolutionPanel";
-import { FOOD, RESOURCE_NAME } from "./terms";
+import { FOOD, GAME_NAME, RESOURCE_NAME } from "./terms";
+import { GoalsPanel, rewardText } from "./GoalsPanel";
 import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
 import { CatchGame } from "./CatchGame";
@@ -29,13 +30,12 @@ import "./app.css";
 const DESTINATIONS = ["Home", "Skills", "Games", "Evolution", "Pet"] as const;
 type Destination = (typeof DESTINATIONS)[number];
 const TAB_ICON: Record<Destination, IconName> = { Home: "home", Skills: "skills", Games: "games", Evolution: "evolution", Pet: "pet" };
-type View = "world" | "skills" | "minigames" | "evolution" | "pet" | MinigameId;
+type View = "world" | "skills" | "minigames" | "evolution" | "pet" | "goals" | MinigameId;
 /** The view each available destination opens. */
 const DESTINATION_VIEW: Record<Destination, View> = { Home: "world", Skills: "skills", Games: "minigames", Evolution: "evolution", Pet: "pet" };
-const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };
-/** The tab a view belongs to (a game belongs to Games). */
+/** The tab a view belongs to (a game belongs to Games; Goals, opened from Home, to Home). */
 const destinationOf = (view: View): Destination =>
-  view === "world" ? "Home" : view === "skills" ? "Skills" : view === "evolution" ? "Evolution" : view === "pet" ? "Pet" : "Games";
+  view === "world" || view === "goals" ? "Home" : view === "skills" ? "Skills" : view === "evolution" ? "Evolution" : view === "pet" ? "Pet" : "Games";
 const TOAST_MS = 3500;
 /** When an evolution's toast appears: after the scene's badge (WorldScene.badge) has gone. */
 const EVOLUTION_TOAST_DELAY_MS = 1500;
@@ -77,8 +77,9 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   const look = getPetLook(state, config);
   const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour") };
   const activeSession = state.minigame.active;
-  const playing = view !== "world" && view !== "skills" && view !== "minigames" && view !== "evolution" && view !== "pet" && activeSession?.game === view ? view : null;
-  const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" ? view : (playing ?? "menu");
+  const playing = view === "catch" || view === "juggle" || view === "bubbleFour" ? (activeSession?.game === view ? view : null) : null;
+  const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" || view === "goals" ? view : (playing ?? "menu");
+  const goals = getDailyGoalsView(state, config);
   const skills = getSkillsView(state, config);
   // G-07: one first-time hint at a time, on the World screen only, and not over the welcome-back card.
   const hint = view === "world" && !welcome ? getTutorialHint(state, config) : null;
@@ -130,11 +131,17 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
   // so the two do not overlap; under reduced motion there is no badge animation and no wait.
   const newsUntil = useRef(0);
   const pendingNews = useRef<number | undefined>(undefined);
+  const lastNews = useRef({ text: "", at: -Infinity });
+  const midnightPay = useRef<{ parts: string[]; at: number }>({ parts: [], at: -Infinity });
   useEffect(() => {
     const unsubscribe = store.onEvent((e) => {
       const announce = (text: string, delay = 0) => {
         window.clearTimeout(pendingNews.current);
         newsUntil.current = Date.now() + delay + TOAST_MS;
+        // News from one action (a round's reward, and the goal it finished) shows as one message.
+        const now = Date.now();
+        if (delay === 0 && now - lastNews.current.at < 50) text = `${lastNews.current.text} ${text}`;
+        if (delay === 0) lastNews.current = { text, at: now };
         if (delay === 0) setToast(text);
         else pendingNews.current = window.setTimeout(() => setToast(text), delay);
       };
@@ -149,6 +156,18 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
         announce(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
       }
       if (e.type === "MEDICINE_GIVEN") announce("Your pet feels better!");
+      // D-10: a finished goal, and what a claim paid (the Goals screen shows the claim too, but the
+      // top bar's numbers change, so say where from). Goals paid at midnight are told the same way.
+      if (e.type === "DAILY_GOAL_COMPLETED") announce("Goal done! Claim your reward in Goals.");
+      if (e.type === "DAILY_GOAL_CLAIMED" && !e.automatic) announce(`${rewardText(e.reward)} from a goal!`);
+      if (e.type === "DAILY_GOAL_CLAIMED" && e.automatic) {
+        // Midnight pays every unclaimed goal at once: one message for all of them.
+        const now = Date.now();
+        const paid = now - midnightPay.current.at < 50 ? [...midnightPay.current.parts, rewardText(e.reward)] : [rewardText(e.reward)];
+        midnightPay.current = { parts: paid, at: now };
+        lastNews.current = { text: "", at: -Infinity };
+        announce(`${paid.join(", ")} from yesterday's goals!`);
+      }
       if (e.type === "SKILL_LEARNED") announce(`Your pet learned ${skillName(e.skill)} ${e.level}!`);
     });
     return () => {
@@ -213,6 +232,8 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
                 onCollect={collect}
                 onQuit={quit}
               />
+            ) : screen === "goals" ? (
+              <GoalsPanel view={goals} onClaim={(id) => store.dispatch({ type: "CLAIM_DAILY_GOAL", id })} />
             ) : screen === "pet" ? (
               <PetPanel view={getPetProfileView(state, config)} />
             ) : screen === "evolution" ? (
@@ -228,7 +249,14 @@ export function App({ store, config, welcomeBack }: { store: GameStore; config: 
 
       {view === "world" && (
         <div className="mv-overlay mv-needs" style={{ top: headerHeight }}>
-          <NeedGauges fullness={fullness} mood={mood} sick={health.sick} onOpenPet={() => goTo("pet")} />
+          <NeedGauges
+            fullness={fullness}
+            mood={mood}
+            sick={health.sick}
+            onOpenPet={() => goTo("pet")}
+            goals={{ done: goals.doneCount, total: goals.goals.length, claimable: goals.claimableCount }}
+            onOpenGoals={() => goTo("goals")}
+          />
         </div>
       )}
 

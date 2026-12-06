@@ -361,3 +361,25 @@ button { font-family: inherit; }
 
 /* Headings and numbers in the rounded face, a little heavier. */
 .mv-screen-title, .mv-item-title, .mv-pet-name, .mv-level-num, .mv-care-label { font-weight: 900; }
+
+/* D-10: the Goals button under the gauges on Home, and the Goals screen. */
+.mv-goals-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; min-width: 56px; min-height: 48px; padding: 4px 12px 4px 10px;
+  border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: var(--mv-ink); font-weight: 800; font-size: 0.8rem;
+  font-variant-numeric: tabular-nums; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(18, 55, 71, 0.08), 0 3px 10px rgba(18, 55, 71, 0.14);
+}
+.mv-goals-ready { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--mv-energy), 0 3px 10px rgba(18, 55, 71, 0.14); }
+.mv-goals-badge {
+  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  display: grid; place-items: center; background: var(--mv-energy); color: var(--mv-ink); font-size: 0.75rem; font-weight: 900;
+  box-shadow: 0 0 0 2px #fff;
+}
+.mv-goals-btn:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: 2px; }
+.mv-goal-count { flex: none; font-weight: 800; font-size: 0.85rem; color: var(--mv-muted); font-variant-numeric: tabular-nums; }
+.mv-goal-bar { height: 10px; border-radius: 999px; background: #dcecf0; overflow: hidden; }
+.mv-goal-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--mv-accent); transition: width 0.4s ease; }
+.mv-goal-done .mv-item-icon { background: #d9f3e5; color: #1f6b45; }
+.mv-goal-done .mv-goal-bar > span { background: var(--mv-biomass); }
+.mv-goal-reward, .mv-goal-claimed { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.85rem; }
+.mv-goal-claimed { color: #1f6b45; min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { .mv-goal-bar > span { transition: none; } }

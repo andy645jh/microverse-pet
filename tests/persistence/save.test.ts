@@ -96,3 +96,30 @@ describe("clamps values that only exceed today's limits", () => {
     expect(s?.pet.xp).toBe(140); // stage 5 starts at 140
   });
 });
+
+describe("daily goals (D-10)", () => {
+  const read = (patch: (s: any) => void) => sanitizeState(JSON.parse(withState(patch)).state, cfg);
+  it("round-trips the day and its goals", () => {
+    const s = { ...played(), daily: { day: "2026-12-05", goals: [{ id: "feed-3", progress: 2, claimed: false }, { id: "basket-1", progress: 1, claimed: true }] } };
+    const back = parseSave(serializeSave(s, 1000), cfg);
+    expect(back.ok && back.state.daily).toEqual(s.daily);
+  });
+  it("drops goals this version does not know, and repeats; holds progress at the count", () => {
+    const s = read((x) => (x.daily = { day: "2026-12-05", goals: [
+      { id: "retired", progress: 1, claimed: false },
+      { id: "feed-3", progress: 99, claimed: false },
+      { id: "feed-3", progress: 0, claimed: true },
+    ] }));
+    expect(s?.daily).toEqual({ day: "2026-12-05", goals: [{ id: "feed-3", progress: 3, claimed: false }] });
+  });
+  it("rejects a bad day or a malformed goal", () => {
+    expect(read((x) => (x.daily.day = "yesterday"))).toBeNull();
+    expect(read((x) => (x.daily.goals = "none"))).toBeNull();
+    expect(read((x) => (x.daily.goals = [{ id: "feed-3", progress: -1, claimed: false }]))).toBeNull();
+    expect(read((x) => (x.daily.goals = [{ id: "feed-3", progress: 1 }]))).toBeNull();
+  });
+  it("gives an older save without the section a fresh, unstarted day", () => {
+    const back = parseSave(withState((x) => delete x.daily), cfg);
+    expect(back.ok && back.state.daily).toEqual({ day: null, goals: [] });
+  });
+});

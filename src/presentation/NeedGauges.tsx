@@ -50,13 +50,16 @@ interface Props {
   sick: boolean;
   /** Tapping a gauge opens the Pet screen (G-12 slice 5). */
   onOpenPet: () => void;
+  /** D-10: today's goals, for the Goals button under the gauges. */
+  goals: { done: number; total: number; claimable: number };
+  onOpenGoals: () => void;
 }
 
 /**
  * G-12 slice 2: the pet's needs on Home, down the left edge. Fullness and Mood as round gauges (the
  * ring's colour and the mood face show the state), and an "Unwell" badge only while the pet is sick.
  */
-export function NeedGauges({ fullness, mood, sick, onOpenPet }: Props) {
+export function NeedGauges({ fullness, mood, sick, onOpenPet, goals, onOpenGoals }: Props) {
   return (
     <div className="mv-gauges">
       <Gauge
@@ -79,6 +82,24 @@ export function NeedGauges({ fullness, mood, sick, onOpenPet }: Props) {
         tone={mood.level === "sad" ? "low" : mood.level === "happy" ? "happy" : "ok"}
         onClick={onOpenPet}
       />
+      {goals.total > 0 && (
+        <button
+          type="button"
+          className={`mv-goals-btn${goals.claimable > 0 ? " mv-goals-ready" : ""}`}
+          aria-label={`Goals, ${goals.done} of ${goals.total} done${goals.claimable > 0 ? `, ${goals.claimable} to claim` : ""}`}
+          onClick={onOpenGoals}
+        >
+          <Icon name="goals" size={18} />
+          <span className="mv-goals-num" aria-hidden="true">
+            {goals.done}/{goals.total}
+          </span>
+          {goals.claimable > 0 && (
+            <span className="mv-goals-badge" aria-hidden="true">
+              {goals.claimable}
+            </span>
+          )}
+        </button>
+      )}
       {sick && (
         <span className="mv-sick" role="status">
           <Icon name="sick" size={16} />

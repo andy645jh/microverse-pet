@@ -1,5 +1,5 @@
 import type { ResourceId } from "../game-core";
-import type { PhaseId } from "../config/gameConfig";
+import type { MinigameId, PhaseId } from "../config/gameConfig";
 
 /**
  * Names the player reads for the resources (C-09). The code, config and save keep the internal ids
@@ -24,3 +24,6 @@ export const PHASE_NAME: Record<PhaseId, string> = {
   larva: "Limbed larva",
   juvenile: "Juvenile and adult",
 };
+
+/** Player-facing names of the minigames. */
+export const GAME_NAME: Record<MinigameId, string> = { catch: "Catch", juggle: "Juggle", bubbleFour: "Bubble Four" };

@@ -15,4 +15,12 @@ export type Command =
   /** G-07: the player closed a first-time hint ("Got it"). */
   | { readonly type: "DISMISS_HINT"; readonly step: TutorialStepId }
   /** G-07: the player turned all first-time hints off ("Skip tips"). */
-  | { readonly type: "SKIP_TUTORIAL" };
+  | { readonly type: "SKIP_TUTORIAL" }
+  /**
+   * D-10: the local date is `day` ("2026-12-05"). Sent by the integration layer when the game starts
+   * and whenever the date changes. A later day than the current one starts new goals; the same or an
+   * earlier day (a clock set back) changes nothing.
+   */
+  | { readonly type: "START_DAY"; readonly day: string }
+  /** D-10: pay a finished daily goal's reward. */
+  | { readonly type: "CLAIM_DAILY_GOAL"; readonly id: string };

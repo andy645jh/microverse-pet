@@ -1,5 +1,6 @@
 import type { GameConfig } from "../config/gameConfig";
-import { TUTORIAL_STEPS, type GameState, type TutorialStepId } from "../game-core";
+import { TUTORIAL_STEPS, type DailyState, type GameState, type TutorialStepId } from "../game-core";
+import { DAY_PATTERN } from "../progression/dailyGoals";
 import { applyFieldDefaults } from "./defaults";
 
 /**
@@ -31,7 +32,7 @@ const wholeAtLeast = (v: unknown, min: number): number | null =>
 export function sanitizeState(input: unknown, config: GameConfig): GameState | null {
   const raw = applyFieldDefaults(input, config);
   if (!isRecord(raw) || raw.schemaVersion !== 1) return null;
-  const { resources, pet, forage, needs, minigame, skills, tutorial } = raw;
+  const { resources, pet, forage, needs, minigame, skills, tutorial, daily } = raw;
   if (
     !isRecord(resources) || !isRecord(pet) || !isRecord(forage) || !isRecord(needs) || !isRecord(minigame) || !isRecord(skills) ||
     !isRecord(tutorial)
@@ -40,6 +41,8 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   }
   const tutorialDone = sanitizeTutorialDone(tutorial.done);
   if (tutorialDone === null) return null;
+  const dailyState = sanitizeDaily(daily, config);
+  if (dailyState === null) return null;
 
   const biomass = nonNegative(resources.biomass);
   const energy = nonNegative(resources.energy);
@@ -84,7 +87,29 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
     minigame: { active: null, nextSessionId },
     skills: { wits: Math.min(wits, config.skills.wits.maxLevel) },
     tutorial: { done: tutorialDone },
+    daily: dailyState,
   };
+}
+
+/**
+ * D-10: the day and today's goals. The day must be null or a date ("2026-12-05"); each goal needs an
+ * id, a progress of 0 or more and a claimed flag. Goals this version does not know (retired, or from a
+ * newer game) and repeats are dropped, and progress is held at the goal's count.
+ */
+function sanitizeDaily(value: unknown, config: GameConfig): DailyState | null {
+  if (!isRecord(value)) return null;
+  const day = value.day === null ? null : typeof value.day === "string" && DAY_PATTERN.test(value.day) ? value.day : undefined;
+  if (day === undefined || !Array.isArray(value.goals)) return null;
+  const goals: DailyState["goals"][number][] = [];
+  for (const item of value.goals) {
+    if (!isRecord(item) || typeof item.id !== "string" || typeof item.claimed !== "boolean") return null;
+    const progress = nonNegative(item.progress);
+    if (progress === null) return null;
+    const def = config.daily.pool.find((g) => g.id === item.id);
+    if (!def || goals.some((g) => g.id === item.id)) continue;
+    goals.push({ id: item.id, progress: Math.min(progress, def.count), claimed: item.claimed });
+  }
+  return { day, goals };
 }
 
 /**

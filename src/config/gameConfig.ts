@@ -222,6 +222,34 @@ export interface TutorialConfig {
   readonly basketHintAt: number;
 }
 
+/** D-10: what a daily goal asks for. Progress is counted from the game's events. */
+export type DailyGoalKind =
+  | "feed" // feed the pet (PET_FED)
+  | "collectBasket" // collect the basket (BASKET_COLLECTED)
+  | "playRounds" // finish minigame rounds, any game (MINIGAME_COMPLETED)
+  | "playGame" // finish a round of one game (MINIGAME_COMPLETED with that game)
+  | "earnFood"; // Food earned in minigames (MINIGAME_COMPLETED biomass)
+
+export interface DailyGoalDef {
+  /** Stable id, kept in saves. Retire an id rather than reuse it for a different goal. */
+  readonly id: string;
+  readonly kind: DailyGoalKind;
+  /** How many times (or, for earnFood, how much Food). */
+  readonly count: number;
+  /** For playGame: which game. */
+  readonly game?: MinigameId;
+  /** Goals of one group never appear on the same day (no "feed 3" next to "feed 5"). */
+  readonly group: string;
+  /** Paid when the goal is claimed. Energy is held at its cap. */
+  readonly reward: { readonly biomass?: number; readonly energy?: number; readonly research?: number };
+}
+
+export interface DailyGoalsConfig {
+  /** Goals offered each day, all from different groups. */
+  readonly perDay: number;
+  readonly pool: readonly DailyGoalDef[];
+}
+
 export interface GameConfig {
   readonly initialResources: {
     readonly biomass: number;
@@ -242,6 +270,8 @@ export interface GameConfig {
   readonly skills: SkillsConfig;
   /** G-07 first-time hints. */
   readonly tutorial: TutorialConfig;
+  /** D-10 daily goals. */
+  readonly daily: DailyGoalsConfig;
   readonly stages: readonly StageDef[];
   /** Feeding spends Biomass and gives XP. Provisional. */
   readonly feed: { readonly biomassCost: number; readonly xp: number };
@@ -388,4 +418,21 @@ export const DEFAULT_CONFIG: GameConfig = {
   feed: { biomassCost: 10, xp: 10 },
   // First-time hints: suggest collecting the basket once it holds 10 food. PROVISIONAL.
   tutorial: { basketHintAt: 10 },
+  // D-10 daily goals (2026-12-05): three a day, each doable in one daily visit (six rounds of Energy, a
+  // full basket, 15 to 25 feedings' worth of Food). Rewards are small: about one round's worth, in Food or
+  // Research, never Energy (Energy is often full, and a reward over the cap would be lost). PROVISIONAL.
+  daily: {
+    perDay: 3,
+    pool: [
+      { id: "feed-3", kind: "feed", count: 3, group: "feed", reward: { biomass: 15 } },
+      { id: "feed-5", kind: "feed", count: 5, group: "feed", reward: { biomass: 25 } },
+      { id: "basket-1", kind: "collectBasket", count: 1, group: "basket", reward: { research: 5 } },
+      { id: "rounds-2", kind: "playRounds", count: 2, group: "rounds", reward: { biomass: 20 } },
+      { id: "rounds-3", kind: "playRounds", count: 3, group: "rounds", reward: { biomass: 30 } },
+      { id: "catch-1", kind: "playGame", game: "catch", count: 1, group: "game", reward: { biomass: 15 } },
+      { id: "juggle-1", kind: "playGame", game: "juggle", count: 1, group: "game", reward: { biomass: 15 } },
+      { id: "bubbleFour-1", kind: "playGame", game: "bubbleFour", count: 1, group: "game", reward: { research: 5 } },
+      { id: "earn-food-30", kind: "earnFood", count: 30, group: "earn", reward: { research: 5 } },
+    ],
+  },
 };

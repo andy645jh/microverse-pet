@@ -19,6 +19,8 @@ export const ICON_PATHS = {
   sick: ["M12 21a9 9 0 1 1 0 -18a9 9 0 0 1 0 18","M9 10h-.01","M15 10h-.01","M8 16l1 -1l1.5 1l1.5 -1l1.5 1l1.5 -1l1 1"], // mood-sick
   fullness: ["M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"], // tools-kitchen-2
   star: ["M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"], // star
+  goals: ["M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0","M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"], // target
+  check: ["M5 12l5 5l10 -10"], // check
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

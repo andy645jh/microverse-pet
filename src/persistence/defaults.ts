@@ -32,6 +32,10 @@ export const FIELD_DEFAULTS: readonly FieldDefault[] = [
   { path: ["tutorial", "done"], value: () => [] },
   // Balance pass (E-33): saves written before the touch pool existed load with a full pool.
   { path: ["forage", "touchFood"], value: (c) => c.forage.touchPool.max },
+  // Daily goals (D-10): saves written before goals existed have no day yet; the first START_DAY picks
+  // that day's goals.
+  { path: ["daily", "day"], value: () => null },
+  { path: ["daily", "goals"], value: () => [] },
 ];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

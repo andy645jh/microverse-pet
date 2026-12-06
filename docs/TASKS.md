@@ -121,7 +121,9 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
 - [ ] **D-07** Synapse (the connection puzzle from the original handoff). Earns Research. Reframed 2026-12-03 (Path B): one minigame among several, not a pillar
 - [ ] **D-08** Minigames menu improvements: best scores, "new" tags, a locked state per stage if wanted
 - [ ] **D-09** Difficulty tied to the pet's stage or to a skill
-- [ ] **D-10** Daily goals ("play 3 rounds", "feed 5 times", "evolve once") with small rewards
+- [~] **D-10** Daily goals ("play 3 rounds", "feed 5 times", "evolve once") with small rewards
+  - Written 2026-12-05: three goals a day, picked from a pool by the local date (always the same goals for the same day, each from a different group: feed, basket, rounds, one game, Food earned in games). Progress comes from the game's own events. Rewards are small, in Food or Research (never Energy, which is often full). A Claim button pays a finished goal; at local midnight any finished goal not claimed is paid and new goals start; a clock set back changes nothing. A Goals button under the gauges on Home (done count, a badge when a reward is waiting) opens the Goals screen. "Evolve once" left out: some days an evolution is out of reach
+  - Code: `src/progression/dailyGoals.ts` (rules), `START_DAY` and `CLAIM_DAILY_GOAL` commands, `src/integration/dayClock.ts` (local day), `src/presentation/GoalsPanel.tsx`; saved and restored (old saves start without goals). Tests: `tests/progression/dailyGoals.test.ts`, `tests/integration/dayClock.test.ts`, save tests. Seen in the in-app preview on phone and desktop; owner check pending. Goal pool and rewards are PROVISIONAL
 - [ ] **D-11** Sound effects and short music for minigames (check licenses, add a mute option)
 
 ## E. Care needs
@@ -318,7 +320,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 55 done, 14 written and awaiting a check, 52 pending (121 tasks), counted from the boxes on 2026-12-04. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 55 done, 15 written and awaiting a check, 51 pending (121 tasks), counted from the boxes on 2026-12-05. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 

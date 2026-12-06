@@ -5,6 +5,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "@fontsource-variable/nunito";
 import { DEFAULT_CONFIG } from "./config/gameConfig";
 import { createAutosaver } from "./integration/autosave";
+import { createDayClock } from "./integration/dayClock";
 import { createGameStore } from "./integration/gameStore";
 import { createLocalStorageAdapter, getBrowserStorage } from "./integration/localStorageAdapter";
 import { createTicker } from "./integration/ticker";
@@ -39,7 +40,12 @@ if (speed > 1) document.title = `[x${speed}] ${document.title}`;
 // Passive progress: apply the real elapsed time a few times per second. A long step is safe because
 // the basket and Energy caps (and the away limit) bound what time can add.
 const ticker = createTicker(store, { now: () => performance.now() * speed, maxStepSeconds: DEFAULT_CONFIG.away.maxSeconds, isAway });
-const tickTimer = window.setInterval(() => ticker.tick(), 250);
+// D-10: today's goals from the first tick on, and new ones after the player's local midnight.
+const dayClock = createDayClock(store, () => new Date());
+const tickTimer = window.setInterval(() => {
+  ticker.tick();
+  dayClock.check();
+}, 250);
 const saveTimer = window.setInterval(() => autosaver.flush(), 5000);
 
 // Save right away when the page is hidden or closing, so little is lost.

@@ -1,5 +1,6 @@
 import type { GameConfig } from "../config/gameConfig";
 import { addXp, markTutorialFromEvents, markTutorialSteps } from "../progression";
+import { DAY_PATTERN, addReward, findGoalDef, startDay, trackDailyGoals } from "../progression/dailyGoals";
 import { rewardForResult } from "../rewards";
 import { raiseMood } from "../simulation/mood";
 import { restoreSatiety } from "../simulation/satiety";
@@ -18,6 +19,10 @@ export type CommandError =
   | { readonly code: "INVALID_RESULT" }
   | { readonly code: "UNKNOWN_SKILL" }
   | { readonly code: "UNKNOWN_HINT" }
+  | { readonly code: "INVALID_DAY" }
+  | { readonly code: "UNKNOWN_GOAL" }
+  | { readonly code: "GOAL_NOT_DONE" }
+  | { readonly code: "GOAL_ALREADY_CLAIMED" }
   | { readonly code: "SKILL_MAXED" }
   /** Wits cannot change in the middle of a Bubble Four game: the game is replayed at the Wits it started with. */
   | { readonly code: "MINIGAME_IN_PROGRESS" }
@@ -32,13 +37,16 @@ export type CommandResult =
 /**
  * Pure, immutable command handler. Never mutates `state`.
  * On failure the ORIGINAL state object is returned unchanged (no partial changes).
- * A successful command also records the first-time hints its events show the player has learned (G-07).
+ * A successful command also records the first-time hints its events show the player has learned (G-07)
+ * and moves today's goals forward (D-10), adding a DAILY_GOAL_COMPLETED event for each goal it finishes.
  */
 export function applyCommand(state: GameState, command: Command, config: GameConfig): CommandResult {
   const result = applyRules(state, command, config);
   if (!result.ok || result.events.length === 0) return result;
-  const next = markTutorialFromEvents(result.state, result.events);
-  return next === result.state ? result : { ...result, state: next };
+  const tracked = trackDailyGoals(result.state, result.events, config);
+  const next = markTutorialFromEvents(tracked.state, result.events);
+  if (next === result.state) return result;
+  return { ...result, state: next, events: tracked.events.length > 0 ? [...result.events, ...tracked.events] : result.events };
 }
 
 function applyRules(state: GameState, command: Command, config: GameConfig): CommandResult {
@@ -199,6 +207,25 @@ function applyRules(state: GameState, command: Command, config: GameConfig): Com
     }
     case "SKIP_TUTORIAL":
       return { ok: true, state: markTutorialSteps(state, TUTORIAL_STEPS), events: [] };
+    case "START_DAY": {
+      if (!DAY_PATTERN.test(command.day)) return { ok: false, state, error: { code: "INVALID_DAY" } };
+      const started = startDay(state, command.day, config);
+      return { ok: true, state: started.state, events: started.events };
+    }
+    case "CLAIM_DAILY_GOAL": {
+      const index = state.daily.goals.findIndex((g) => g.id === command.id);
+      const goal = state.daily.goals[index];
+      const def = findGoalDef(command.id, config);
+      if (!goal || !def) return { ok: false, state, error: { code: "UNKNOWN_GOAL" } };
+      if (goal.claimed) return { ok: false, state, error: { code: "GOAL_ALREADY_CLAIMED" } };
+      if (goal.progress < def.count) return { ok: false, state, error: { code: "GOAL_NOT_DONE" } };
+      const goals = state.daily.goals.map((g, i) => (i === index ? { ...g, claimed: true } : g));
+      return {
+        ok: true,
+        state: { ...state, resources: addReward(state.resources, def.reward, config), daily: { ...state.daily, goals } },
+        events: [{ type: "DAILY_GOAL_CLAIMED", id: goal.id, reward: def.reward, automatic: false }],
+      };
+    }
     default:
       return { ok: false, state, error: { code: "UNKNOWN_COMMAND" } };
   }

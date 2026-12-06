@@ -57,6 +57,23 @@ export interface TutorialState {
   readonly done: readonly TutorialStepId[];
 }
 
+/** D-10: one of today's goals. */
+export interface DailyGoalState {
+  /** The goal's id in config.daily.pool. */
+  readonly id: string;
+  /** Progress toward the goal's count (held at the count). */
+  readonly progress: number;
+  /** True once the reward has been paid. */
+  readonly claimed: boolean;
+}
+
+/** D-10 daily goals: the local day they belong to ("2026-12-05") and today's goals. */
+export interface DailyState {
+  /** Null until the game is first told the date (then the first goals are picked). */
+  readonly day: string | null;
+  readonly goals: readonly DailyGoalState[];
+}
+
 export interface GameState {
   /** Bump when the shape changes; used by persistence later. */
   readonly schemaVersion: 1;
@@ -67,6 +84,7 @@ export interface GameState {
   readonly minigame: MinigameState;
   readonly skills: SkillsState;
   readonly tutorial: TutorialState;
+  readonly daily: DailyState;
 }
 
 export function createInitialState(config: GameConfig): GameState {
@@ -79,6 +97,7 @@ export function createInitialState(config: GameConfig): GameState {
     minigame: { active: null, nextSessionId: 1 },
     skills: { wits: 0 },
     tutorial: { done: [] },
+    daily: { day: null, goals: [] },
   };
 }
 
