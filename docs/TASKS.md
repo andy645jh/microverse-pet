@@ -61,7 +61,8 @@ Path B (pet life-cycle / care), set 2026-12-03. Scope: `VISION_v2_PET_LIFE_CYCLE
   - Done 2026-12-03 by the owner: branch `main`, first commit `f72cd74`, pushed to GitHub (`origin`). The leftover files from A-08 are in that commit.
 - [x] **A-10** Decide the project/folder name (`microverse-pet` vs `microverse`); the old handoff says pet-care is out of scope, the new vision says it is in
   - Done 2026-12-03: the owner chose `microverse-pet`. Updated the `name` in `package.json` and `package-lock.json`, and the title "MICROVERSE Pet" in `README.md` and `index.html`. The save key `microverse.save` was deliberately kept, so existing saves still load. The git remote is for the owner to rename.
-- [ ] **A-11** Add a continuous-integration job that runs typecheck, tests and build on every push
+- [~] **A-11** Add a continuous-integration job that runs typecheck, tests and build on every push
+  - Written 2026-12-07: `.github/workflows/ci.yml` (GitHub Actions): on every push and pull request, Node 22 on Ubuntu, `npm ci`, typecheck, tests, then `vite build`; a newer push to the same branch cancels the older run. The same three steps pass locally (42 files, 581 tests). Done once the first run on GitHub is green
 - [ ] **A-12** Add lint and formatting (ESLint, Prettier) with a short style note
 
 ## B. Pet and evolution

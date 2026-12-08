@@ -85,6 +85,8 @@ npm run dev
 | `npm run build` | Typecheck, then production build |
 | `npm run preview` | Serve the production build |
 
+On GitHub, every push and pull request runs the typecheck, the tests and the build (`.github/workflows/ci.yml`, Node 22 on Linux). Results are on the repository's Actions tab.
+
 ## Stack
 
 | Concern | Technology |
