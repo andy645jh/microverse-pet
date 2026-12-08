@@ -1,7 +1,7 @@
 import type { GameConfig } from "../config/gameConfig";
 import { createInitialState, type GameState } from "../game-core";
 import { advanceAway } from "../simulation";
-import { parseSave } from "./save";
+import { parseSave, type SaveFormat } from "./save";
 
 /** What happened while the player was away, for a "welcome back" message. */
 export interface AwaySummary {
@@ -23,7 +23,10 @@ export interface RestoreResult {
   readonly state: GameState;
   readonly source: RestoreSource;
   readonly welcomeBack: AwaySummary | null;
-  /** The text of a save that could not be read, to be kept as a backup. Otherwise null. */
+  /**
+   * The text of a save to keep as a backup, otherwise null: one that could not be read, or one that was
+   * brought up from an older format (F-06), so the original survives a faulty migration.
+   */
   readonly backupRaw: string | null;
 }
 
@@ -33,10 +36,10 @@ export interface RestoreResult {
  * nothing is lost or punished. Satiety follows the gentler away rule (reduced rate, with a floor). An unreadable save starts a new game and hands back the old text
  * to be backed up. A clock that moved backwards counts as no time away.
  */
-export function restoreGame(raw: string | null, nowMs: number, config: GameConfig): RestoreResult {
+export function restoreGame(raw: string | null, nowMs: number, config: GameConfig, format?: SaveFormat): RestoreResult {
   if (raw === null) return { state: createInitialState(config), source: "new", welcomeBack: null, backupRaw: null };
 
-  const parsed = parseSave(raw, config);
+  const parsed = parseSave(raw, config, format);
   if (!parsed.ok) return { state: createInitialState(config), source: "unreadable", welcomeBack: null, backupRaw: raw };
 
   const awaySeconds = Math.max(0, (nowMs - parsed.savedAt) / 1000);
@@ -53,6 +56,6 @@ export function restoreGame(raw: string | null, nowMs: number, config: GameConfi
     state,
     source: "loaded",
     welcomeBack: worthShowing ? { awaySeconds, basketGained, energyGained, satietyLost, becameSick } : null,
-    backupRaw: null,
+    backupRaw: parsed.migratedFrom === null ? null : raw,
   };
 }

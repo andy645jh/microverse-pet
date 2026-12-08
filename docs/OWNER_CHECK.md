@@ -51,19 +51,19 @@ Found:
 
 - [x] Settings > Load backup > `docs/check-saves/check-1-evolution.json` (stage 1, 15 XP, 40 Food,
       40 Research).
-- [ ] Feed once. The old form glows and squashes, the new one grows in, a ring of light and a
+- [x] Feed once. The old form glows and squashes, the new one grows in, a ring of light and a
       "Stage 2!" badge appear, the pet cheers, then the "Evolved into ..." message. Is the badge clear
       of the message now (your earlier report)? Does it feel like a reward?
-- [ ] **Evolution** tab: stage 2 has a ring and a progress bar, stage 3 a silhouette with its XP,
+- [x] **Evolution** tab: stage 2 has a ring and a progress bar, stage 3 a silhouette with its XP,
       later ones "???". The line on top says how far the next stage is.
-- [ ] **Skills** tab: teach Wits (15 Research), then go back to Home within a minute: the pet cheers.
+- [x] **Skills** tab: teach Wits (15 Research), then go back to Home within a minute: the pet cheers.
 
 Found:
 
 ## 4. A metamorphosis (B-09)
 
-- [ ] Load `check-2-metamorphosis.json` (stage 3, 85 XP).
-- [ ] Feed once. About 3 seconds: a long glow and trembling, the view closing in, a flash over the
+- [x] Load `check-2-metamorphosis.json` (stage 3, 85 XP).
+- [x] Feed once. About 3 seconds: a long glow and trembling, the view closing in, a flash over the
       whole view, a small camera jolt, rings and bubbles, the new colony form pops out with a
       "Metamorphosis!" badge, then the message. You said "almost didn't notice it" last time: is it
       special enough now? Is the flash too bright?

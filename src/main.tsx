@@ -17,7 +17,7 @@ const storage = createLocalStorageAdapter(getBrowserStorage(), "microverse.save"
 
 // Start from the saved game, brought up to date with the time spent away, or from a new game.
 const restored = restoreGame(storage.load(), Date.now(), DEFAULT_CONFIG);
-if (restored.backupRaw !== null) storage.saveBackup(restored.backupRaw); // never destroy an unreadable save
+if (restored.backupRaw !== null) storage.saveBackup(restored.backupRaw); // never destroy an unreadable save, or the original of a migrated one
 
 const store = createGameStore(restored.state, DEFAULT_CONFIG);
 // F-07, F-08, F-10: export, import and start over, and whether saving works.

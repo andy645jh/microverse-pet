@@ -2,15 +2,25 @@ import type { GameConfig } from "../config/gameConfig";
 import { TUTORIAL_STEPS, type DailyState, type GameState, type TutorialStepId } from "../game-core";
 import { DAY_PATTERN } from "../progression/dailyGoals";
 import { applyFieldDefaults } from "./defaults";
+import { MIGRATIONS, migrateState, type SaveMigration } from "./migrations";
 
 /**
- * Bump when the save format changes in a way defaults cannot cover, and add a migration for the old version.
- * Merely ADDING a field does not need a bump: add it to FIELD_DEFAULTS (see defaults.ts).
+ * Bump when the save format changes in a way defaults cannot cover, and add a step for the old version
+ * to MIGRATIONS (migrations.ts). Merely ADDING a field does not need a bump: add it to FIELD_DEFAULTS
+ * (see defaults.ts).
  */
 export const SAVE_VERSION = 1;
 
+/** The format parseSave reads: the current version and the steps that lead to it. Tests pass their own. */
+export interface SaveFormat {
+  readonly version: number;
+  readonly migrations: readonly SaveMigration[];
+}
+const CURRENT_FORMAT: SaveFormat = { version: SAVE_VERSION, migrations: MIGRATIONS };
+
 export type ParseResult =
-  | { readonly ok: true; readonly savedAt: number; readonly state: GameState }
+  /** migratedFrom: the version an older save was brought up from, or null when it was already current. */
+  | { readonly ok: true; readonly savedAt: number; readonly state: GameState; readonly migratedFrom: number | null }
   | { readonly ok: false; readonly reason: "invalid_json" | "invalid_shape" | "unsupported_version" | "invalid_state" };
 
 export function serializeSave(state: GameState, savedAtMs: number): string {
@@ -125,7 +135,7 @@ function sanitizeTutorialDone(value: unknown): TutorialStepId[] | null {
   return TUTORIAL_STEPS.filter((step) => value.includes(step));
 }
 
-export function parseSave(raw: string, config: GameConfig): ParseResult {
+export function parseSave(raw: string, config: GameConfig, format: SaveFormat = CURRENT_FORMAT): ParseResult {
   let data: unknown;
   try {
     data = JSON.parse(raw);
@@ -133,10 +143,12 @@ export function parseSave(raw: string, config: GameConfig): ParseResult {
     return { ok: false, reason: "invalid_json" };
   }
   if (!isRecord(data) || typeof data.version !== "number") return { ok: false, reason: "invalid_shape" };
-  if (data.version !== SAVE_VERSION) return { ok: false, reason: "unsupported_version" };
+  // F-06: an older save is brought up to the current format first; a newer one (or a missing step) is refused.
+  const migrated = migrateState(data.state, data.version, format.version, format.migrations);
+  if (!migrated.ok) return { ok: false, reason: migrated.reason === "failed" ? "invalid_state" : "unsupported_version" };
   const savedAt = nonNegative(data.savedAt);
   if (savedAt === null) return { ok: false, reason: "invalid_shape" };
-  const state = sanitizeState(data.state, config);
+  const state = sanitizeState(migrated.state, config);
   if (!state) return { ok: false, reason: "invalid_state" };
-  return { ok: true, savedAt, state };
+  return { ok: true, savedAt, state, migratedFrom: data.version === format.version ? null : data.version };
 }

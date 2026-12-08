@@ -7,7 +7,7 @@ import type { GameConfig } from "../config/gameConfig";
  * wrong (null, text, negative) is left alone and rejected by validation.
  *
  * Use this for ADDED fields only. If a field changes meaning or structure, bump SAVE_VERSION and write a
- * migration instead (task F-06). The test `defaults.test.ts` fails when a state field exists that is
+ * migration step in migrations.ts instead (F-06). The test `defaults.test.ts` fails when a state field exists that is
  * neither in the original v1 set nor in this table, so a new field cannot be forgotten.
  */
 export interface FieldDefault {
