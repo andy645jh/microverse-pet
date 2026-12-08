@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closeEyes, findEyes } from "../../src/world/face";
+import { closeEyes, eraseMouth, findEyes, findMouth, poutCurve } from "../../src/world/face";
 
 const W = 120, H = 90;
 const SKIN = [120, 220, 250, 255] as const;
@@ -65,5 +65,62 @@ describe("closeEyes", () => {
     expect(findEyes(px, W, H)).toBe(null); // no eye ink left
     // Nothing far from the eyes changed.
     for (let y = 0; y < H; y++) for (let x = 0; x < 25; x++) expect(px[(y * W + x) * 4]).toBe(before[(y * W + x) * 4]);
+  });
+});
+
+const TONGUE = [240, 120, 140, 255] as const;
+
+describe("findMouth", () => {
+  const withMouth = (extra: Parameters<typeof face>[0]) => {
+    const px = eyes(extra);
+    return { px, found: findMouth(px, W, H, findEyes(px, W, H)!) };
+  };
+  it("finds a dark red mouth between and below the eyes, as one box", () => {
+    const { found } = withMouth([{ x: 60, y: 58, r: 8, ry: 5, colour: MOUTH }]);
+    expect(found).toEqual({ x: 52, y: 53, w: 17, h: 11 });
+  });
+  it("joins a thin smile drawn in two pieces", () => {
+    const { found } = withMouth([
+      { x: 55, y: 56, r: 3, ry: 1, colour: NAVY },
+      { x: 65, y: 56, r: 3, ry: 1, colour: NAVY },
+    ]);
+    expect(found).not.toBe(null);
+    expect(found!.x).toBeLessThanOrEqual(53);
+    expect(found!.x + found!.w).toBeGreaterThanOrEqual(68);
+  });
+  it("takes in a pink tongue below the outline, but not the pink cheeks beside it", () => {
+    const { found } = withMouth([
+      { x: 60, y: 56, r: 8, ry: 4, colour: MOUTH },
+      { x: 60, y: 62, r: 5, ry: 3, colour: TONGUE },
+      { x: 25, y: 60, r: 6, ry: 3, colour: TONGUE },
+    ]);
+    expect(found!.y + found!.h).toBeGreaterThanOrEqual(65);
+    expect(found!.x).toBeGreaterThan(40);
+  });
+  it("is null when there is no mouth", () => {
+    expect(withMouth([]).found).toBe(null);
+  });
+});
+
+describe("eraseMouth and poutCurve", () => {
+  it("paints the mouth over with the skin around it", () => {
+    const px = eyes([{ x: 60, y: 58, r: 8, ry: 5, colour: MOUTH }]);
+    const mouth = findMouth(px, W, H, findEyes(px, W, H)!)!;
+    eraseMouth(px, W, H, mouth);
+    expect(Array.from(px.slice((58 * W + 60) * 4, (58 * W + 60) * 4 + 4))).toEqual([...SKIN]);
+    expect(findMouth(px, W, H, findEyes(px, W, H)!)).toBe(null);
+    expect(findEyes(px, W, H)).not.toBe(null); // the eyes are untouched
+  });
+  it("draws a downturned arch centred on the mouth, sized by the eyes", () => {
+    const e = findEyes(eyes(), W, H)!;
+    const c = poutCurve({ x: 50, y: 50, w: 20, h: 10 }, e);
+    expect((c.x0 + c.x1) / 2).toBeCloseTo(60);
+    expect(c.cy).toBeLessThan(c.y0); // the middle is higher than the ends: a frown
+    const half = (c.x1 - c.x0) / 2;
+    expect(half).toBeGreaterThanOrEqual(e[0].rx * 0.6 - 1e-9);
+    expect(half).toBeLessThanOrEqual(e[0].rx * 1.1 + 1e-9);
+    // A huge mouth still gives a modest pout.
+    const big = poutCurve({ x: 20, y: 50, w: 80, h: 30 }, e);
+    expect((big.x1 - big.x0) / 2).toBeCloseTo(e[0].rx * 1.1);
   });
 });

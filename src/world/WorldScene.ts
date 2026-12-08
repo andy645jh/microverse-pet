@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import type { PhaseId } from "../config/gameConfig";
 import type { PetLook } from "../simulation/selectors";
-import { closeEyes, findEyes, type Eye } from "./face";
+import { closeEyes, eraseMouth, findEyes, findMouth, poutCurve, type Eye } from "./face";
 import { canInterrupt, pickTapReaction, recordTap, type PetReaction } from "./reactions";
 
 export interface WorldCallbacks {
@@ -82,8 +82,20 @@ const LID_COLOUR = "#1c2a4d";
 const stageKey = (n: number) => `stage-${n}`;
 const closedKey = (n: number) => `stage-${n}-closed`;
 const happyKey = (n: number) => `stage-${n}-happy`;
-/** Reactions that show the happy "^ ^" eyes while they play. */
-const HAPPY_FACE: ReadonlySet<PetReaction> = new Set(["giggle", "cheer"]);
+const poutKey = (n: number) => `stage-${n}-pout`;
+/** The face a reaction shows while it plays: the happy "^ ^" eyes, or a pout (a sad, hungry or sick pet). */
+const REACTION_FACE: Partial<Record<PetReaction, "happy" | "pout">> = {
+  giggle: "happy",
+  cheer: "happy",
+  lean: "pout",
+  droop: "pout",
+  headShake: "pout",
+};
+/** Which face sprites a stage has (made the first time they are needed). */
+interface StageFaces {
+  readonly eyes: boolean;
+  readonly pout: boolean;
+}
 
 type LidShape = "closed" | "happy";
 /**
@@ -132,7 +144,7 @@ export class WorldScene extends Phaser.Scene {
   private reactionTweens: Phaser.Tweens.Tween[] = [];
   private tapTimes: number[] = [];
   private morphToken = 0; // bumped by every evolution and resize, so an outdated metamorphosis step stops
-  private faces = new Map<number, boolean>(); // per stage: whether its closed and happy eye sprites exist (B-14)
+  private faces = new Map<number, StageFaces>(); // per stage: which face sprites exist (B-14)
   private readonly reducedMotion =
     typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -187,9 +199,13 @@ export class WorldScene extends Phaser.Scene {
     this.stopReaction();
     this.reaction = kind;
     this.emote(kind);
-    // A giggle or a cheer shows the happy squint for as long as it plays (also under reduced motion:
-    // it is a change of expression, not movement). stopReaction opens the eyes again.
-    if (HAPPY_FACE.has(kind) && this.hasFaces(this.stage)) this.creature.setTexture(happyKey(this.stage));
+    // Some reactions change the face for as long as they play: a giggle or a cheer the happy squint, a
+    // sad, hungry or sick pet's tap a pout (also under reduced motion: a change of expression, not
+    // movement). stopReaction puts the usual face back.
+    const face = REACTION_FACE[kind];
+    const faces = face ? this.stageFaces(this.stage) : null;
+    if (face === "happy" && faces?.eyes) this.creature.setTexture(happyKey(this.stage));
+    if (face === "pout" && faces?.pout) this.creature.setTexture(poutKey(this.stage));
     const duration = this.reducedMotion ? STILL_EMOTE_MS : this.playReaction(kind);
     this.reactionEnd = this.time.delayedCall(duration, () => this.stopReaction());
   }
@@ -665,7 +681,7 @@ export class WorldScene extends Phaser.Scene {
 
   private blink(times: number): void {
     const img = this.creature;
-    if (!img || img.getData("entering") || img.texture.key !== stageKey(this.stage) || !this.hasFaces(this.stage)) return;
+    if (!img || img.getData("entering") || img.texture.key !== stageKey(this.stage) || !this.stageFaces(this.stage).eyes) return;
     const open = stageKey(this.stage);
     const shut = closedKey(this.stage);
     img.setTexture(shut);
@@ -677,13 +693,14 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Makes a stage's face sprites the first time they are needed: the eyes closed (for blinking) and the
-   * happy squint (for giggles and cheers). False when the stage has no clear eyes.
+   * Makes a stage's face sprites the first time they are needed: the eyes closed (for blinking), the
+   * happy squint (giggles and cheers) and the pout (a sad, hungry or sick pet's taps). A stage without
+   * clear eyes gets none; one without a clear mouth gets no pout.
    */
-  private hasFaces(stage: number): boolean {
+  private stageFaces(stage: number): StageFaces {
     const known = this.faces.get(stage);
     if (known !== undefined) return known;
-    let made = false;
+    let made: StageFaces = { eyes: false, pout: false };
     const source = this.textures.exists(stageKey(stage)) ? this.textures.get(stageKey(stage)).getSourceImage() : null;
     if (source instanceof HTMLImageElement || source instanceof HTMLCanvasElement) {
       const canvas = (): [HTMLCanvasElement, CanvasRenderingContext2D | null] => {
@@ -694,17 +711,35 @@ export class WorldScene extends Phaser.Scene {
       };
       const [shut, ctx] = canvas();
       const [happy, happyCtx] = canvas();
-      if (ctx && happyCtx) {
+      const [pout, poutCtx] = canvas();
+      if (ctx && happyCtx && poutCtx) {
         ctx.drawImage(source, 0, 0);
-        const pixels = ctx.getImageData(0, 0, shut.width, shut.height);
-        const eyes = findEyes(pixels.data, shut.width, shut.height);
+        const original = ctx.getImageData(0, 0, shut.width, shut.height);
+        const eyes = findEyes(original.data, shut.width, shut.height);
         if (eyes) {
-          closeEyes(pixels.data, shut.width, shut.height, eyes);
-          ctx.putImageData(pixels, 0, 0);
-          happyCtx.putImageData(pixels, 0, 0);
+          const mouth = findMouth(original.data, shut.width, shut.height, eyes);
+          const closed = new ImageData(new Uint8ClampedArray(original.data), shut.width, shut.height);
+          closeEyes(closed.data, shut.width, shut.height, eyes);
+          ctx.putImageData(closed, 0, 0);
+          happyCtx.putImageData(closed, 0, 0);
           drawLids(ctx, eyes, "closed");
           drawLids(happyCtx, eyes, "happy");
-          made = this.textures.addCanvas(closedKey(stage), shut) !== null && this.textures.addCanvas(happyKey(stage), happy) !== null;
+          const eyesMade = this.textures.addCanvas(closedKey(stage), shut) !== null && this.textures.addCanvas(happyKey(stage), happy) !== null;
+          let poutMade = false;
+          if (mouth) {
+            eraseMouth(original.data, shut.width, shut.height, mouth);
+            poutCtx.putImageData(original, 0, 0);
+            const c = poutCurve(mouth, eyes);
+            poutCtx.strokeStyle = LID_COLOUR;
+            poutCtx.lineCap = "round";
+            poutCtx.lineWidth = c.width;
+            poutCtx.beginPath();
+            poutCtx.moveTo(c.x0, c.y0);
+            poutCtx.quadraticCurveTo(c.cx, c.cy, c.x1, c.y1);
+            poutCtx.stroke();
+            poutMade = this.textures.addCanvas(poutKey(stage), pout) !== null;
+          }
+          made = { eyes: eyesMade, pout: poutMade };
         }
       }
     }
@@ -722,7 +757,8 @@ export class WorldScene extends Phaser.Scene {
       this.tweens.killTweensOf(this.cell);
       this.cell.setPosition(this.cellHome.x, this.cellHome.y).setScale(1).setAngle(0);
     }
-    if (this.creature?.active && this.creature.texture.key === happyKey(this.stage)) this.creature.setTexture(stageKey(this.stage));
+    const shown = this.creature?.active ? this.creature.texture.key : null;
+    if (shown === happyKey(this.stage) || shown === poutKey(this.stage)) this.creature!.setTexture(stageKey(this.stage));
     this.reaction = null;
   }
 
