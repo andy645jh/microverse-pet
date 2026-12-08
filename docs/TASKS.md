@@ -235,13 +235,15 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 - [x] **F-05** Welcome-back card after an absence
 - [x] **F-06** Migration mechanism for the next save-format change (version 1 to 2), with a test
   - Done 2026-12-07. `src/persistence/migrations.ts`: a list of steps, `MIGRATIONS` (empty today), each rewriting a save's state from one version to the next. `parseSave` runs them on an older save before the usual defaults and validation; a newer save, a missing step or a step that throws is refused (and, as before, the save text is kept in the backup slot). A migrated save's original text also goes to the backup slot, in case a step was wrong. Rule: ADDING a field still only needs a FIELD_DEFAULTS entry; CHANGING a field's meaning or shape means bumping `SAVE_VERSION` and adding a step (the file's header has an example). Tests: new `tests/persistence/migrations.test.ts` (15), including a pretend version 2 that loads a version-1 save end to end; 43 files, 596 tests pass. No browser-only behaviour, so no owner check needed
-- [~] **F-07** Export and import a save as a file (also a safety net for browser data being cleared)
+- [x] **F-07** Export and import a save as a file (also a safety net for browser data being cleared)
   - Written 2026-12-05: Settings > "Save backup" downloads `microverse-pet-YYYY-MM-DD.json`; "Load backup" picks a file, checks it with the same rules as loading a save (wrong, damaged, too large or newer-version files are refused with a plain message), shows the pet's stage and when it was saved, and asks before replacing the pet. Time since the backup counts as time away, within the usual 48-hour limit. Code: `src/persistence/saveFile.ts`, `src/integration/saveSlot.ts`, `src/presentation/SettingsPanel.tsx`. Seen in the in-app preview on phone and desktop; owner check pending
+  - Checked by the owner 2026-12-07 (OWNER_CHECK sections 0, 7 and 8): Save backup, Load backup of the test saves and of the owner's own pet, and a file that is not a save refused with a plain message
 - [~] **F-08** "Start over" button with a confirmation, in a settings screen
   - Written 2026-12-05: Settings > "Start over" asks first (Cancel has focus; Escape cancels) and suggests a backup. The replaced pet is also kept in the browser's backup slot (`microverse.save.backup`), though there is no button to bring that back yet. Replacing the pet writes the new save, stops autosave and reloads. Seen in the in-app preview on phone and desktop; owner check pending
 - [ ] **F-09** Handle the game open in two tabs (last-write-wins warning or a lock)
-- [~] **F-10** Show a gentle notice if saving fails (storage full or blocked)
+- [x] **F-10** Show a gentle notice if saving fails (storage full or blocked)
   - Written 2026-12-05: when the browser refuses a save, a notice above the bottom controls says progress is not being saved, with a "Back up" button to Settings (which repeats the warning). It goes away by itself once a save works again. Checked in the preview by making storage refuse writes. Seen in the in-app preview on phone and desktop; owner check pending
+  - Accepted by the owner 2026-12-07 (OWNER_CHECK section 7) on Claude's preview check with storage blocked; not reproduced by hand
 
 ## G. Visuals, screens and accessibility
 
@@ -352,7 +354,7 @@ The ten earlier tasks (E-01 to E-10) were replaced by the smaller tasks below.
 | Quality (I) | 2 | 0 | 5 |
 | Legal (J) | 0 | 1 | 2 |
 
-Open decisions use ids Q-01 and up. Total: 67 done, 11 written and awaiting a check, 44 pending (122 tasks), counted from the boxes on 2026-12-07. Tasks marked `[-]` (replaced) are not counted.
+Open decisions use ids Q-01 and up. Total: 69 done, 9 written and awaiting a check, 44 pending (122 tasks), counted from the boxes on 2026-12-07. Tasks marked `[-]` (replaced) are not counted.
 
 ## Decision log (Path B, 2026-12-03)
 
