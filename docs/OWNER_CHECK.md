@@ -20,13 +20,13 @@ you load it. The load screen will say "saved 1/1/2099"; that is expected.
 ## 1. A new pet: egg and first-time tips (B-16, F-08, G-07, C-06, C-09)
 
 - [ ] Settings > **Start over**. It asks first; Cancel has focus and Escape cancels. Confirm.
-- [ ] An egg appears. Tap it three times: it shakes, cracks, and says "It's an Aqua!", then "Say hello".
-- [ ] The first tip asks you to touch the pet, with a gold ring. Touch it: Food goes up, the tip goes.
-- [ ] Keep touching. Food stops at 15 (the touch pool), but the pet still reacts and Mood still rises.
-- [ ] At 10 Food the Feed tip rings the Feed button. Feed: the tip goes, and the Games tip appears.
-- [ ] Every text says **Food** and **Food Pod**, never "Biomass" or "basket".
-- [ ] Do the tips come in a sensible order and read well for someone who has never played?
-- [ ] Press **Skip tips**, then reload: no tips come back.
+- [x] An egg appears. Tap it three times: it shakes, cracks, and says "It's an Aqua!", then "Say hello".
+- [x] The first tip asks you to touch the pet, with a gold ring. Touch it: Food goes up, the tip goes.
+- [x] Keep touching. Food stops at 15 (the touch pool), but the pet still reacts and Mood still rises.
+- [x] At 10 Food the Feed tip rings the Feed button. Feed: the tip goes, and the Games tip appears.
+- [x] Every text says **Food** and **Food Pod**, never "Biomass" or "basket".
+- [x] Do the tips come in a sensible order and read well for someone who has never played?
+- [x] Press **Skip tips**, then reload: no tips come back.
 
 Found:
 
@@ -35,21 +35,21 @@ Found:
 Do this on a phone-sized window too: DevTools > device toolbar (Ctrl+Shift+M) > a phone such as iPhone SE.
 
 - [ ] Top bar: one row with the level badge (stage, name, XP bar), the resource chips and the gear.
-- [ ] Home: Fullness and Mood gauges on the left; the Food Pod, Feed (and Medicine when sick) buttons.
-- [ ] Tab bar: **Home, Skills, Games, Evolution, Pet**. Are these the right five? (This closes G-06.)
-- [ ] **Pet** tab: the pet large, stage, XP, Fullness, Mood, Health, Foraging and Wits, the Food Pod
+- [x] Home: Fullness and Mood gauges on the left; the Food Pod, Feed (and Medicine when sick) buttons.
+- [x] Tab bar: **Home, Skills, Games, Evolution, Pet**. Are these the right five? (This closes G-06.)
+- [x] **Pet** tab: the pet large, stage, XP, Fullness, Mood, Health, Foraging and Wits, the Food Pod
       rate. Tapping a gauge or the level badge on Home also opens it.
 - [ ] **Goals** (button under the gauges): three goals for today. Do one (for example feed), claim it.
       Are the goals and rewards worth doing?
-- [ ] Does it look like a game now rather than a web page? Anything still looking off next to
+- [x] Does it look like a game now rather than a web page? Anything still looking off next to
       `docs/layout.PNG`?
-- [ ] On the phone size: nothing covered by the top or tab bar, no sideways scrolling.
+- [x] On the phone size: nothing covered by the top or tab bar, no sideways scrolling.
 
 Found:
 
 ## 3. An ordinary evolution (B-15, B-10, B-14 cheer)
 
-- [ ] Settings > Load backup > `docs/check-saves/check-1-evolution.json` (stage 1, 15 XP, 40 Food,
+- [x] Settings > Load backup > `docs/check-saves/check-1-evolution.json` (stage 1, 15 XP, 40 Food,
       40 Research).
 - [ ] Feed once. The old form glows and squashes, the new one grows in, a ring of light and a
       "Stage 2!" badge appear, the pet cheers, then the "Evolved into ..." message. Is the badge clear
