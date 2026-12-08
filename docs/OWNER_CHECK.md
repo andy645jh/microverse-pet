@@ -110,17 +110,17 @@ Found:
 
 You used Save backup, Load backup and Start over above. Also try:
 
-- [ ] Load backup with any other file (an image, say): a plain "not a save" message, nothing changes.
-- [ ] F-10 (a notice when saving fails) is hard to cause by hand; Claude checked it by blocking
+- [x] Load backup with any other file (an image, say): a plain "not a save" message, nothing changes.
+- [x] F-10 (a notice when saving fails) is hard to cause by hand; Claude checked it by blocking
       storage. Skip unless you want to see it.
 
 Found:
 
 ## 8. Put your pet back
 
-- [ ] Settings > Load backup > the file from section 0. Your pet is back as it was (time since the
+- [x] Settings > Load backup > the file from section 0. Your pet is back as it was (time since the
       backup counts as time away, up to 48 hours).
-- [ ] Turn off any DevTools emulation (device toolbar, reduced motion) and drop `?speed=60`.
+- [x] Turn off any DevTools emulation (device toolbar, reduced motion) and drop `?speed=60`.
 
 ## 9. Over the next few days: pacing (E-33, C-06)
 
