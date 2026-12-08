@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import type { PhaseId } from "../config/gameConfig";
 import type { PetLook } from "../simulation/selectors";
+import { closeEyes, findEyes, type Eye } from "./face";
 import { canInterrupt, pickTapReaction, recordTap, type PetReaction } from "./reactions";
 
 export interface WorldCallbacks {
@@ -71,7 +72,41 @@ const METAMORPHOSIS_CHARGE_MS = 1300;
 /** B-15: how long the old form glows and squashes before the new one grows in (ordinary evolution). */
 const EVOLVE_GATHER_MS = 280;
 
+/** B-14 step 2: blinking. The eyes stay shut this long; the next blink comes 2.5 to 6 s later. */
+const BLINK_MS = 120;
+const BLINK_GAP_MS = [2500, 6000] as const;
+/** Chance that a blink is a double blink. */
+const DOUBLE_BLINK = 0.2;
+const LID_COLOUR = "#1c2a4d";
+
 const stageKey = (n: number) => `stage-${n}`;
+const closedKey = (n: number) => `stage-${n}-closed`;
+const happyKey = (n: number) => `stage-${n}-happy`;
+/** Reactions that show the happy "^ ^" eyes while they play. */
+const HAPPY_FACE: ReadonlySet<PetReaction> = new Set(["giggle", "cheer"]);
+
+type LidShape = "closed" | "happy";
+/**
+ * The lid line over an eye painted shut: closed is a soft downward curve (relaxed, as in a blink);
+ * happy is an upward arch, the "^" of a smiling squint.
+ */
+function drawLids(ctx: CanvasRenderingContext2D, eyes: readonly Eye[], shape: LidShape): void {
+  ctx.strokeStyle = LID_COLOUR;
+  ctx.lineCap = "round";
+  for (const e of eyes) {
+    ctx.beginPath();
+    if (shape === "closed") {
+      ctx.lineWidth = Math.max(2, e.ry * 0.3);
+      ctx.moveTo(e.cx - e.rx * 0.95, e.cy);
+      ctx.quadraticCurveTo(e.cx, e.cy + e.ry * 0.75, e.cx + e.rx * 0.95, e.cy);
+    } else {
+      ctx.lineWidth = Math.max(2, e.ry * 0.32);
+      ctx.moveTo(e.cx - e.rx * 0.9, e.cy + e.ry * 0.35);
+      ctx.quadraticCurveTo(e.cx, e.cy - e.ry * 0.85, e.cx + e.rx * 0.9, e.cy + e.ry * 0.35);
+    }
+    ctx.stroke();
+  }
+}
 const stageUrl = (species: string, n: number) => `${import.meta.env.BASE_URL}assets/pets/${species}/stage-${String(n).padStart(2, "0")}.png`;
 
 /**
@@ -97,6 +132,7 @@ export class WorldScene extends Phaser.Scene {
   private reactionTweens: Phaser.Tweens.Tween[] = [];
   private tapTimes: number[] = [];
   private morphToken = 0; // bumped by every evolution and resize, so an outdated metamorphosis step stops
+  private faces = new Map<number, boolean>(); // per stage: whether its closed and happy eye sprites exist (B-14)
   private readonly reducedMotion =
     typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -125,6 +161,7 @@ export class WorldScene extends Phaser.Scene {
     this.layout();
     this.ready = true;
     this.syncLookMotion();
+    if (!this.reducedMotion) this.scheduleBlink();
     this.scale.on("resize", () => this.layout());
 
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => {
@@ -150,6 +187,9 @@ export class WorldScene extends Phaser.Scene {
     this.stopReaction();
     this.reaction = kind;
     this.emote(kind);
+    // A giggle or a cheer shows the happy squint for as long as it plays (also under reduced motion:
+    // it is a change of expression, not movement). stopReaction opens the eyes again.
+    if (HAPPY_FACE.has(kind) && this.hasFaces(this.stage)) this.creature.setTexture(happyKey(this.stage));
     const duration = this.reducedMotion ? STILL_EMOTE_MS : this.playReaction(kind);
     this.reactionEnd = this.time.delayedCall(duration, () => this.stopReaction());
   }
@@ -610,6 +650,68 @@ export class WorldScene extends Phaser.Scene {
     this.tweens.add({ targets: text, y: text.y - 48, alpha: 0, duration: 800, ease: "Sine.easeOut", onComplete: () => text.destroy() });
   }
 
+  /**
+   * B-14 step 2: now and then the pet blinks. The sprite swaps for a copy with its eyes painted shut
+   * (made once per stage from the sprite itself, see face.ts), so breathing, tint and reactions carry
+   * on unchanged. A stage whose eyes cannot be found simply does not blink. None under reduced motion.
+   */
+  private scheduleBlink(): void {
+    const [min, max] = BLINK_GAP_MS;
+    this.time.delayedCall(Phaser.Math.Between(min, max), () => {
+      this.blink(Math.random() < DOUBLE_BLINK ? 2 : 1);
+      this.scheduleBlink();
+    });
+  }
+
+  private blink(times: number): void {
+    const img = this.creature;
+    if (!img || img.getData("entering") || img.texture.key !== stageKey(this.stage) || !this.hasFaces(this.stage)) return;
+    const open = stageKey(this.stage);
+    const shut = closedKey(this.stage);
+    img.setTexture(shut);
+    this.time.delayedCall(BLINK_MS, () => {
+      if (!img.active || img.texture.key !== shut) return;
+      img.setTexture(open);
+      if (times > 1) this.time.delayedCall(BLINK_MS * 1.2, () => img.active && img === this.creature && this.blink(times - 1));
+    });
+  }
+
+  /**
+   * Makes a stage's face sprites the first time they are needed: the eyes closed (for blinking) and the
+   * happy squint (for giggles and cheers). False when the stage has no clear eyes.
+   */
+  private hasFaces(stage: number): boolean {
+    const known = this.faces.get(stage);
+    if (known !== undefined) return known;
+    let made = false;
+    const source = this.textures.exists(stageKey(stage)) ? this.textures.get(stageKey(stage)).getSourceImage() : null;
+    if (source instanceof HTMLImageElement || source instanceof HTMLCanvasElement) {
+      const canvas = (): [HTMLCanvasElement, CanvasRenderingContext2D | null] => {
+        const c = document.createElement("canvas");
+        c.width = source.width;
+        c.height = source.height;
+        return [c, c.getContext("2d", { willReadFrequently: true })];
+      };
+      const [shut, ctx] = canvas();
+      const [happy, happyCtx] = canvas();
+      if (ctx && happyCtx) {
+        ctx.drawImage(source, 0, 0);
+        const pixels = ctx.getImageData(0, 0, shut.width, shut.height);
+        const eyes = findEyes(pixels.data, shut.width, shut.height);
+        if (eyes) {
+          closeEyes(pixels.data, shut.width, shut.height, eyes);
+          ctx.putImageData(pixels, 0, 0);
+          happyCtx.putImageData(pixels, 0, 0);
+          drawLids(ctx, eyes, "closed");
+          drawLids(happyCtx, eyes, "happy");
+          made = this.textures.addCanvas(closedKey(stage), shut) !== null && this.textures.addCanvas(happyKey(stage), happy) !== null;
+        }
+      }
+    }
+    this.faces.set(stage, made);
+    return made;
+  }
+
   /** End the running reaction, if any, and put the pet back at rest. */
   private stopReaction(): void {
     this.reactionEnd?.remove();
@@ -620,6 +722,7 @@ export class WorldScene extends Phaser.Scene {
       this.tweens.killTweensOf(this.cell);
       this.cell.setPosition(this.cellHome.x, this.cellHome.y).setScale(1).setAngle(0);
     }
+    if (this.creature?.active && this.creature.texture.key === happyKey(this.stage)) this.creature.setTexture(stageKey(this.stage));
     this.reaction = null;
   }
 
