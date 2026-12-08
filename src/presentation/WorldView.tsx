@@ -22,7 +22,8 @@ interface Props {
   look: PetLook;
   /** B-14: a body-language reaction to something the player did (feeding, medicine, a skill, a minigame). */
   reaction: ReactionCue | null;
-  onCellClick: () => void;
+  /** Returns the Food the touch shared. */
+  onCellClick: () => number;
 }
 
 export function WorldView({ species, stage, phase, look, reaction, onCellClick }: Props) {

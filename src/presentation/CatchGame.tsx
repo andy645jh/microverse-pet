@@ -54,7 +54,7 @@ export function CatchGame({ config, stage, species, onCollect, onQuit }: Props) 
   const laneCenter = (lane: number) => `${((lane + 0.5) / cfg.lanes) * 100}%`;
 
   return (
-    <section className="mv-screen-body" aria-labelledby="mv-play-title">
+    <section className="mv-screen-body mv-play-body" aria-labelledby="mv-play-title">
       <ScreenHeader
         id="mv-play-title"
         icon="basket"
@@ -96,23 +96,24 @@ export function CatchGame({ config, stage, species, onCollect, onQuit }: Props) 
             />
           ))}
           <img className="mv-catcher" alt="Your pet" src={stageImage(species, stage)} style={{ left: laneCenter(game.lane), height: PET_HEIGHT_PX }} />
+
+          {result && outcome?.ok && (
+            <div className="mv-game-over" role="status">
+              <p className="mv-game-over-title">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
+              <p className="small mb-2">
+                Caught {result.caught}, best streak {result.bestStreak}.
+              </p>
+              <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
+                Collect {outcome.biomass} {FOOD}
+              </button>
+            </div>
+          )}
         </div>
 
         {!result && (
           <p className="mv-play-tip">Tap a lane or use the arrow keys.</p>
         )}
 
-        {result && outcome?.ok && (
-          <div className="mt-3 text-center" role="status">
-            <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
-            <p className="small mb-2">
-              Caught {result.caught}, best streak {result.bestStreak}. Reward: {outcome.biomass} {FOOD}.
-            </p>
-            <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-              Collect {outcome.biomass} {FOOD}
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );

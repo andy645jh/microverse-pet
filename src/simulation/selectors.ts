@@ -31,6 +31,26 @@ export function getBasketView(state: GameState, config: GameConfig): BasketView 
   };
 }
 
+/**
+ * Whether touching the pet shares food right now (C-06: a pool of touchPool.max that refills slowly),
+ * and how long until it shares again. Touches always cheer the pet; only the food runs out.
+ */
+export interface TouchFoodView {
+  readonly canShare: boolean;
+  /** Seconds until the next touch shares food (0 when it already does). */
+  readonly secondsToNext: number;
+  /** Seconds until the pool is full again (0 when full). */
+  readonly secondsToFull: number;
+}
+
+export function getTouchFoodView(state: GameState, config: GameConfig): TouchFoodView {
+  const pool = config.forage.touchPool;
+  const left = state.forage.touchFood;
+  const canShare = left >= config.clickReward;
+  const wait = (amount: number) => (pool.refillPerSecond > 0 ? Math.max(0, amount) / pool.refillPerSecond : Infinity);
+  return { canShare, secondsToNext: canShare ? 0 : wait(config.clickReward - left), secondsToFull: wait(pool.max - left) };
+}
+
 /** What the Fullness bar needs, derived from state. */
 export interface SatietyView {
   readonly value: number;

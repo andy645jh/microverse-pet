@@ -5,7 +5,8 @@ import { canInterrupt, pickTapReaction, recordTap, type PetReaction } from "./re
 
 export interface WorldCallbacks {
   /** Semantic intent only (the player touched the pet). The scene never changes resource totals. */
-  onCellClick: () => void;
+  /** Returns the Food the touch shared (0 once the pet's touch pool is empty). */
+  onCellClick: () => number;
 }
 
 const BUBBLE_COUNT = 14;
@@ -129,8 +130,9 @@ export class WorldScene extends Phaser.Scene {
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => {
       // Only touches on the pet count.
       if (this.creature?.getBounds().contains(p.x, p.y)) {
-        this.callbacks.onCellClick();
+        const gained = this.callbacks.onCellClick();
         this.feedback(p.x, p.y);
+        if (gained > 0) this.floatGain(p.x, p.y, gained);
         this.tapTimes = recordTap(this.tapTimes, this.time.now);
         this.react(pickTapReaction(this.look, this.tapTimes));
       }
@@ -587,6 +589,25 @@ export class WorldScene extends Phaser.Scene {
     if (this.reducedMotion) return;
     const ring = this.add.circle(x, y, 8).setStrokeStyle(3, 0xffffff, 0.95);
     this.tweens.add({ targets: ring, radius: 50, alpha: 0, duration: 450, onComplete: () => ring.destroy() });
+  }
+
+  /** "+1" rising from the touch when it shared food, so a touch that only cheers the pet reads differently. */
+  private floatGain(x: number, y: number, amount: number): void {
+    const text = this.add
+      .text(x, y - 12, `+${amount}`, {
+        fontFamily: '"Nunito Variable", system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: `${Math.max(18, Math.round(this.radius * 0.26))}px`,
+        fontStyle: "bold",
+        color: "#2f9a63",
+        stroke: "#ffffff",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
+    if (this.reducedMotion) {
+      this.time.delayedCall(STILL_EMOTE_MS, () => text.destroy());
+      return;
+    }
+    this.tweens.add({ targets: text, y: text.y - 48, alpha: 0, duration: 800, ease: "Sine.easeOut", onComplete: () => text.destroy() });
   }
 
   /** End the running reaction, if any, and put the pet back at rest. */

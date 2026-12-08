@@ -15,7 +15,7 @@ import {
   stageName,
 } from "../progression";
 import type { AwaySummary } from "../persistence";
-import { getBasketView, getHealthView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
+import { getBasketView, getHealthView, getTouchFoodView, getMinigameMenuView, getSkillsView, getMoodView, getPetLook, getSatietyView } from "../simulation";
 import { CareBar } from "./CareBar";
 import { BubbleFourGame } from "./BubbleFourGame";
 import { CoachHint } from "./CoachHint";
@@ -65,6 +65,13 @@ const EVOLUTION_TOAST_DELAY_MS = 1500;
 const METAMORPHOSIS_TOAST_DELAY_MS = 3200;
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const MOOD_HINT_COOLDOWN_MS = 5 * 60 * 1000;
+/** A wait in game time, rounded for reading: "about 24 minutes", "about 2 hours". */
+const waitText = (seconds: number): string => {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  if (minutes < 60) return minutes === 1 ? "about a minute" : `about ${minutes} minutes`;
+  const hours = Math.round(minutes / 60);
+  return hours === 1 ? "about an hour" : `about ${hours} hours`;
+};
 
 interface AppProps {
   store: GameStore;
@@ -242,6 +249,23 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
     setToast(look === "sad" ? "Your pet is feeling down. Touch it or play a game." : "Your pet is happy!");
   }, [look]);
 
+  // C-06: touching shares food only from a small pool that refills slowly. The first touch that finds
+  // it empty says so once (and when it shares again); the hint can come again after food is shared.
+  const emptyPoolTold = useRef(false);
+  const touchPet = (): number => {
+    const result = store.dispatch({ type: "CELL_CLICKED" });
+    const gained = result.ok
+      ? result.events.reduce((sum, e) => (e.type === "RESOURCE_GAINED" && e.source === "cell_click" ? sum + e.amount : sum), 0)
+      : 0;
+    if (gained > 0) emptyPoolTold.current = false;
+    else if (!emptyPoolTold.current && Date.now() >= newsUntil.current) {
+      emptyPoolTold.current = true;
+      const touchFood = getTouchFoodView(store.getSnapshot(), config);
+      setToast(`Your pet has shared all its ${FOOD} for now. More in ${waitText(touchFood.secondsToNext)}; touches still cheer it up.`);
+    }
+    return gained;
+  };
+
   if (eggOpen) {
     const hatched = state.pet.species === null ? null : { name: pet.speciesName, stageName: pet.name, image: stageIcon(pet.species, pet.stage) };
     return <EggScreen hatched={hatched} onHatch={() => store.dispatch({ type: "HATCH", roll: Math.random() })} onDone={() => setEggOpen(false)} />;
@@ -249,7 +273,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
 
   return (
     <div className="mv-root" style={{ "--mv-top-h": `${headerHeight}px`, "--mv-bottom-h": `${footerHeight}px` } as CSSProperties}>
-      <WorldView key={pet.species} species={pet.species} stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={() => store.dispatch({ type: "CELL_CLICKED" })} />
+      <WorldView key={pet.species} species={pet.species} stage={pet.stage} phase={pet.phase} look={look} reaction={reaction} onCellClick={touchPet} />
 
       {/* The top bar comes before the screens so keyboard focus meets it first, as the eye does (G-08). */}
       <TopBar ref={header} pet={pet} stageCount={config.stages.length} resources={resources} onOpenPet={() => goTo("pet")} onOpenSettings={() => goTo("settings")} settingsOpen={view === "settings"} />

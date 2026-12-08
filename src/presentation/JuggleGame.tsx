@@ -72,7 +72,7 @@ export function JuggleGame({ config, stage, species, onCollect, onQuit }: Props)
   const flash = !game.finished && game.lastEvent && game.time - game.lastEvent.at < FLASH_SECONDS ? game.lastEvent : null;
 
   return (
-    <section className="mv-screen-body" aria-labelledby="mv-play-title">
+    <section className="mv-screen-body mv-play-body" aria-labelledby="mv-play-title">
       <ScreenHeader
         id="mv-play-title"
         icon="food"
@@ -137,6 +137,19 @@ export function JuggleGame({ config, stage, species, onCollect, onQuit }: Props)
           )}
 
           <img className="mv-catcher" alt="Your pet" src={stageImage(species, stage)} style={{ left: pct(spotX(game.spot, cfg.spots)), height: PET_HEIGHT_PX }} />
+
+          {result && outcome?.ok && (
+            <div className="mv-game-over" role="status">
+              <p className="mv-game-over-title">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
+              <p className="small mb-2">
+                Bopped {result.bats}, shooed {result.shooed} {result.shooed === 1 ? "thief" : "thieves"}
+                {result.stolen > 0 && `, ${result.stolen} stolen`}.
+              </p>
+              <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
+                Collect {outcome.biomass} {FOOD}
+              </button>
+            </div>
+          )}
         </div>
 
         {!result && (
@@ -145,18 +158,6 @@ export function JuggleGame({ config, stage, species, onCollect, onQuit }: Props)
           </p>
         )}
 
-        {result && outcome?.ok && (
-          <div className="mt-3 text-center" role="status">
-            <p className="fw-semibold mb-1">{result.endedBy === "time" ? "Time is up!" : "Out of lives!"}</p>
-            <p className="small mb-2">
-              Bopped {result.bats}, shooed {result.shooed} {result.shooed === 1 ? "thief" : "thieves"}
-              {result.stolen > 0 && `, ${result.stolen} stolen`}. Reward: {outcome.biomass} {FOOD}.
-            </p>
-            <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
-              Collect {outcome.biomass} {FOOD}
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );
