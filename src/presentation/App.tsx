@@ -27,6 +27,7 @@ import { Icon } from "./icons/Icon";
 import type { IconName } from "./icons/tablerIcons";
 import { CatchGame } from "./CatchGame";
 import { JuggleGame } from "./JuggleGame";
+import { DiveGame } from "./DiveGame";
 import { MinigamesPanel } from "./MinigamesPanel";
 import { NeedGauges } from "./NeedGauges";
 import { PetPanel } from "./PetPanel";
@@ -116,9 +117,9 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
   const mood = getMoodView(state, config);
   const health = getHealthView(state, config);
   const look = getPetLook(state, config);
-  const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour") };
+  const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour"), dive: getMinigameMenuView(state, config, "dive") };
   const activeSession = state.minigame.active;
-  const playing = view === "catch" || view === "juggle" || view === "bubbleFour" ? (activeSession?.game === view ? view : null) : null;
+  const playing = view === "catch" || view === "juggle" || view === "bubbleFour" || view === "dive" ? (activeSession?.game === view ? view : null) : null;
   const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" || view === "goals" || view === "settings" ? view : (playing ?? "menu");
   const goals = getDailyGoalsView(state, config);
   const skills = getSkillsView(state, config);
@@ -285,6 +286,8 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
               <CatchGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
             ) : screen === "juggle" && activeSession ? (
               <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
+            ) : screen === "dive" && activeSession ? (
+              <DiveGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
             ) : screen === "bubbleFour" && activeSession ? (
               <BubbleFourGame
                 key={activeSession.sessionId}

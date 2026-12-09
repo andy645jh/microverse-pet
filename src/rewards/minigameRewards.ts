@@ -1,16 +1,18 @@
 import type { GameConfig } from "../config/gameConfig";
 import {
+  maxDivePoints,
   maxThieves,
   replayBubbleFour,
   seedForSession,
   type BubbleFourOutcome,
   type BubbleFourResult,
   type CatchResult,
+  type DiveResult,
   type JuggleResult,
 } from "../minigames";
 
 /** Every minigame's result type; extend this union as minigames are added. */
-export type MinigameResult = CatchResult | JuggleResult | BubbleFourResult;
+export type MinigameResult = CatchResult | JuggleResult | BubbleFourResult | DiveResult;
 
 export type RewardOutcome = { readonly ok: true; readonly biomass: number; readonly research: number } | { readonly ok: false };
 
@@ -58,6 +60,19 @@ function juggleReward(r: JuggleResult, config: GameConfig): number {
   return Math.min(maxBiomass, Math.floor(r.bats * biomassPerBat) + r.shooed * biomassPerShoo);
 }
 
+function isValidDiveResult(r: DiveResult, config: GameConfig): boolean {
+  const cfg = config.minigames.dive;
+  if (!allWhole(r.banked, r.crystals, r.trips, r.lost)) return false;
+  if (r.crystals > cfg.maxCrystals || r.trips > r.crystals || r.banked > maxDivePoints(r.crystals, cfg)) return false;
+  if ((r.crystals > 0) !== (r.trips > 0) || r.banked < r.crystals) return false;
+  return endsConsistently(r.endedBy, r.lost, cfg.lives);
+}
+
+function diveReward(r: DiveResult, config: GameConfig): number {
+  const { biomassPerPoint, maxBiomass } = config.minigames.dive.reward;
+  return Math.min(maxBiomass, Math.floor(r.banked * biomassPerPoint));
+}
+
 /** Research for a Bubble Four outcome; a win pays more against a wiser pet. */
 export function bubbleFourResearch(outcome: BubbleFourOutcome, wits: number, config: GameConfig): number {
   const r = config.minigames.bubbleFour.reward;
@@ -76,6 +91,8 @@ export function rewardForResult(result: MinigameResult, config: GameConfig, cont
       return isValidCatchResult(result, config) ? pay(catchReward(result, config)) : { ok: false };
     case "juggle":
       return isValidJuggleResult(result, config) ? pay(juggleReward(result, config)) : { ok: false };
+    case "dive":
+      return isValidDiveResult(result, config) ? pay(diveReward(result, config)) : { ok: false };
     case "bubbleFour": {
       if (!context) return { ok: false };
       const game = replayBubbleFour(result.moves, seedForSession(context.sessionId), context.wits);

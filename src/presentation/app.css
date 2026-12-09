@@ -492,4 +492,31 @@ button { font-family: inherit; }
    so a round fits any phone without scrolling. Below 220px of play area the screen scrolls instead. */
 .mv-play-body { flex: 1 0 auto; }
 .mv-play-body > .mv-card { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 580px; }
-.mv-play-body .mv-catch, .mv-play-body .mv-juggle { flex: 1 1 0; height: auto; min-height: 220px; }
+.mv-play-body .mv-catch, .mv-play-body .mv-juggle, .mv-play-body .mv-dive { flex: 1 1 0; height: auto; min-height: 220px; }
+
+/* D-03 Treasure Dive: the pond as a grid of tappable cells under a surface row; everything else is drawn on top. */
+.mv-dive { position: relative; display: grid; height: min(56vh, 480px); border-radius: 16px; overflow: hidden; touch-action: manipulation; background: linear-gradient(#e8f7fb 0 14%, #9fdcec 16%, #4fa9c9 60%, #1f5f86); box-shadow: inset 0 2px 8px rgba(18, 55, 71, 0.18); transition: box-shadow 0.2s; }
+.mv-dive-low-air { box-shadow: inset 0 0 0 4px #f97316, inset 0 2px 8px rgba(18, 55, 71, 0.18); }
+.mv-dive-surface { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; background: linear-gradient(transparent 70%, rgba(255, 255, 255, 0.9) 70% 76%, transparent 76%); }
+.mv-dive-cell { border: 0; padding: 0; background: transparent; border-right: 1px dashed rgba(255, 255, 255, 0.18); border-bottom: 1px dashed rgba(255, 255, 255, 0.18); }
+.mv-dive-cell:focus-visible { outline: 3px solid var(--mv-ink); outline-offset: -3px; }
+.mv-crystal { position: absolute; width: 26px; height: 26px; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; border-radius: 5px; background: linear-gradient(135deg, #fff 0 18%, #a5f3fc 22%, #22d3ee 60%, #0e7490); box-shadow: 0 0 10px rgba(165, 243, 252, 0.9); display: grid; place-items: center; }
+.mv-crystal > span { transform: rotate(-45deg); font-size: 0.75rem; font-weight: 800; color: #083344; }
+.mv-tentacle { position: absolute; pointer-events: none; border-radius: 999px; background: repeating-linear-gradient(90deg, #a21caf 0 10px, #c026d3 10px 20px); opacity: 0.28; border: 2px dashed #f0abfc; transition: opacity 0.12s; }
+/* The warning shows the whole reach, faint and pulsing, so the player can see which cells are safe. */
+.mv-tentacle-left { left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.mv-tentacle-right { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.mv-tentacle:not(.mv-tentacle-out) { animation: mv-tentacle-warn 0.3s ease-in-out infinite alternate; }
+.mv-tentacle-out { opacity: 0.95; border: 0; box-shadow: 0 2px 8px rgba(18, 55, 71, 0.4); }
+@keyframes mv-tentacle-warn { from { opacity: 0.18; } to { opacity: 0.45; } }
+.mv-diver { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; transition: left 0.2s linear, top 0.2s linear; }
+.mv-diver > img { width: 100%; height: 100%; object-fit: contain; }
+.mv-diver-hurt { animation: mv-diver-blink 0.2s steps(2) infinite; }
+@keyframes mv-diver-blink { 50% { opacity: 0.35; } }
+.mv-diver-bag { position: absolute; right: -14px; top: -6px; padding: 1px 7px; border-radius: 999px; background: #0e7490; color: #fff; font-weight: 800; font-size: 0.75rem; white-space: nowrap; box-shadow: 0 2px 5px rgba(18, 55, 71, 0.35); }
+.mv-hud-chip-alert { background: #ffedd5; color: #c2410c; }
+.mv-dive .mv-flash { z-index: 2; }
+.mv-flash-dive-grab { color: #0e7490; }
+.mv-flash-dive-bank { color: #1f8a5b; }
+.mv-flash-dive-hit, .mv-flash-dive-gasp { color: #c2410c; }
+@media (prefers-reduced-motion: reduce) { .mv-dive, .mv-diver, .mv-tentacle { transition: none; } .mv-tentacle:not(.mv-tentacle-out), .mv-diver-hurt { animation: none; } .mv-tentacle:not(.mv-tentacle-out) { opacity: 0.35; } .mv-diver-hurt { opacity: 0.6; } }

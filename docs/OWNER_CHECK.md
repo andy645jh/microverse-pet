@@ -87,6 +87,8 @@ Use `http://localhost:5173/?speed=60` here: one real minute counts as an hour. T
 - [ ] Wait about 2 more minutes without feeding: "Your pet feels unwell. Give it medicine.", the pet
       turns green, wobbles, with green bubbles; the Medicine button appears. Tap it: it shakes its head.
 - [ ] Give medicine (20 Food): the pet shivers and perks up.
+- [ ] The face (B-14): the pet blinks every few seconds; a giggle or cheer squints its eyes "^ ^";
+      a tap while sad, hungry or sick turns its mouth into a small pout. Do they look right on your stage?
 - [ ] Do the reactions feel right for each mood?
 
 Found:
@@ -130,6 +132,18 @@ Not for this sitting. Play your own pet once or twice a day for a few real days,
 - [ ] Six game rounds a day (60 Energy): too few, about right, too many?
 - [ ] About two weeks to the adult stage: too slow, about right, too fast?
 - [ ] Touch giving at most 15 Food per 6 hours: fine, or should touching matter more?
+
+Found:
+
+## 10. Treasure Dive (D-03)
+
+Games > Treasure Dive (10 Energy). Play two or three rounds.
+
+- [ ] Tap a cell: the pet swims there. Grab a crystal (+N), come up: "Banked N!". Two or more at
+      once show a bonus on the bag (x1.25, x1.5 ...).
+- [ ] Stay down too long: Air turns orange, then "Out of air!": a life and the bag are lost.
+- [ ] A faint tentacle shows where it will strike; change rows to dodge it. Being caught: "Ouch!".
+- [ ] Is it fun? Too hard or too easy (tentacle pace, air, how much Food it pays)?
 
 Found:
 

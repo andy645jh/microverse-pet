@@ -125,7 +125,7 @@ export interface SicknessConfig {
   readonly medicineCost: number;
 }
 
-export type MinigameId = "catch" | "juggle" | "bubbleFour";
+export type MinigameId = "catch" | "juggle" | "bubbleFour" | "dive";
 
 /** Skills the pet can be taught with Research. Foraging's level is stored as forage.level. */
 export type SkillId = "foraging" | "wits";
@@ -197,6 +197,52 @@ export interface JuggleConfig {
     /** Biomass per bat (rounded down overall) and per thief shooed; hard cap per round. */
     readonly biomassPerBat: number;
     readonly biomassPerShoo: number;
+    readonly maxBiomass: number;
+  };
+}
+
+/**
+ * Treasure Dive: the pet dives from the surface into a pond (a grid of columns and depth rows), grabs
+ * crystals (each worth its depth) and banks them at the surface; banking several at once pays a bonus.
+ * Air runs out underwater, and tentacles reach out from the walls: either costs a life and whatever
+ * the pet carries. Greed against safety.
+ */
+export interface DiveConfig {
+  readonly energyCost: number;
+  readonly columns: number;
+  /** Depth rows below the surface; a crystal on row n is worth n points. */
+  readonly depths: number;
+  readonly durationSeconds: number;
+  readonly lives: number;
+  /** Seconds the pet takes to swim one cell. */
+  readonly moveSeconds: number;
+  /** Seconds of air underwater; refilled at the surface. */
+  readonly airSeconds: number;
+  /** Seconds before a grabbed row's crystal comes back (in another column). */
+  readonly crystalRespawnSeconds: number;
+  /** Banking n crystals at once multiplies their points by 1 + bonusPerExtra x (n - 1), at most maxMultiplier. */
+  readonly bank: { readonly bonusPerExtra: number; readonly maxMultiplier: number };
+  readonly tentacle: {
+    readonly firstAt: number;
+    /** Seconds between two tentacles: shrinks from start to end over the round. */
+    readonly gapStart: number;
+    readonly gapEnd: number;
+    /** How long it shows before it strikes, and how long it stays out. */
+    readonly warnSeconds: number;
+    readonly activeSeconds: number;
+    /** Columns it covers from its wall: a random whole number in [reachMin, reachMax] (below columns). */
+    readonly reachMin: number;
+    readonly reachMax: number;
+    /** Chance it comes out on the pet's own row, when the pet is underwater. */
+    readonly followChance: number;
+  };
+  /** After a tentacle hit, seconds in which another cannot hit. */
+  readonly invulnerableSeconds: number;
+  /** Sanity bound used when validating a submitted result. */
+  readonly maxCrystals: number;
+  readonly reward: {
+    /** Biomass per banked point (rounded down); hard cap per round. */
+    readonly biomassPerPoint: number;
     readonly maxBiomass: number;
   };
 }
@@ -281,7 +327,7 @@ export interface GameConfig {
     readonly mood: MoodConfig;
     readonly sickness: SicknessConfig;
   };
-  readonly minigames: { readonly catch: CatchConfig; readonly juggle: JuggleConfig; readonly bubbleFour: BubbleFourConfig };
+  readonly minigames: { readonly catch: CatchConfig; readonly juggle: JuggleConfig; readonly bubbleFour: BubbleFourConfig; readonly dive: DiveConfig };
   readonly skills: SkillsConfig;
   /** G-07 first-time hints. */
   readonly tutorial: TutorialConfig;
@@ -401,6 +447,25 @@ export const DEFAULT_CONFIG: GameConfig = {
       energyCost: 10,
       maxWits: 5,
       reward: { win: 6, winPerWitsLevel: 0.5, draw: 3, loss: 1 },
+    },
+    // Treasure Dive: 5 columns, 5 depths, 60 s, 3 lives; a cell every 0.2 s; 8 s of air. Banking 2 crystals
+    // pays x1.25, 3 x1.5, 4 x1.75, 5 or more x2. Tentacles from 3 s, every 3.2 s down to 1.6 s, 1 s warning,
+    // 0.7 s out, reaching 2 to 4 columns. 0.12 Biomass per point, cap 60: a careful test bot banks about 350
+    // points (about 42 Biomass, near a perfect Catch round); a person, less. PROVISIONAL.
+    dive: {
+      energyCost: 10,
+      columns: 5,
+      depths: 5,
+      durationSeconds: 60,
+      lives: 3,
+      moveSeconds: 0.2,
+      airSeconds: 8,
+      crystalRespawnSeconds: 2.5,
+      bank: { bonusPerExtra: 0.25, maxMultiplier: 2 },
+      tentacle: { firstAt: 3, gapStart: 3.2, gapEnd: 1.6, warnSeconds: 1, activeSeconds: 0.7, reachMin: 2, reachMax: 4, followChance: 0.5 },
+      invulnerableSeconds: 1,
+      maxCrystals: 300,
+      reward: { biomassPerPoint: 0.12, maxBiomass: 60 },
     },
   },
   // Skills, learned with Research. +20 XP per level learned. Foraging: 10 to 50 Research per level

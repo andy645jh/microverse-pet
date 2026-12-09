@@ -19,6 +19,12 @@ const GAMES: readonly { id: MinigameId; name: string; icon: IconName; blurb: str
     blurb: `Bop food bubbles back into the air before they fall, and shoo the thief jellyfish. Three drops end the round. Earns ${FOOD}.`,
   },
   {
+    id: "dive",
+    name: "Treasure Dive",
+    icon: "crystal",
+    blurb: `Dive for crystals and bring them up to bank them: more at once pays a bonus. Mind your air and the tentacles. Earns ${FOOD}.`,
+  },
+  {
     id: "bubbleFour",
     name: "Bubble Four",
     icon: "research",

@@ -2,8 +2,8 @@ interface Props {
   /** Seconds left in the round, and the round's length. */
   timeLeft: number;
   duration: number;
-  /** The round's counters, shown as small chips ("Lives 3", "Caught 5"). */
-  chips: readonly { label: string; value: number }[];
+  /** The round's counters, shown as small chips ("Lives 3", "Caught 5"); an alert chip is drawn in warning colours. */
+  chips: readonly { label: string; value: number; alert?: boolean }[];
 }
 
 /**
@@ -31,7 +31,7 @@ export function GameHud({ timeLeft, duration, chips }: Props) {
           {seconds}s
         </span>
         {chips.map((c) => (
-          <span className="mv-hud-chip" key={c.label}>
+          <span className={`mv-hud-chip${c.alert ? " mv-hud-chip-alert" : ""}`} key={c.label}>
             {c.label} <strong>{c.value}</strong>
           </span>
         ))}
