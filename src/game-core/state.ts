@@ -1,4 +1,4 @@
-import type { GameConfig, MinigameId, SkillId } from "../config/gameConfig";
+import type { GameConfig, ItemId, MinigameId, SkillId } from "../config/gameConfig";
 
 export type ResourceId = "biomass" | "energy" | "research";
 
@@ -79,6 +79,24 @@ export interface DailyState {
   readonly goals: readonly DailyGoalState[];
 }
 
+/** C-08: one kind of item in the bag. */
+export interface BagEntry {
+  readonly id: ItemId;
+  /** 1 or more (an item used up leaves the bag). */
+  readonly count: number;
+}
+
+/** C-08: the bag, and what was bought on the current local day (for items with a daily limit). */
+export interface ItemsState {
+  readonly bag: readonly BagEntry[];
+  readonly boughtToday: {
+    /** The local day these purchases were made (daily.day at the time), or null before any. */
+    readonly day: string | null;
+    /** One entry per purchase that day. */
+    readonly ids: readonly ItemId[];
+  };
+}
+
 export interface GameState {
   /** Bump when the shape changes; used by persistence later. */
   readonly schemaVersion: 1;
@@ -90,6 +108,7 @@ export interface GameState {
   readonly skills: SkillsState;
   readonly tutorial: TutorialState;
   readonly daily: DailyState;
+  readonly items: ItemsState;
 }
 
 export function createInitialState(config: GameConfig): GameState {
@@ -103,6 +122,7 @@ export function createInitialState(config: GameConfig): GameState {
     skills: { wits: 0 },
     tutorial: { done: [] },
     daily: { day: null, goals: [] },
+    items: { bag: [], boughtToday: { day: null, ids: [] } },
   };
 }
 

@@ -18,6 +18,8 @@ import { GameHud } from "./GameHud";
 import { ScreenHeader } from "./ScreenHeader";
 import { rewardForResult } from "../rewards";
 import { FOOD } from "./terms";
+import { Icon } from "./icons/Icon";
+import { aItem } from "./ShopPanel";
 
 interface Props {
   config: GameConfig;
@@ -25,6 +27,8 @@ interface Props {
   stage: number;
   /** The kind of pet, for its picture. */
   species: string;
+  /** The round's session: it decides whether the round finds a rare treat (C-08). */
+  sessionId: number;
   onCollect: (result: DiveResult) => void;
   onQuit: () => void;
 }
@@ -48,7 +52,7 @@ function flashText(kind: DiveEventKind, amount: number): string {
 }
 
 /** Treasure Dive (D-03). All rules live in src/minigames/dive.ts; this only draws and sends input. */
-export function DiveGame({ config, stage, species, onCollect, onQuit }: Props) {
+export function DiveGame({ config, stage, species, sessionId, onCollect, onQuit }: Props) {
   const cfg = config.minigames.dive;
   const [game, setGame] = useState(() => createDive(Math.floor(Math.random() * 4294967296), cfg));
   const rows = cfg.depths + 1;
@@ -84,7 +88,8 @@ export function DiveGame({ config, stage, species, onCollect, onQuit }: Props) {
   }, [cfg]);
 
   const result = getDiveResult(game);
-  const outcome = result ? rewardForResult(result, config) : null;
+  // Wits only matters to Bubble Four; the session decides Treasure Dive's rare treat.
+  const outcome = result ? rewardForResult(result, config, { sessionId, wits: 0 }) : null;
   const time = diveTime(game);
   const air = game.air / DIVE_TICKS_PER_SECOND;
   const underwater = game.row > 0;
@@ -190,6 +195,11 @@ export function DiveGame({ config, stage, species, onCollect, onQuit }: Props) {
                 Banked {result.banked} {result.banked === 1 ? "point" : "points"} from {result.crystals} {result.crystals === 1 ? "crystal" : "crystals"} in {result.trips}{" "}
                 {result.trips === 1 ? "trip" : "trips"}.
               </p>
+              {outcome.items?.length ? (
+                <p className="mv-found" aria-live="polite">
+                  <Icon name="star" size={16} /> Found {outcome.items.map(aItem).join(" and ")}!
+                </p>
+              ) : null}
               <button type="button" className="mv-buy" onClick={() => onCollect(result)}>
                 Collect {outcome.biomass} {FOOD}
               </button>

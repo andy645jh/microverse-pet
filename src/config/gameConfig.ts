@@ -305,6 +305,47 @@ export interface DailyGoalDef {
   readonly reward: { readonly biomass?: number; readonly energy?: number; readonly research?: number };
 }
 
+/** C-08: things the pet can have in its bag. */
+export type ItemId = "berryTreat" | "growthSnack" | "energyJelly" | "medicine" | "glowPearl";
+
+/** What using an item does. A sick pet gets the reduced feeding share of the XP (sickness.feedXpMultiplier). */
+export interface ItemEffect {
+  readonly mood?: number;
+  readonly satiety?: number;
+  readonly xp?: number;
+  /** Energy, held at its cap. */
+  readonly energy?: number;
+  /** Cures sickness (medicine). */
+  readonly cures?: boolean;
+}
+
+export interface ItemDef {
+  readonly id: ItemId;
+  /** Food to buy one, or null when the shop does not sell it (a rare treat). */
+  readonly price: number | null;
+  /** At most this many bought per local day (none when absent). */
+  readonly perDay?: number;
+  readonly effect: ItemEffect;
+}
+
+export interface ItemsConfig {
+  /** The items, in shop order. */
+  readonly list: readonly ItemDef[];
+  /** Most of one item the bag holds. */
+  readonly maxPerItem: number;
+  /**
+   * Treasure Dive's rare treat: a round that banks at least minPoints may drop one, with a chance rising
+   * from chanceAtMin to chanceMax at maxPoints. Drawn from the round's session, so it cannot be rerolled.
+   */
+  readonly diveDrop: {
+    readonly item: ItemId;
+    readonly minPoints: number;
+    readonly maxPoints: number;
+    readonly chanceAtMin: number;
+    readonly chanceMax: number;
+  };
+}
+
 export interface DailyGoalsConfig {
   /** Goals offered each day, all from different groups. */
   readonly perDay: number;
@@ -333,6 +374,8 @@ export interface GameConfig {
   readonly tutorial: TutorialConfig;
   /** D-10 daily goals. */
   readonly daily: DailyGoalsConfig;
+  /** C-08 items and the shop. */
+  readonly items: ItemsConfig;
   readonly stages: readonly StageDef[];
   /** The kinds of pet an egg can hold. The first is also the kind of saves made before kinds existed. */
   readonly species: readonly SpeciesDef[];
@@ -517,6 +560,22 @@ export const DEFAULT_CONFIG: GameConfig = {
     },
   ],
   feed: { biomassCost: 10, xp: 10 },
+  // C-08 items (2026-12-08). A feeding is 10 Food for 10 XP and 25 Fullness. Berry Treat: Mood for Food.
+  // Growth Snack: a feeding's Fullness and 50 XP for 40 Food (a little better than feeding, so saved Food
+  // speeds evolution a little). Energy Jelly: 10 Energy (one round) for 60 Food, once a day; a round pays
+  // 30 to 40 Food, so Food cannot be turned into more Food. Medicine: as the Medicine button. Glow Pearl:
+  // not sold; a good Treasure Dive round may drop one (20% at 100 points, rising to 50% at 300). PROVISIONAL.
+  items: {
+    list: [
+      { id: "berryTreat", price: 25, effect: { mood: 30 } },
+      { id: "growthSnack", price: 40, effect: { satiety: 25, xp: 50 } },
+      { id: "energyJelly", price: 60, perDay: 1, effect: { energy: 10 } },
+      { id: "medicine", price: 20, effect: { cures: true } },
+      { id: "glowPearl", price: null, effect: { mood: 40, xp: 60 } },
+    ],
+    maxPerItem: 99,
+    diveDrop: { item: "glowPearl", minPoints: 100, maxPoints: 300, chanceAtMin: 0.2, chanceMax: 0.5 },
+  },
   // First-time hints: suggest collecting the basket once it holds 10 food. PROVISIONAL.
   tutorial: { basketHintAt: 10 },
   // D-10 daily goals (2026-12-05): three a day, each doable in one daily visit (six rounds of Energy, a

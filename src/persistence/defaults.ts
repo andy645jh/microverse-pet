@@ -39,6 +39,10 @@ export const FIELD_DEFAULTS: readonly FieldDefault[] = [
   // More than one kind of pet: every pet saved before kinds existed is an aqua (the first kind), and
   // has long hatched.
   { path: ["pet", "species"], value: (c) => c.species[0]?.id ?? null },
+  // Items and the shop (C-08): saves written before the bag existed start with an empty bag.
+  { path: ["items", "bag"], value: () => [] },
+  { path: ["items", "boughtToday", "day"], value: () => null },
+  { path: ["items", "boughtToday", "ids"], value: () => [] },
 ];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

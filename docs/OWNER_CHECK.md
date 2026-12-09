@@ -147,6 +147,21 @@ Games > Treasure Dive (10 Energy). Play two or three rounds.
 
 Found:
 
+## 11. The Shop (C-08)
+
+Home > Shop (under Goals). You need some Food.
+
+- [ ] Buy a Berry Treat: Food goes down, "In bag: 1", and the Shop button shows a badge. Use it: Mood
+      goes up and the pet cheers (on returning Home).
+- [ ] Buy an Energy Jelly: a second one says "Bought today. More tomorrow." Use it: +10 Energy.
+- [ ] When the pet is unwell, buy a Medicine and press the Medicine button: it uses the one in the bag
+      (no Food spent).
+- [ ] Treasure Dive: a round of 100+ points sometimes finds a Glow Pearl ("Found a Glow Pearl!"), which
+      then shows in the Shop to use.
+- [ ] Prices and effects: too cheap, about right, too dear? Anything you would add or take out?
+
+Found:
+
 ---
 
 ## What to send back

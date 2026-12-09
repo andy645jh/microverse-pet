@@ -520,3 +520,12 @@ button { font-family: inherit; }
 .mv-flash-dive-bank { color: #1f8a5b; }
 .mv-flash-dive-hit, .mv-flash-dive-gasp { color: #c2410c; }
 @media (prefers-reduced-motion: reduce) { .mv-dive, .mv-diver, .mv-tentacle { transition: none; } .mv-tentacle:not(.mv-tentacle-out), .mv-diver-hurt { animation: none; } .mv-tentacle:not(.mv-tentacle-out) { opacity: 0.35; } .mv-diver-hurt { opacity: 0.6; } }
+
+/* C-08: the Shop button on Home and the Shop screen. */
+.mv-shop-badge { background: var(--mv-accent); color: var(--mv-ink); }
+.mv-bag-count { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: #e3f4f8; color: var(--mv-ink); font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
+.mv-item-effect { font-weight: 800; color: var(--mv-ink); }
+.mv-item-actions { display: inline-flex; gap: 8px; flex: none; }
+.mv-use { background: var(--mv-energy); }
+.mv-item-rare { box-shadow: 0 0 0 2px #f2c66d, inset 0 -4px 0 rgba(18, 55, 71, 0.07), 0 4px 12px rgba(18, 55, 71, 0.14); }
+.mv-found { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: #fdf3d8; color: #8a5a00; font-weight: 800; }

@@ -1,5 +1,6 @@
 import type { GameConfig } from "../config/gameConfig";
-import { TUTORIAL_STEPS, type DailyState, type GameState, type TutorialStepId } from "../game-core";
+import type { ItemId } from "../config/gameConfig";
+import { TUTORIAL_STEPS, type BagEntry, type DailyState, type GameState, type ItemsState, type TutorialStepId } from "../game-core";
 import { DAY_PATTERN } from "../progression/dailyGoals";
 import { applyFieldDefaults } from "./defaults";
 import { MIGRATIONS, migrateState, type SaveMigration } from "./migrations";
@@ -57,6 +58,8 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
   if (tutorialDone === null) return null;
   const dailyState = sanitizeDaily(daily, config);
   if (dailyState === null) return null;
+  const itemsState = sanitizeItems(raw.items, config);
+  if (itemsState === null) return null;
 
   const biomass = nonNegative(resources.biomass);
   const energy = nonNegative(resources.energy);
@@ -102,7 +105,34 @@ export function sanitizeState(input: unknown, config: GameConfig): GameState | n
     skills: { wits: Math.min(wits, config.skills.wits.maxLevel) },
     tutorial: { done: tutorialDone },
     daily: dailyState,
+    items: itemsState,
   };
+}
+
+/**
+ * C-08: the bag and today's purchases. Each bag entry needs an item id and a whole count of 1 or more;
+ * items this version does not know are dropped, repeats are added together, and counts are held at
+ * the bag's limit. Today's purchases: a day (null or a date) and a list of item ids (unknown ones dropped).
+ */
+function sanitizeItems(value: unknown, config: GameConfig): ItemsState | null {
+  if (!isRecord(value) || !Array.isArray(value.bag) || !isRecord(value.boughtToday)) return null;
+  const known = (id: unknown): id is ItemId => typeof id === "string" && config.items.list.some((i) => i.id === id);
+  const bag: BagEntry[] = [];
+  for (const entry of value.bag) {
+    if (!isRecord(entry) || typeof entry.id !== "string") return null;
+    const count = wholeAtLeast(entry.count, 1);
+    if (count === null) return null;
+    if (!known(entry.id)) continue;
+    const id = entry.id;
+    const index = bag.findIndex((e) => e.id === id);
+    const total = Math.min(config.items.maxPerItem, (bag[index]?.count ?? 0) + count);
+    if (index < 0) bag.push({ id, count: total });
+    else bag[index] = { id, count: total };
+  }
+  const { day, ids } = value.boughtToday;
+  const boughtDay = day === null ? null : typeof day === "string" && DAY_PATTERN.test(day) ? day : undefined;
+  if (boughtDay === undefined || !Array.isArray(ids) || !ids.every((x) => typeof x === "string")) return null;
+  return { bag, boughtToday: { day: boughtDay, ids: ids.filter(known) } };
 }
 
 /**

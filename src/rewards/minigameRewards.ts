@@ -1,6 +1,8 @@
-import type { GameConfig } from "../config/gameConfig";
+import type { GameConfig, ItemId } from "../config/gameConfig";
+import { diveDropChance } from "../progression/items";
 import {
   maxDivePoints,
+  nextRandom,
   maxThieves,
   replayBubbleFour,
   seedForSession,
@@ -14,7 +16,10 @@ import {
 /** Every minigame's result type; extend this union as minigames are added. */
 export type MinigameResult = CatchResult | JuggleResult | BubbleFourResult | DiveResult;
 
-export type RewardOutcome = { readonly ok: true; readonly biomass: number; readonly research: number } | { readonly ok: false };
+/** items: rare treats the round drops (C-08), present only when there are some. */
+export type RewardOutcome =
+  | { readonly ok: true; readonly biomass: number; readonly research: number; readonly items?: readonly ItemId[] }
+  | { readonly ok: false };
 
 /** What the game core knows about the round being paid: Bubble Four replays the game from it. */
 export interface RewardContext {
@@ -23,7 +28,19 @@ export interface RewardContext {
   readonly wits: number;
 }
 
-const pay = (biomass: number, research = 0): RewardOutcome => ({ ok: true, biomass, research });
+const pay = (biomass: number, research = 0, items: readonly ItemId[] = []): RewardOutcome =>
+  items.length ? { ok: true, biomass, research, items } : { ok: true, biomass, research };
+
+/**
+ * C-08: whether a Treasure Dive round drops its rare treat. The roll comes from the round's session id,
+ * so collecting again or replaying the result cannot reroll it.
+ */
+export function diveDrops(points: number, sessionId: number, config: GameConfig): readonly ItemId[] {
+  const chance = diveDropChance(points, config);
+  if (chance <= 0) return [];
+  const [roll] = nextRandom((seedForSession(sessionId) ^ 0x2f6b1c3d) >>> 0);
+  return roll < chance ? [config.items.diveDrop.item] : [];
+}
 
 const allWhole = (...ns: number[]) => ns.every((n) => Number.isInteger(n) && n >= 0);
 
@@ -92,7 +109,9 @@ export function rewardForResult(result: MinigameResult, config: GameConfig, cont
     case "juggle":
       return isValidJuggleResult(result, config) ? pay(juggleReward(result, config)) : { ok: false };
     case "dive":
-      return isValidDiveResult(result, config) ? pay(diveReward(result, config)) : { ok: false };
+      // The rare treat needs the round's session; without it (a preview) only the Food is known.
+      if (!isValidDiveResult(result, config)) return { ok: false };
+      return pay(diveReward(result, config), 0, context ? diveDrops(result.banked, context.sessionId, config) : []);
     case "bubbleFour": {
       if (!context) return { ok: false };
       const game = replayBubbleFour(result.moves, seedForSession(context.sessionId), context.wits);

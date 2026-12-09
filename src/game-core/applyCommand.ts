@@ -1,6 +1,7 @@
 import type { GameConfig } from "../config/gameConfig";
 import { addXp, markTutorialFromEvents, markTutorialSteps } from "../progression";
 import { pickSpecies } from "../progression/species";
+import { bagCount, buyBlock, changeBag, findItem, itemGains, useBlock } from "../progression/items";
 import { DAY_PATTERN, addReward, findGoalDef, startDay, trackDailyGoals } from "../progression/dailyGoals";
 import { rewardForResult } from "../rewards";
 import { raiseMood } from "../simulation/mood";
@@ -27,6 +28,14 @@ export type CommandError =
   | { readonly code: "ALREADY_HATCHED" }
   | { readonly code: "INVALID_ROLL" }
   | { readonly code: "SKILL_MAXED" }
+  | { readonly code: "UNKNOWN_ITEM" }
+  | { readonly code: "NOT_FOR_SALE" }
+  /** The item's purchases for today are used up (perDay). */
+  | { readonly code: "DAILY_LIMIT" }
+  | { readonly code: "BAG_FULL" }
+  | { readonly code: "NOT_IN_BAG" }
+  /** Using the item would change nothing (its need is already full); the reason says which. */
+  | { readonly code: "ITEM_NO_EFFECT"; readonly reason: "mood_full" | "energy_full" | "no_effect" }
   /** Wits cannot change in the middle of a Bubble Four game: the game is replayed at the Wits it started with. */
   | { readonly code: "MINIGAME_IN_PROGRESS" }
   | { readonly code: "INSUFFICIENT_RESEARCH"; readonly required: number; readonly available: number }
@@ -115,6 +124,18 @@ function applyRules(state: GameState, command: Command, config: GameConfig): Com
     case "GIVE_MEDICINE": {
       // Checked in this order so a healthy pet is told so even when Biomass is short.
       if (!state.needs.sick) return { ok: false, state, error: { code: "NOT_SICK" } };
+      // C-08: a medicine bought ahead is used first, at no cost.
+      if (bagCount(state, "medicine") > 0) {
+        return {
+          ok: true,
+          state: {
+            ...state,
+            needs: { ...state.needs, sick: false, neglectSeconds: 0 },
+            items: { ...state.items, bag: changeBag(state.items.bag, "medicine", -1) },
+          },
+          events: [{ type: "MEDICINE_GIVEN", biomassSpent: 0, fromBag: true }],
+        };
+      }
       const cost = config.needs.sickness.medicineCost;
       if (state.resources.biomass < cost) {
         return { ok: false, state, error: { code: "INSUFFICIENT_BIOMASS", required: cost, available: state.resources.biomass } };
@@ -158,6 +179,9 @@ function applyRules(state: GameState, command: Command, config: GameConfig): Com
       }
       const outcome = rewardForResult(command.result, config, { sessionId: active.sessionId, wits: getPetWits(state) });
       if (!outcome.ok) return { ok: false, state, error: { code: "INVALID_RESULT" } };
+      // C-08: rare treats go into the bag (one that would overflow it is lost).
+      const dropped = (outcome.items ?? []).filter((id) => bagCount(state, id) < config.items.maxPerItem);
+      const bag = dropped.reduce((b, id) => changeBag(b, id, 1), state.items.bag);
       return {
         ok: true,
         state: {
@@ -169,8 +193,69 @@ function applyRules(state: GameState, command: Command, config: GameConfig): Com
           },
           needs: { ...state.needs, mood: raiseMood(state.needs.mood, config.needs.mood.minigameGain, config) },
           minigame: { ...state.minigame, active: null },
+          items: dropped.length ? { ...state.items, bag } : state.items,
         },
-        events: [{ type: "MINIGAME_COMPLETED", game: active.game, sessionId: active.sessionId, biomass: outcome.biomass, research: outcome.research }],
+        events: [
+          {
+            type: "MINIGAME_COMPLETED",
+            game: active.game,
+            sessionId: active.sessionId,
+            biomass: outcome.biomass,
+            research: outcome.research,
+            ...(dropped.length ? { items: dropped } : {}),
+          },
+        ],
+      };
+    }
+    case "BUY_ITEM": {
+      const def = findItem(command.item, config);
+      if (!def) return { ok: false, state, error: { code: "UNKNOWN_ITEM" } };
+      const block = buyBlock(state, def, config);
+      if (block === "not_for_sale" || def.price === null) return { ok: false, state, error: { code: "NOT_FOR_SALE" } };
+      if (block === "daily_limit") return { ok: false, state, error: { code: "DAILY_LIMIT" } };
+      if (block === "bag_full") return { ok: false, state, error: { code: "BAG_FULL" } };
+      if (block === "short") {
+        return { ok: false, state, error: { code: "INSUFFICIENT_BIOMASS", required: def.price, available: state.resources.biomass } };
+      }
+      // Purchases are counted per local day; a new day starts the count again.
+      const today = state.items.boughtToday.day === state.daily.day ? state.items.boughtToday.ids : [];
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, biomass: state.resources.biomass - def.price },
+          items: { bag: changeBag(state.items.bag, def.id, 1), boughtToday: { day: state.daily.day, ids: [...today, def.id] } },
+        },
+        events: [{ type: "ITEM_BOUGHT", item: def.id, biomassSpent: def.price }],
+      };
+    }
+    case "USE_ITEM": {
+      const def = findItem(command.item, config);
+      if (!def) return { ok: false, state, error: { code: "UNKNOWN_ITEM" } };
+      const block = useBlock(state, def, config);
+      if (block === "not_in_bag") return { ok: false, state, error: { code: "NOT_IN_BAG" } };
+      if (block === "not_sick") return { ok: false, state, error: { code: "NOT_SICK" } };
+      if (block) return { ok: false, state, error: { code: "ITEM_NO_EFFECT", reason: block } };
+      // Medicine works as the Medicine button (which uses the bag's first).
+      if (def.effect.cures) return applyRules(state, { type: "GIVE_MEDICINE" }, config);
+      const g = itemGains(state, def, config);
+      const grown = addXp(state.pet, g.xp, config);
+      const satiety = state.needs.satiety + g.satiety;
+      // As with feeding: Fullness back above the neglect level starts the neglect timer over.
+      const recovered = g.satiety > 0 && satiety >= config.needs.sickness.lowSatietyThreshold;
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, energy: state.resources.energy + g.energy },
+          pet: grown.pet,
+          needs: { ...state.needs, satiety, mood: state.needs.mood + g.mood, neglectSeconds: recovered ? 0 : state.needs.neglectSeconds },
+          items: { ...state.items, bag: changeBag(state.items.bag, def.id, -1) },
+        },
+        events: [
+          { type: "ITEM_USED", item: def.id, xpGained: g.xp, moodGained: g.mood, satietyGained: g.satiety, energyGained: g.energy },
+          ...grown.events,
+        ],
       };
     }
     case "ABANDON_MINIGAME": {

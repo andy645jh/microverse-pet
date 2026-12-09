@@ -45,6 +45,9 @@ export function pickEventReaction(event: GameEvent): PetReaction | null {
       return "chomp";
     case "MEDICINE_GIVEN":
       return "perkUp";
+    // C-08: something to eat makes it chomp; a treat for the heart (Mood, Energy) makes it cheer.
+    case "ITEM_USED":
+      return event.satietyGained > 0 ? "chomp" : "cheer";
     case "SKILL_LEARNED":
     case "MINIGAME_COMPLETED":
       return "cheer";

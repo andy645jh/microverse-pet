@@ -74,13 +74,13 @@ describe("applyFieldDefaults", () => {
     }
   });
   it("does not touch a section of the wrong shape (validation rejects it)", () => {
-    const input = { needs: 7, pet: { species: "aqua" }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] } };
+    const input = { needs: 7, pet: { species: "aqua" }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] }, items: { bag: [], boughtToday: { day: null, ids: [] } } };
     expect(applyFieldDefaults(input, cfg)).toBe(input);
-    const arr = { needs: [1, 2], pet: { species: "aqua" }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] } };
+    const arr = { needs: [1, 2], pet: { species: "aqua" }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: null, goals: [] }, items: { bag: [], boughtToday: { day: null, ids: [] } } };
     expect(applyFieldDefaults(arr, cfg)).toBe(arr);
   });
   it("returns the same object when nothing is missing", () => {
-    const input = { needs: { satiety: 1, mood: 2, sick: false, neglectSeconds: 0 }, pet: { species: null }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: "2026-12-05", goals: [] } };
+    const input = { needs: { satiety: 1, mood: 2, sick: false, neglectSeconds: 0 }, pet: { species: null }, skills: { wits: 0 }, tutorial: { done: [] }, forage: { touchFood: 3 }, daily: { day: "2026-12-05", goals: [] }, items: { bag: [], boughtToday: { day: null, ids: [] } } };
     expect(applyFieldDefaults(input, cfg)).toBe(input);
   });
   it("never mutates its input", () => {

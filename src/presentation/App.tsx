@@ -4,11 +4,13 @@ import type { GameStore } from "../integration/gameStore";
 import type { SaveSlot } from "../integration/saveSlot";
 import { getPetWits } from "../game-core";
 import {
+  bagTotal,
   findSpecies,
   getDailyGoalsView,
   getEvolutionView,
   getPetProfileView,
   getPetView,
+  getShopView,
   getSpecies,
   getTutorialHint,
   metamorphosisInto,
@@ -32,6 +34,7 @@ import { MinigamesPanel } from "./MinigamesPanel";
 import { NeedGauges } from "./NeedGauges";
 import { PetPanel } from "./PetPanel";
 import { SettingsPanel } from "./SettingsPanel";
+import { ShopPanel, aItem, itemName } from "./ShopPanel";
 import { SkillsPanel, skillName } from "./SkillsPanel";
 import { TopBar } from "./TopBar";
 import { WelcomeCard } from "./WelcomeCard";
@@ -45,13 +48,13 @@ import "./app.css";
 const DESTINATIONS = ["Home", "Skills", "Games", "Evolution", "Pet"] as const;
 type Destination = (typeof DESTINATIONS)[number];
 const TAB_ICON: Record<Destination, IconName> = { Home: "home", Skills: "skills", Games: "games", Evolution: "evolution", Pet: "pet" };
-type View = "world" | "skills" | "minigames" | "evolution" | "pet" | "goals" | "settings" | MinigameId;
+type View = "world" | "skills" | "minigames" | "evolution" | "pet" | "goals" | "shop" | "settings" | MinigameId;
 /** The view each available destination opens. */
 const DESTINATION_VIEW: Record<Destination, View> = { Home: "world", Skills: "skills", Games: "minigames", Evolution: "evolution", Pet: "pet" };
 /** The tab a view belongs to (a game belongs to Games; Goals, opened from Home, to Home; Settings, from the top bar's gear, to none). */
 const destinationOf = (view: View): Destination | null =>
   view === "settings" ? null :
-  view === "world" || view === "goals"
+  view === "world" || view === "goals" || view === "shop"
     ? "Home"
     : view === "skills"
       ? "Skills"
@@ -120,7 +123,7 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
   const menus = { catch: getMinigameMenuView(state, config, "catch"), juggle: getMinigameMenuView(state, config, "juggle"), bubbleFour: getMinigameMenuView(state, config, "bubbleFour"), dive: getMinigameMenuView(state, config, "dive") };
   const activeSession = state.minigame.active;
   const playing = view === "catch" || view === "juggle" || view === "bubbleFour" || view === "dive" ? (activeSession?.game === view ? view : null) : null;
-  const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" || view === "goals" || view === "settings" ? view : (playing ?? "menu");
+  const screen = view === "world" ? null : view === "skills" || view === "evolution" || view === "pet" || view === "goals" || view === "shop" || view === "settings" ? view : (playing ?? "menu");
   const goals = getDailyGoalsView(state, config);
   const skills = getSkillsView(state, config);
   // G-07: one first-time hint at a time, on the World screen only, and not over the welcome-back card.
@@ -195,9 +198,12 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
       }
       if (e.type === "MINIGAME_COMPLETED") {
         const gained = [e.biomass > 0 || e.research === 0 ? `+${e.biomass} ${FOOD}` : "", e.research > 0 ? `+${e.research} ${RESOURCE_NAME.research}` : ""];
-        announce(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!`);
+        const found = e.items?.length ? ` Found ${e.items.map(aItem).join(" and ")}!` : "";
+        announce(`${gained.filter(Boolean).join(", ")} from ${GAME_NAME[e.game]}!${found}`);
       }
       if (e.type === "MEDICINE_GIVEN") announce("Your pet feels better!");
+      if (e.type === "ITEM_BOUGHT") announce(`Bought ${aItem(e.item)}.`);
+      if (e.type === "ITEM_USED") announce(`Your pet enjoyed the ${itemName(e.item)}!`);
       // D-10: a finished goal, and what a claim paid (the Goals screen shows the claim too, but the
       // top bar's numbers change, so say where from). Goals paid at midnight are told the same way.
       if (e.type === "DAILY_GOAL_COMPLETED") announce("Goal done! Claim your reward in Goals.");
@@ -287,7 +293,15 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
             ) : screen === "juggle" && activeSession ? (
               <JuggleGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
             ) : screen === "dive" && activeSession ? (
-              <DiveGame key={activeSession.sessionId} config={config} stage={pet.stage} species={pet.species} onCollect={collect} onQuit={quit} />
+              <DiveGame
+                key={activeSession.sessionId}
+                config={config}
+                stage={pet.stage}
+                species={pet.species}
+                sessionId={activeSession.sessionId}
+                onCollect={collect}
+                onQuit={quit}
+              />
             ) : screen === "bubbleFour" && activeSession ? (
               <BubbleFourGame
                 key={activeSession.sessionId}
@@ -301,6 +315,14 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
               />
             ) : screen === "goals" ? (
               <GoalsPanel view={goals} onClaim={(id) => store.dispatch({ type: "CLAIM_DAILY_GOAL", id })} />
+            ) : screen === "shop" ? (
+              <ShopPanel
+                items={getShopView(state, config)}
+                food={resources.biomass}
+                sick={health.sick}
+                onBuy={(item) => store.dispatch({ type: "BUY_ITEM", item })}
+                onUse={(item) => store.dispatch({ type: "USE_ITEM", item })}
+              />
             ) : screen === "pet" ? (
               <PetPanel view={getPetProfileView(state, config)} />
             ) : screen === "settings" ? (
@@ -329,6 +351,8 @@ export function App({ store, config, welcomeBack, saves }: AppProps) {
             onOpenPet={() => goTo("pet")}
             goals={{ done: goals.doneCount, total: goals.goals.length, claimable: goals.claimableCount }}
             onOpenGoals={() => goTo("goals")}
+            bagCount={bagTotal(state)}
+            onOpenShop={() => goTo("shop")}
           />
         </div>
       )}

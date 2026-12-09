@@ -53,13 +53,16 @@ interface Props {
   /** D-10: today's goals, for the Goals button under the gauges. */
   goals: { done: number; total: number; claimable: number };
   onOpenGoals: () => void;
+  /** C-08: items in the bag (shown on the Shop button), and opening the Shop. */
+  bagCount: number;
+  onOpenShop: () => void;
 }
 
 /**
  * G-12 slice 2: the pet's needs on Home, down the left edge. Fullness and Mood as round gauges (the
  * ring's colour and the mood face show the state), and an "Unwell" badge only while the pet is sick.
  */
-export function NeedGauges({ fullness, mood, sick, onOpenPet, goals, onOpenGoals }: Props) {
+export function NeedGauges({ fullness, mood, sick, onOpenPet, goals, onOpenGoals, bagCount, onOpenShop }: Props) {
   return (
     <div className="mv-gauges">
       <Gauge
@@ -100,6 +103,17 @@ export function NeedGauges({ fullness, mood, sick, onOpenPet, goals, onOpenGoals
           )}
         </button>
       )}
+      <button type="button" className="mv-goals-btn mv-shop-btn" aria-label={`Shop${bagCount > 0 ? `, ${bagCount} in your bag` : ""}`} onClick={onOpenShop}>
+        <Icon name="shop" size={18} />
+        <span className="mv-goals-num" aria-hidden="true">
+          Shop
+        </span>
+        {bagCount > 0 && (
+          <span className="mv-goals-badge mv-shop-badge" aria-hidden="true">
+            {bagCount}
+          </span>
+        )}
+      </button>
       {sick && (
         <span className="mv-sick" role="status">
           <Icon name="sick" size={16} />

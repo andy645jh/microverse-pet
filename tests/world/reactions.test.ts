@@ -71,6 +71,13 @@ describe("B-14 event reactions", () => {
     expect(event({ type: "SKILL_LEARNED", skill: "wits", level: 1, researchSpent: 15, xpGained: 20 })).toBe("cheer");
     expect(event({ type: "MINIGAME_COMPLETED", game: "catch", sessionId: 1, biomass: 20, research: 0 })).toBe("cheer");
   });
+  it("an item from the bag: something filling makes it chomp, a treat makes it cheer (C-08)", () => {
+    const used = { type: "ITEM_USED", xpGained: 0, moodGained: 0, satietyGained: 0, energyGained: 0 } as const;
+    expect(event({ ...used, item: "growthSnack", satietyGained: 25, xpGained: 50 })).toBe("chomp");
+    expect(event({ ...used, item: "berryTreat", moodGained: 30 })).toBe("cheer");
+    expect(event({ ...used, item: "energyJelly", energyGained: 10 })).toBe("cheer");
+    expect(event({ type: "ITEM_BOUGHT", item: "berryTreat", biomassSpent: 25 })).toBeNull();
+  });
   it("other events have no reaction (an evolution has its own crossfade)", () => {
     expect(event({ type: "PET_EVOLVED", from: 1, to: 2 })).toBeNull();
     expect(event({ type: "RESOURCE_GAINED", resource: "biomass", amount: 1, source: "cell_click" })).toBeNull();

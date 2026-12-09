@@ -1,4 +1,4 @@
-import type { MinigameId, SkillId } from "../config/gameConfig";
+import type { ItemId, MinigameId, SkillId } from "../config/gameConfig";
 import type { MinigameResult } from "../rewards";
 import type { TutorialStepId } from "./state";
 
@@ -7,7 +7,12 @@ export type Command =
   | { readonly type: "CELL_CLICKED" }
   | { readonly type: "FEED" }
   | { readonly type: "COLLECT_BASKET" }
+  /** Uses a medicine from the bag if there is one, otherwise pays its Food (C-08). */
   | { readonly type: "GIVE_MEDICINE" }
+  /** C-08: buy one item from the shop into the bag. */
+  | { readonly type: "BUY_ITEM"; readonly item: ItemId }
+  /** C-08: give the pet one item from the bag. */
+  | { readonly type: "USE_ITEM"; readonly item: ItemId }
   | { readonly type: "START_MINIGAME"; readonly game: MinigameId }
   | { readonly type: "SUBMIT_MINIGAME_RESULT"; readonly sessionId: number; readonly result: MinigameResult }
   | { readonly type: "ABANDON_MINIGAME" }
